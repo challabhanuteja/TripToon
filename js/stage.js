@@ -1,7 +1,7 @@
 // Draws one frame of the film: map, route, vehicle, names and credits.
 import * as maplibregl from '../vendor/maplibre-gl.mjs';
 import { MAP_CREDIT, SITE_URL } from '../config.js';
-import { TILE, clamp, lerp, projector, smooth, toLngLat } from './geo.js';
+import { TILE, clamp, kmCount, kmText, lerp, projector, smooth, toLngLat } from './geo.js';
 import { drawPhotos, photosReady } from './photos.js';
 import { mapStyle, useBundledSea } from './mapstyle.js';
 import { keepTiles, keptTile } from './tiles.js';
@@ -136,14 +136,24 @@ export class Stage {
     c.globalAlpha = 1;
     c.drawImage(this.vehicles.render(v.kind, look), air[0] - box / 2, air[1] - box / 2, box, box);
   }
-  text(s, x, y, size, { weight = 700, color = INK, align = 'center', halo = 0, max = Infinity } = {}) {
+  text(s, x, y, size, { weight = 700, color = INK, align = 'center', halo = 0, max = Infinity, steady = false } = {}) {
     const c = this.ctx;
     c.font = `${weight} ${size}px ${FONT}`; c.textAlign = align; c.textBaseline = 'middle';
     const w = c.measureText(s).width;
     if (w > max) c.font = `${weight} ${size * max / w}px ${FONT}`;
+    if (steady) return this.steady(s, x, y, { color, halo });
     if (halo) { c.lineWidth = halo; c.strokeStyle = '#fff'; c.strokeText(s, x, y); }
     c.fillStyle = color; c.fillText(s, x, y);
     return Math.min(w, max);
+  }
+  // For numbers that count up: every digit gets the same room, so the words around them don't shake.
+  steady(s, x, y, { color, halo }) {
+    const c = this.ctx, digit = c.measureText('0').width, parts = s.match(/\d|\D+/g).map(p => [p, /\d/.test(p) ? digit : c.measureText(p).width]), w = parts.reduce((sum, p) => sum + p[1], 0);
+    const each = draw => { let at = x - w / 2; for (const [p, wide] of parts) { draw(p, at + wide / 2); at += wide; } };
+    c.textAlign = 'center';
+    if (halo) { c.lineWidth = halo; c.strokeStyle = '#fff'; each((p, at) => c.strokeText(p, at, y)); }
+    c.fillStyle = color; each((p, at) => c.fillText(p, at, y));
+    return w;
   }
   pill(s, x, y, size, { fill = '#fff', color = INK, weight = 700, padX = 0.7, padY = 0.32, max = Infinity } = {}) {
     const c = this.ctx;
@@ -193,6 +203,8 @@ export class Stage {
       seen[i] = [q, show];
     });
     const cover = f.photos.length ? film.photoBox : null, covered = cover && smooth(Math.min(f.photos[0].age, f.photos[0].left) / 0.28);
+    const plus = f.arrived && seen[f.arrived.i] && this.plus(f.arrived, seen[f.arrived.i][0], k);
+    if (plus) taken.push(plus);                                 // other names make room for it
     for (const i of order) {
       if (!seen[i]) continue;
       const [q, show] = seen[i], here = i === f.stop || i === last, name = film.trip.stops[i].name || 'Stop';
@@ -219,6 +231,7 @@ export class Stage {
       if (cover && !here && Math.abs(x - cover[0]) < (w + cover[2]) / 2 && Math.abs(y - cover[1]) < (h + cover[3]) / 2) seeing *= 1 - covered;
       // Fades as it gets close to a name that matters more, instead of blinking off.
       for (const b of taken) {
+        if (b === plus && Math.hypot(plus[5] - q[0], plus[6] - q[1]) < 30 * k) continue;      // the number belongs to this very place
         const apart = Math.max(Math.abs(b[0] - x) - (b[2] + w) / 2, Math.abs(b[1] - y) - (b[3] + h) / 2);
         seeing *= 1 - b[4] * (1 - smooth(apart / ((far ? 3 : 26) * k)));
       }
@@ -229,6 +242,17 @@ export class Stage {
       this.pill(name, x, y, size, { fill: here ? mix('#ffffff', YELLOW, grow) : '#fff', max: W * (cover && here && film.shape === 'wide' ? 0.36 : 0.62) });
     }
     c.globalAlpha = 1;
+  }
+  // The distance just travelled, under the name of the place. It bounces in while it counts up.
+  plus({ km, since, left }, q, k) {
+    const c = this.ctx, size = 36 * k, y = q[1] + 97 * k, grow = pop(since / 0.35), show = smooth(left / 0.2);
+    if (grow <= 0 || show <= 0) return null;
+    const words = part => `+${kmCount(km * part, km)} km`;
+    c.save();
+    c.globalAlpha = show; c.translate(q[0], y); c.scale(grow, grow);
+    const w = this.text(words(smooth(since / 0.5)), 0, 0, size, { weight: 800, color: ROUTE, halo: 9 * k, steady: true });
+    c.restore();
+    return [q[0], y, w, size * 1.2, show, ...q];
   }
   credit(k) {
     const [W, H] = this.size;
@@ -244,8 +268,8 @@ export class Stage {
       c.globalAlpha = titleIn;
       if (title) this.text(title, W / 2, top - (1 - titleIn) * 14 * k, 50 * k, { weight: 800, halo: 11 * k, max: W * 0.86 });
       if (f.scene === 'end') {
-        const n = new Set(film.trip.stops.map(s => s.name)).size, km = film.distance >= 10 ? Math.round(film.distance).toLocaleString('en-IN') : film.distance.toFixed(1);
-        this.text(`${n} ${n === 1 ? 'place' : 'places'} · ${km} km`, W / 2, top + 42 * k, 25 * k, { weight: 700, halo: 7 * k, max: W * 0.8 });
+        const n = new Set(film.trip.stops.map(s => s.name)).size;
+        this.text(`${n} ${n === 1 ? 'place' : 'places'} · ${kmText(film.distance)} km`, W / 2, top + 42 * k, 25 * k, { weight: 700, halo: 7 * k, max: W * 0.8 });
       }
       c.globalAlpha = 1;
     }

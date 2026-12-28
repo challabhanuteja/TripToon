@@ -1,6 +1,6 @@
 // The film as a pure function of time: film.at(seconds) says where the camera
 // and the vehicle are. The preview and the saved video both use it.
-import { TILE, clamp, km, lerp, smooth, toWorld } from './geo.js';
+import { TILE, clamp, lerp, smooth, toWorld } from './geo.js';
 import { buildRecap } from './recap.js';
 import { MOST, showing } from './photos.js';
 import { legPath } from './routes.js';
@@ -58,10 +58,8 @@ export function buildFilm(trip, shape = 'tall', { seconds = 0, together = false 
   const first = toWorld(stops[0].lng, stops[0].lat), places = [first], legs = [];
   let distance = 0;
   for (let i = 0; i < stops.length - 1; i++) {
-    const { points, real } = legPath(stops[i], stops[i + 1], trip.legs[i].vehicle, places[i][0], i);
-    const path = new Path(points), b = bounds(points), straight = km(stops[i], stops[i + 1]);
-    const ends = Math.hypot(points[0][0] - points[points.length - 1][0], points[0][1] - points[points.length - 1][1]);
-    const long = straight * (ends > 0 && real ? clamp(path.length / ends, 1, 6) : 1);
+    const { points, km: long } = legPath(stops[i], stops[i + 1], trip.legs[i].vehicle, places[i][0], i);
+    const path = new Path(points), b = bounds(points);
     distance += long;
     // Close enough to see the vehicle move, far enough to see where it goes.
     const fit = Math.min(Math.log2(W * 0.7 / (TILE * Math.max(b[2] - b[0], 1e-7))), Math.log2(H * 0.6 / (TILE * Math.max(b[3] - b[1], 1e-7))));
@@ -176,12 +174,15 @@ export function buildFilm(trip, shape = 'tall', { seconds = 0, together = false 
     const k = Math.abs(a.zoom - b.zoom) < 0.05 ? s : (2 ** -zoom - 2 ** -a.zoom) / (2 ** -b.zoom - 2 ** -a.zoom);
     return { x: lerp(a.x, b.x, k), y: lerp(a.y, b.y, k), zoom, pitch: lerp(a.pitch, b.pitch, s), bearing: 0 };
   };
+  // The "+230 km" under a place's name: it pops as the vehicle gets there. After a very short stop it stays a moment longer.
+  const arrivals = scenes.flatMap(s => (s.type === 'stop' && s.i && legs[s.i - 1].km >= 0.05 ? [{ i: s.i, km: legs[s.i - 1].km, from: s.start, till: s.start + Math.max(s.length, 1.1) }] : []));
+  const arrivedAt = t => { const a = arrivals.findLast(a => t >= a.from && t < a.till); return a ? { i: a.i, km: a.km, since: t - a.from, left: a.till - t } : null; };
   const kmBefore = i => legs.slice(0, i).reduce((s, l) => s + l.km, 0);
 
   function at(t) {
     t = clamp(t, 0, duration);
     const scene = scenes.findLast(s => t >= s.start) || scenes[0], u = clamp((t - scene.start) / scene.length, 0, 1), since = t - scene.start;
-    const f = { t, scene: scene.type, u, since, left: duration - t, vehicle: null, leg: -1, done: 0, stop: -1, reached: -1, km: 0 };
+    const f = { t, scene: scene.type, u, since, left: duration - t, vehicle: null, leg: -1, done: 0, stop: -1, reached: -1, km: 0, arrived: arrivedAt(t) };
     if (scene.type === 'intro') f.cam = { ...overview, zoom: overview.zoom - 0.12 * (1 - smooth(u)) };
     else if (scene.type === 'dive') f.cam = between(overview, stopCam(0), u);
     else if (scene.type === 'rise' || scene.type === 'end') {
