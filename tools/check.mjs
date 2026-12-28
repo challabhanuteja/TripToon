@@ -1,0 +1,209 @@
+// Runs through the whole app in a real browser: add places, change, undo, import a Timeline, save a video.
+// Run it before every push to main, because a push goes straight to the live site.
+//
+//   node tools/check.mjs                 this folder, without internet (the online services are faked)
+//   node tools/check.mjs --quick         the same, without saving a video
+//   node tools/check.mjs <address>       a site that is already online, with the real services
+//
+// Needs Playwright with Chromium: npm install --no-save playwright && npx playwright install chromium
+import { createReadStream, existsSync, statSync } from 'node:fs';
+import { createServer } from 'node:http';
+import { createRequire } from 'node:module';
+import { extname, join, resolve, sep } from 'node:path';
+import { fileURLToPath } from 'node:url';
+
+const { chromium } = createRequire(import.meta.url)('playwright');
+const root = resolve(fileURLToPath(new URL('..', import.meta.url)));
+const args = process.argv.slice(2), quick = args.includes('--quick'), online = args.find(a => /^https?:/.test(a));
+const TYPES = { '.html': 'text/html', '.js': 'text/javascript', '.mjs': 'text/javascript', '.css': 'text/css', '.json': 'application/json', '.csv': 'text/csv', '.woff2': 'font/woff2' };
+// The only other computers the page may talk to. Add a new one here only on purpose, and to the README's Privacy part.
+const ALLOWED = ['tiles.openfreemap.org', 's3.amazonaws.com', 'elevation-tiles-prod.s3.amazonaws.com', 'nominatim.openstreetmap.org', 'photon.komoot.io', 'routing.openstreetmap.de'];
+
+let server = null, address = online;
+if (!online) {
+  server = createServer((req, res) => {
+    const path = decodeURIComponent(new URL(req.url, 'http://x').pathname), file = join(root, path.endsWith('/') ? `${path}index.html` : path);
+    if (!file.startsWith(root + sep) || !existsSync(file) || !statSync(file).isFile()) { res.writeHead(404).end(); return; }
+    res.writeHead(200, { 'content-type': TYPES[extname(file)] || 'application/octet-stream' });
+    createReadStream(file).pipe(res);
+  });
+  await new Promise(r => server.listen(0, '127.0.0.1', r));
+  address = `http://127.0.0.1:${server.address().port}/`;
+}
+const home = new URL(address).host;
+
+const browser = await chromium.launch();
+const must = (ok, message) => { if (!ok) throw new Error(message); };
+const until = async (test, message, timeout = 15000) => {
+  const end = Date.now() + timeout;
+  while (!(await test())) { must(Date.now() < end, message); await new Promise(r => setTimeout(r, 100)); }
+};
+let failed = 0;
+
+// A fresh browser window of its own, with everything the steps need.
+async function visit() {
+  const page = await browser.newPage({ viewport: { width: 1280, height: 800 } });
+  page.setDefaultTimeout(10000);
+  const problems = [], sent = [];
+  page.on('pageerror', e => problems.push(`Error on the page: ${e.message}`));
+  page.on('console', m => { if (m.type() === 'error' && !/Failed to load resource|AJAXError|Failed to fetch/.test(m.text())) problems.push(`Error in the console: ${m.text()}`); });
+  page.on('response', r => { if (new URL(r.url()).host === home && r.status() >= 400) problems.push(`Missing file: ${r.url()}`); });
+  page.on('request', r => {
+    const url = new URL(r.url());
+    if (!/^https?:$/.test(url.protocol)) return;
+    sent.push({ host: url.host, url: r.url() });
+    if (url.host !== home && !ALLOWED.includes(url.host)) problems.push(`The page contacted a new address: ${url.host}`);
+    if (r.method() !== 'GET') problems.push(`The page sent data out: ${r.method()} ${r.url()}`);
+  });
+  if (!online) await page.route(url => url.host !== home && /^https?:$/.test(url.protocol), route => {
+    const url = new URL(route.request().url()), headers = { 'access-control-allow-origin': '*' };
+    if (url.host === 'routing.openstreetmap.de') {
+      const [a, b] = url.pathname.split('/').pop().split(';').map(p => p.split(',').map(Number)), middle = [(a[0] + b[0]) / 2 + 0.05, (a[1] + b[1]) / 2];
+      return route.fulfill({ headers, json: { routes: [{ distance: 1000, geometry: { coordinates: [a, middle, b] } }] } });
+    }
+    if (url.host === 'nominatim.openstreetmap.org') return route.fulfill({ headers, json: [{ name: 'Tiny Village', address: { country: 'India' }, lat: '15.1', lon: '75.1' }] });
+    return route.abort('internetdisconnected');
+  });
+
+  const trip = () => page.evaluate(() => window.mapAnimator.getTrip());
+  // How many clearly different colours the picture has. A blank or black picture has very few.
+  const colours = () => page.evaluate(() => {
+    const film = document.getElementById('film'), c = document.createElement('canvas');
+    c.width = 90; c.height = 160;
+    const g = c.getContext('2d');
+    g.drawImage(film, 0, 0, 90, 160);
+    const d = g.getImageData(0, 0, 90, 160).data, seen = new Set();
+    for (let i = 0; i < d.length; i += 4) seen.add(`${d[i] >> 4},${d[i + 1] >> 4},${d[i + 2] >> 4}`);
+    return seen.size;
+  });
+
+  async function step(name, run) {
+    const from = Date.now(), old = problems.length;
+    let error = null;
+    try { await run(); } catch (e) { error = e; }
+    const bad = [...(error ? [error.message.split('\n').filter(l => !/Call log/.test(l)).slice(0, 3).join(' ')] : []), ...problems.slice(old)];
+    if (bad.length) {
+      failed++;
+      await page.evaluate(() => document.getElementById('dialog')?.close()).catch(() => {});   // so the next step starts clean
+    }
+    console.log(`${bad.length ? 'FAILED' : 'ok    '} ${name} (${((Date.now() - from) / 1000).toFixed(1)} s)${bad.map(b => `\n         ${b}`).join('')}`);
+  }
+  await step('The page opens', async () => {
+    await page.goto(address, { timeout: 30000 });
+    await page.waitForFunction(() => window.mapAnimator, null, { timeout: 30000 });
+    await page.evaluate(() => window.mapAnimator.stage.ready);
+  });
+  return { page, sent, trip, colours, step };
+}
+
+async function editing() {
+  const { page, sent, trip, colours, step } = await visit();
+  await step('Add places by typing', async () => {
+    for (const name of ['Pune', 'Mumbai', 'Panaji']) {
+      const before = (await trip()).stops.length;
+      await page.fill('#find', name);
+      await page.locator('#found [role=option]', { hasText: name }).first().waitFor();
+      await page.press('#find', 'Enter');
+      await until(async () => (await trip()).stops.length === before + 1, `${name} was not added`);
+    }
+    must((await trip()).stops.map(s => s.name).join() === 'Pune,Mumbai,Panaji', 'The places are wrong or in the wrong order');
+  });
+  await step('Search online', async () => {
+    await page.fill('#find', 'Tiny Village Goa');
+    await page.locator('#found [role=option]', { hasText: 'Search online' }).click();
+    await until(async () => !/Searching/.test(await page.locator('#found').innerText()), 'Online search never finished');
+    if (!online) must(/Tiny Village/.test(await page.locator('#found').innerText()), 'Online results did not show');
+    await page.press('#find', 'Escape');
+    await page.fill('#find', '');
+  });
+  await step('Change a vehicle', async () => {
+    await page.locator('.ride').first().click();
+    await page.locator('#dialog').getByText('Train', { exact: true }).click();
+    must((await trip()).legs[0].vehicle === 'train', 'The vehicle did not change');
+  });
+  await step('Rename, remove and undo', async () => {
+    await page.locator('.stop .name').first().click();
+    await page.locator('#dialog .field input').fill('Grandma’s house');
+    await page.locator('#dialog .field input').press('Enter');
+    must((await trip()).stops[0].name === 'Grandma’s house', 'The new name was not kept');
+    await page.locator('.stop .icon').nth(1).click();
+    must((await trip()).stops.length === 2, 'The place was not removed');
+    await page.locator('#toast button').click();
+    must((await trip()).stops.length === 3, 'Undo did not bring the place back');
+  });
+  await step('The trip is still there after a reload', async () => {
+    const before = JSON.stringify(await trip());
+    await page.reload();
+    await page.waitForFunction(() => window.mapAnimator?.film);
+    must(JSON.stringify(await trip()) === before, 'The trip changed');
+  });
+  await step('Every part of the film draws', async () => {
+    const bad = await page.evaluate(() => {
+      const { film, seek } = window.mapAnimator, bad = [];
+      for (let i = 0; i <= 12; i++) { seek(film.duration * i / 12); const c = film.at(film.duration * i / 12).cam; if (![c.x, c.y, c.zoom].every(Number.isFinite)) bad.push(i); }
+      seek(film.duration * 0.5);
+      return bad;
+    });
+    must(!bad.length, 'The camera got lost');
+    must(await colours() > 5, 'The picture is blank');
+  });
+  await step('Play and pause', async () => {
+    await page.evaluate(() => window.mapAnimator.seek(0));
+    await page.click('#play');
+    await until(() => page.evaluate(() => Number(document.getElementById('seek').value) > 5), 'The video does not play');
+    await page.click('#play');
+  });
+  await step('All three shapes', async () => {
+    for (const [i, wide] of [[1, 1], [2, 960 / 540], [0, 540 / 960]]) {
+      await page.locator('#shapes button').nth(i).click();
+      const shape = await page.evaluate(() => { const c = document.getElementById('film'); return c.width / c.height; });
+      must(Math.abs(shape - wide) < 0.02, `Shape ${i + 1} has the wrong size`);
+    }
+  });
+  await step('Import a Timeline file, and keep it private', async () => {
+    await page.click('#timeline');
+    const from = sent.length;
+    await page.locator('#dialog input[type=file]').setInputFiles(join(root, 'timeline-importer/samples/takeout-kerala.json'));
+    await page.locator('#dialog [data-do=use]:enabled').click();
+    await until(async () => (await trip()).stops.length > 2 && !(await page.locator('#dialog').evaluate(d => d.open)), 'The trip did not arrive');
+    const t = await trip(), out = sent.slice(from).filter(r => r.host !== home).map(r => decodeURIComponent(r.url));
+    must(!out.some(u => t.stops.some(s => u.includes(s.name))), 'A place name from the Timeline left this device');
+    await page.locator('#play[aria-label=Pause]').click();
+  });
+  await step('A broken file gets a kind message', async () => {
+    await page.click('#timeline');
+    await page.locator('#dialog input[type=file]').setInputFiles(join(root, 'timeline-importer/samples/not-a-timeline.json'));
+    await page.locator('#dialog .tli-bad').first().waitFor();
+    await page.keyboard.press('Escape');
+  });
+}
+
+async function saving() {
+  const { page, step } = await visit();
+  await step('Stop a save, then save a video', async () => {
+    await page.evaluate(() => window.mapAnimator.setTrip({ title: 'Check', stops: [{ id: 'a', name: 'Pune', lat: 18.52, lng: 73.86 }, { id: 'b', name: 'Mumbai', lat: 18.94, lng: 72.84 }], legs: [{ from: 'a', to: 'b', vehicle: 'car' }] }));
+    await page.click('#make');
+    await page.waitForTimeout(1500);
+    await page.keyboard.press('Escape');
+    await until(() => page.evaluate(() => !document.getElementById('bigplay').hidden || document.getElementById('dialog').open), 'The page is stuck after stopping a save');
+    must(!(await page.locator('#dialog').evaluate(d => d.open)), 'A pop-up stayed open after stopping a save');
+    await page.click('#make');
+    const video = page.locator('#dialog video');
+    await video.waitFor({ timeout: 150000 });
+    const made = await video.evaluate(async v => {
+      while (v.readyState < 1 && !v.error) await new Promise(r => setTimeout(r, 50));
+      return { error: v.error?.message, seconds: v.duration, width: v.videoWidth, height: v.videoHeight, film: window.mapAnimator.film.duration };
+    });
+    must(!made.error, `The saved video does not open: ${made.error}`);
+    must(Math.abs(made.seconds - made.film) < 0.5, `The video is ${made.seconds} s long, the film is ${made.film} s`);
+    must(Math.abs(made.width / made.height - 540 / 960) < 0.01, `The video is ${made.width} x ${made.height}`);
+  });
+}
+
+// Both at once, so the slow save doesn't hold up the rest.
+const started = Date.now();
+await Promise.all([editing(), quick ? null : saving()]);
+await browser.close();
+server?.close();
+console.log(failed ? `\n${failed} failed. Please don’t push yet.` : `\nAll good, in ${Math.round((Date.now() - started) / 1000)} s.`);
+process.exit(failed ? 1 : 0);
