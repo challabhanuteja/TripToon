@@ -40,8 +40,8 @@ export class Stage {
     if (this.look === LOOKS[look]) return;
     this.look = LOOKS[look];
     this.held = null;
-    this.map.setStyle(mapStyle(look), { diff: true });
-    if (this.tilesDown) useBundledSea(this.map);
+    // Only the colours of each layer. Giving the map a whole new style would load the borders and the sea again.
+    for (const { id, paint } of mapStyle(look).layers) for (const [name, value] of Object.entries(paint)) this.map.setPaintProperty(id, name, value);
   }
   // ratio = output pixels per map pixel
   resize(size, ratio) {

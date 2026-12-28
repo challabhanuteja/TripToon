@@ -339,6 +339,8 @@ async function dark() {
       return { bright: g.getImageData(0, 0, 1, 1).data[1], borders: JSON.stringify([style.sources.borders, line.filter, line.layout, line.minzoom, line.maxzoom, line.paint['line-width'], line.paint['line-opacity']]), zooms: JSON.stringify(style.layers.map(l => [l.id, l.minzoom, l.maxzoom])) };
     });
     if (!await page.locator('#options').evaluate(d => d.open)) await page.locator('#options summary').click();
+    // Loaded borders are kept as shapes, not as an address. Switching must leave them there.
+    await until(() => page.evaluate(() => typeof window.mapAnimator.stage.map.getStyle().sources.borders.data === 'object'), 'The borders did not load');
     const light = await see();
     must(light.bright > 130, 'The video should start light, also on a dark device');
     await page.getByRole('group', { name: 'Video colours' }).getByText('Dark').click();
