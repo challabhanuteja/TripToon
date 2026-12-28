@@ -6,7 +6,7 @@ import { dirname, extname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '..'), out = resolve(process.argv[2] || 'triptoon.html');
-const TYPES = { '.json': 'application/json', '.csv': 'text/csv', '.css': 'text/css', '.woff2': 'font/woff2', '.webp': 'image/webp', '.svg': 'image/svg+xml', '.mjs': 'text/javascript' };
+const TYPES = { '.json': 'application/json', '.csv': 'text/csv', '.css': 'text/css', '.woff2': 'font/woff2', '.webp': 'image/webp', '.svg': 'image/svg+xml', '.mjs': 'text/javascript', '.wav': 'audio/wav' };
 const inline = file => `data:${TYPES[extname(file)]};base64,${readFileSync(file).toString('base64')}`;
 const css = file => readFileSync(file, 'utf8').replace(/url\(((?:fonts|data)\/[^)]+)\)/g, (_, f) => `url(${inline(join(root, f))})`);
 
