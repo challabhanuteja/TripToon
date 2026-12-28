@@ -9,6 +9,7 @@ import { mapStyle } from './mapstyle.js';
 import { chapterDays, legChapters, tidyRecap } from './recap.js';
 import { searchOnline } from './search.js';
 import { loadRoad } from './routes.js';
+import { LiveSound } from './sound.js';
 import { StageLater } from './stage-later.js';
 import { PICTURES as pictures, VEHICLES } from './vehicle-list.js';
 
@@ -22,6 +23,7 @@ const el = (tag, props = {}, ...children) => {
 };
 const icon = d => { const s = document.createElementNS('http://www.w3.org/2000/svg', 'svg'), p = document.createElementNS('http://www.w3.org/2000/svg', 'path'); s.setAttribute('viewBox', '0 0 24 24'); s.setAttribute('aria-hidden', 'true'); p.setAttribute('d', d); s.append(p); return s; };
 const X = 'M6 6l12 12M18 6L6 18', PENCIL = 'M4 20l1-4.500L16 4.500l3.500 3.500L8.500 19z', BIN = 'M4 7h16M9.500 7V4h5v3M6.500 7l1 13h9l1-13M10.500 11v5M13.500 11v5', PLAY = 'M8 5.5v13l11-6.5z', PAUSE = 'M7 5h4v14H7zM13 5h4v14h-4z';
+const SOUND_ON = 'M4 9.500h3.500L12 5.500v13l-4.500-4H4zM15.500 9a4.200 4.200 0 0 1 0 6M18 6.500a7.800 7.800 0 0 1 0 11', SOUND_OFF = 'M4 9.500h3.500L12 5.500v13l-4.500-4H4zM16 9.500l5 5M21 9.500l-5 5';
 const EXAMPLE = {
   title: 'My India trip',
   stops: [['Delhi', 28.6448, 77.2167], ['Agra', 27.1767, 78.0081], ['Jaipur', 26.9124, 75.7873], ['Mumbai', 18.9388, 72.8354], ['Goa', 15.4989, 73.8278], ['Hampi', 15.335, 76.46]].map(([name, lat, lng], i) => ({ id: `e${i}`, name, lat, lng })),
@@ -31,8 +33,11 @@ const STORE = 'triptoon-trip';
 
 // ---------- state ----------
 let trip = emptyTrip(''), shape = 'tall', film = null, time = 0, playing = false, busy = false, last = 0;
+let soundOn = true;
+const sound = new LiveSound(), startSound = () => sound.start(trip.legs.map(l => l.vehicle));
 try {
   const saved = JSON.parse(localStorage.getItem(STORE));
+  if (saved?.sound === false) soundOn = false;
   if (saved && good(saved.trip)) { trip = saved.trip; if (Object.hasOwn(SHAPES, saved.shape)) shape = saved.shape; }
 } catch { /* a fresh start is fine */ }
 
@@ -41,7 +46,7 @@ function good(t) {
     && t.legs.every(l => VEHICLES.some(v => v.id === l?.vehicle))
     && t.stops.every(s => s && Number.isFinite(s.lat) && Number.isFinite(s.lng) && Math.abs(s.lat) <= 90 && Math.abs(s.lng) <= 180));
 }
-const save = () => { try { localStorage.setItem(STORE, JSON.stringify({ trip, shape })); } catch { /* private mode */ } };
+const save = () => { try { localStorage.setItem(STORE, JSON.stringify({ trip, shape, sound: soundOn })); } catch { /* private mode */ } };
 
 const stage = new StageLater($('film'), $('map'));      // the page works while the map still loads
 let previewRatio = 1;
@@ -117,21 +122,32 @@ function buttons() {
 function play() {
   if (!film || playing || busy) return;
   if (time >= film.duration - 0.05) time = 0;
+  if (soundOn) startSound();
   playing = true; last = performance.now(); buttons();
   requestAnimationFrame(frame);
 }
-function pause() { playing = false; buttons(); }
+function pause() { playing = false; sound.stop(); buttons(); }
 function frame(now) {
   if (!playing) return;
   if (!stage.real) { last = now; requestAnimationFrame(frame); return; }      // the film starts when the map is there
   time += Math.min(0.1, Math.max(0, (now - last) / 1000)); last = now;       // a slow phone slows down, it never skips
   if (time >= film.duration) { time = film.duration; pause(); }
   stage.draw(film, time); tick();
-  if (playing) requestAnimationFrame(frame);
+  if (playing) { if (soundOn) sound.follow(film.at(time).vehicle); requestAnimationFrame(frame); }
 }
 stage.onmap = () => { if (!playing && !busy) { film ? stage.draw(film, time) : stage.blank(); } };
 $('play').onclick = () => (playing ? pause() : play());
 $('bigplay').onclick = play;
+// One switch for the preview and the saved video.
+function soundButton() {
+  $('sound').replaceChildren(icon(soundOn ? SOUND_ON : SOUND_OFF));
+  $('sound').setAttribute('aria-pressed', soundOn);
+  $('sound').title = soundOn ? 'Sound is on' : 'Sound is off, also in the video you save';
+}
+$('sound').onclick = () => { soundOn = !soundOn; if (!soundOn) sound.stop(); else if (playing) startSound(); soundButton(); save(); };
+soundButton();
+// Pages in the background stop drawing, so the sound stops too.
+document.addEventListener('visibilitychange', () => { if (document.hidden) sound.stop(); else if (playing && soundOn) startSound(); });
 $('film').onclick = () => (playing ? pause() : play());
 $('seek').oninput = () => { if (!film) return; pause(); time = $('seek').value / 1000 * film.duration; stage.draw(film, time); tick(); };
 new ResizeObserver(() => { layout(); if (!playing) show(); }).observe($('screen').parentElement);
@@ -456,7 +472,7 @@ async function make(wanted) {
     stopper.signal.throwIfAborted();
     useLateRoads();
     result = await saveVideo(stage.real, film, {
-      signal: stopper.signal, quality: wanted,
+      signal: stopper.signal, quality: wanted, sound: soundOn,
       onProgress: ({ step, part, left, slow }) => {
         if (slow && warning.hidden) {
           warning.replaceChildren(el('p', {}, `${wanted}p will take ${minutes(slow)} on this device.`), el('button', { className: 'btn main', onclick: () => { hurry = true; dialog.close(); } }, 'Use Auto, it’s quicker'));
@@ -485,16 +501,21 @@ function showVideo(result, fileName) {
   let saved = false;
   const url = URL.createObjectURL(result.blob), file = new File([result.blob], fileName, { type: 'video/mp4' });
   const share = navigator.canShare?.({ files: [file] });
+  const video = el('video', { src: url, controls: true, playsInline: true, loop: true });
   open('Your video is ready', [
-    el('video', { src: url, controls: true, playsInline: true, loop: true, autoplay: true, muted: true }),
+    video,
     el('div', { className: 'row' },
       share ? el('button', { className: 'btn plain', onclick: () => navigator.share({ files: [file] }).then(() => { saved = true; }, () => {}) }, 'Share') : null,
       el('button', { className: 'btn main', onclick: e => { el('a', { href: url, download: fileName }).click(); saved = true; e.currentTarget.textContent = 'Saved. Look in your downloads'; } }, 'Save video')),
     result.auto && result.side < 1080 ? el('p', {}, `This video is ${result.side}p, so you didn’t have to wait long.`) : null,
+    result.silent ? el('p', {}, 'This browser couldn’t add the sound. Try an up-to-date Chrome, Edge or Safari.') : null,
   ].filter(Boolean), { keep: true, closed: () => {
+    video.pause();
     setTimeout(() => URL.revokeObjectURL(url), 60000);
     if (!saved) toast('Your video isn’t saved yet', 'Open it again', () => showVideo(result, fileName));
   } });
+  // Some browsers only start a video by themselves when it is silent.
+  video.play().catch(e => { if (e.name !== 'NotAllowedError') return; video.muted = true; return video.play(); }).catch(() => {});
 }
 
 // ---------- go ----------

@@ -14,6 +14,7 @@
 1. **Add your places.** Type a name, pick a spot on the map, or open your Google Maps Timeline file.
 2. **Pick how you travelled.** Car, motorbike, bicycle, auto rickshaw, bus, train, plane, boat or on foot.
 3. **Press "Make my video".** You get an MP4 to post wherever you like: tall, square or wide.
+   Every vehicle has its own sound, and the speaker button turns sound off.
 
 **Year recap:** open your whole Timeline file, untick any trip you want to leave out, and get your year in
 one minute.
@@ -72,6 +73,7 @@ end of every video. The title, picture and links shown when your page is shared 
 | `js/sea.js` | Finds a way over the sea for boats |
 | `js/search.js` | Online place search |
 | `js/mapstyle.js` | Map colours |
+| `js/sound.js` | The sound of each vehicle, made in code, for the preview and the video |
 | `js/exporter.js` | Saves the MP4 frame by frame with WebCodecs |
 | `images/` | Icon, share picture and the demo above |
 | `timeline-importer/` | Google Maps Timeline importer, offline town search, trip editing |
@@ -104,5 +106,5 @@ version, replace `data/borders.json`.
 ## Licences
 
 This project's own code is [MIT](LICENSE). Bundled: MapLibre GL JS (BSD-3-Clause), three.js (MIT),
-Mediabunny (MPL-2.0), Baloo 2 font (SIL OFL 1.1), Natural Earth data (public domain),
+Mediabunny (MPL-2.0) with its AAC sound encoder (MPL-2.0, contains FFmpeg code under LGPL 2.1 or later), Baloo 2 font (SIL OFL 1.1), Natural Earth data (public domain),
 GeoNames town list (CC BY 4.0). Licence texts are in `vendor/` and `fonts/`.

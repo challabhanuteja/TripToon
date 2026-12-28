@@ -26,9 +26,11 @@ button { cursor: pointer; border: 0; background: none; padding: 0; touch-action:
 .bigplay svg { width: 44px; margin: 4px 0 0 4px; fill: var(--ink); }
 .hello { position: absolute; left: 20px; right: 20px; padding: 20px; border-radius: 20px; background: var(--paper); text-align: center; }
 .hello p { margin: 0 0 14px; font-weight: 700; font-size: 21px; line-height: 1.25; text-wrap: balance; }
-.transport { display: flex; align-items: center; gap: 12px; width: min(100%, 460px); padding: 6px 16px 6px 6px; border-radius: 40px; background: var(--paper); }
+.transport { display: flex; align-items: center; gap: 12px; width: min(100%, 460px); padding: 6px; border-radius: 40px; background: var(--paper); }
 .round { width: 46px; height: 46px; border-radius: 50%; background: var(--yellow); display: grid; place-items: center; flex: none; }
 .round svg { width: 24px; fill: var(--ink); }
+.round.sound { background: var(--wash); }
+.round.sound svg { fill: none; stroke: var(--ink); stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
 .time { font-variant-numeric: tabular-nums; font-size: 15px; color: var(--quiet); min-width: 44px; text-align: right; }
 input[type=range] { flex: 1; min-width: 0; accent-color: var(--route); height: 30px; }
 
@@ -132,7 +134,7 @@ dialog video { display: block; max-width: 100%; max-height: 52dvh; margin: 0 aut
   .typing .panel { min-height: 100dvh; }
   .toast { left: 50%; top: 12px; max-width: calc(100vw - 24px); }
   .round { width: 40px; height: 40px; }
-  .transport { padding: 3px 14px 3px 3px; }
+  .transport { padding: 3px; }
   .bigplay { width: 68px; height: 68px; }
   .bigplay svg { width: 36px; }
   .hello { padding: 14px; left: 10px; right: 10px; }

@@ -237,9 +237,11 @@ async function saving() {
     await video.waitFor({ timeout: 150000 });
     const made = await video.evaluate(async v => {
       while (v.readyState < 1 && !v.error) await new Promise(r => setTimeout(r, 50));
-      return { error: v.error?.message, seconds: v.duration, width: v.videoWidth, height: v.videoHeight, film: window.mapAnimator.film.duration };
+      const heard = await fetch(v.src).then(r => r.arrayBuffer()).then(b => new OfflineAudioContext(1, 1, 48000).decodeAudioData(b)).then(a => a.getChannelData(0).some(x => Math.abs(x) > 0.05), () => false);
+      return { heard, error: v.error?.message, seconds: v.duration, width: v.videoWidth, height: v.videoHeight, film: window.mapAnimator.film.duration };
     });
     must(!made.error, `The saved video does not open: ${made.error}`);
+    must(made.heard, 'The saved video has no sound');
     must(Math.abs(made.seconds - made.film) < 0.5, `The video is ${made.seconds} s long, the film is ${made.film} s`);
     must(Math.abs(made.width / made.height - 540 / 960) < 0.01, `The video is ${made.width} x ${made.height}`);
   });
