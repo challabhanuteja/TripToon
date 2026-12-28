@@ -1,7 +1,7 @@
 // The trip object shared with the video page, and small functions to edit it.
 // Every function returns a new trip and never changes the one passed in.
 //
-// { title, stops: [{ id, name, lat, lng, arrive?, depart? }], legs: [{ from, to, vehicle }] }
+// { title, stops: [{ id, name, lat, lng, arrive?, depart?, photos? }], legs: [{ from, to, vehicle }] }
 // legs[i] always joins stops[i] to stops[i + 1].
 
 import { distanceKm } from './places.js';
@@ -97,6 +97,7 @@ export function mergeStop(trip, id, intoId) {
     if (here && joined) {
       delete last.depart;
       if (s.depart) last.depart = s.depart;
+      if (s.photos) last.photos = [...(last.photos || []), ...s.photos].slice(0, 3);
       return;
     }
     if (last) legs.push({ from: last.id, to: s.id, vehicle: trip.legs[i - 1].vehicle });

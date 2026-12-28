@@ -2,6 +2,7 @@
 // and the vehicle are. The preview and the saved video both use it.
 import { TILE, clamp, km, lerp, smooth, toWorld } from './geo.js';
 import { buildRecap } from './recap.js';
+import { MOST, showing } from './photos.js';
 import { legPath } from './routes.js';
 
 export const SHAPES = { tall: [540, 960], square: [720, 720], wide: [960, 540] };
@@ -10,6 +11,14 @@ const FASTEST = 4.6;                          // most zoom levels per second
 // In a long film the camera rides closer to the vehicle, so it keeps moving briskly instead of crawling.
 const CLOSER = 4, CLOSEST = 14.4, CLOSER_HIGH = 1.5;          // most zoom levels closer. Less in the air and at sea, where there is little to see.
 const SLOWEST = 2.2;                          // once the camera is that close, how much slower than usual things may get
+const PHOTO = 1.7, PHOTO_LEAST = 0.9, PHOTOS_EXTRA = 30;       // seconds for one photo, and the most that photos add to a film
+// At a stop with photos the place makes room for them: how far it moves from the middle, as a part of the picture,
+// and the box for the photos: middle, width and height, as parts of the picture too.
+const ALBUM = {
+  tall: { move: [0, 0.14], box: [0.5, 0.275, 0.85, 0.45] },
+  square: { move: [0, 0.22], box: [0.5, 0.265, 0.8, 0.44] },
+  wide: { move: [-0.21, 0], box: [0.745, 0.49, 0.43, 0.82] },
+};
 const ROAD = 20, VIEW = 86;                   // how far, in map pixels, bends are evened out for the vehicle and the camera
 
 export class Path {
@@ -70,7 +79,12 @@ export function buildFilm(trip, shape = 'tall', { seconds = 0, together = false 
 
   // The pace of the whole film: 1 is the usual one, 2 takes twice as long. Sets how long everything lasts and how close the camera is.
   const usual = legs.map(l => ({ zoom: l.zoom, run: l.run, closer: Math.min(l.vehicle === 'plane' || l.vehicle === 'boat' ? CLOSER_HIGH : CLOSER, CLOSEST - l.zoom) }));
-  let stopZoom = [], hold = 0;
+  let stopZoom = [], hold = 0, perPhoto = 0;
+  // Many photos in a short film: every place shows fewer of them, and each one a little shorter.
+  const countPhotos = most => stops.reduce((n, s) => n + Math.min(most, s.photos?.length || 0), 0), photoRoom = seconds ? seconds * 0.5 : PHOTOS_EXTRA;
+  let most = MOST;
+  while (most > 1 && countPhotos(most) * PHOTO_LEAST > photoRoom) most--;
+  const photosAt = i => stops[i].photos?.slice(0, most) || [], photoTime = i => (photosAt(i).length ? photosAt(i).length * perPhoto + 0.3 : 0);
   const swoop = (least, i) => clamp(Math.abs(stopZoom[i] - overview.zoom) * 1.5 / FASTEST, least, 3);
   const setPace = pace => {
     const zoomIn = usual.map(l => clamp(Math.log2(pace), 0, l.closer));
@@ -79,9 +93,10 @@ export function buildFilm(trip, shape = 'tall', { seconds = 0, together = false 
     // A big change of zoom, such as from a street to a flight, gets more time so it doesn't rush.
     legs.forEach((leg, i) => { leg.run = Math.max(usual[i].run, Math.max(stopZoom[i] - leg.zoom, stopZoom[i + 1] - leg.zoom) * 1.5 / 0.42 / FASTEST) * Math.min(pace, SLOWEST * 2 ** zoomIn[i]); });
     hold = 1.1 * Math.min(pace, SLOWEST);
+    perPhoto = Math.min(PHOTO * clamp(pace, 0.6, 1.4), photoRoom / Math.max(1, countPhotos(most)));
     return legs.reduce((s, l) => s + l.run, 0) + hold * (stops.length - 0.1);
   };
-  const whole = pace => setPace(pace) + 5.9 + swoop(1.7, 0) + swoop(1.8, stops.length - 1);
+  const whole = pace => setPace(pace) + 5.9 + swoop(1.7, 0) + swoop(1.8, stops.length - 1) + stops.reduce((s, _, i) => s + photoTime(i), 0);
   if (!seconds) setPace(Math.min(1, LONGEST / setPace(1)));
   else {
     // Even when someone asks for a long film, a short trip only gets as long as it stays lively.
@@ -92,9 +107,27 @@ export function buildFilm(trip, shape = 'tall', { seconds = 0, together = false 
   // Scenes, one after another.
   const scenes = [], add = (type, length, extra) => { const last = scenes[scenes.length - 1], start = last ? last.start + last.length : 0; scenes.push({ type, start, length, ...extra }); };
   add('intro', 2.3); add('dive', swoop(1.7, 0));
-  legs.forEach((_, i) => { add('stop', i ? hold : hold * 0.6, { i }); add('leg', legs[i].run, { i }); });
-  add('stop', hold * 1.3, { i: stops.length - 1 }); add('rise', swoop(1.8, stops.length - 1)); add('end', 3.6);
+  legs.forEach((_, i) => { add('stop', (i ? hold : hold * 0.6) + photoTime(i), { i, photos: photoTime(i) }); add('leg', legs[i].run, { i }); });
+  add('stop', hold * 1.3 + photoTime(stops.length - 1), { i: stops.length - 1, photos: photoTime(stops.length - 1) }); add('rise', swoop(1.8, stops.length - 1)); add('end', 3.6);
   const duration = scenes[scenes.length - 1].start + scenes[scenes.length - 1].length;
+
+  // Every photo with its moment in the film. A new one lands on top of the one before.
+  const album = [], aside = [];
+  scenes.forEach((s, n) => {
+    if (!s.photos) return;
+    photosAt(s.i).forEach((id, j) => album.push({ id, stop: s.i, from: s.start + 0.1 + j * perPhoto, to: s.start + s.photos + 0.1 }));
+    const reach = o => Math.min(1.3, o.length * 0.48);
+    aside.push({ from: s.start - reach(scenes[n - 1]), start: s.start, end: s.start + s.length, to: s.start + s.length + reach(scenes[n + 1]) });
+  });
+  const spot = ALBUM[shape], photoBox = [spot.box[0] * W, spot.box[1] * H, spot.box[2] * W, spot.box[3] * H];
+  // Moves the camera a little, so the place stands beside its photos instead of behind them.
+  const stepAside = (cam, t) => {
+    const by = aside.reduce((sum, a) => sum + (t <= a.from || t >= a.to ? 0 : t < a.start ? smooth((t - a.from) / (a.start - a.from)) : t <= a.end ? 1 : smooth((a.to - t) / (a.to - a.end))), 0);
+    if (!by) return cam;
+    const sx = spot.move[0] * W * by, sy = spot.move[1] * H * by, far = 1.5 * H, cos = Math.cos(cam.pitch * Math.PI / 180), sin = Math.sin(cam.pitch * Math.PI / 180), world = TILE * 2 ** cam.zoom;
+    const y = sy * far / (cos * far + sy * sin), x = sx * (far - y * sin) / far;
+    return { ...cam, x: cam.x - x / world, y: cam.y - y / world };
+  };
 
   const heading = (path, d, zoom) => {
     const reach = ROAD / (TILE * 2 ** zoom), w = Math.min(26 / (TILE * 2 ** zoom), path.length * 0.2), a = path.soft(d - w, reach), b = path.soft(d + w, reach);
@@ -156,7 +189,8 @@ export function buildFilm(trip, shape = 'tall', { seconds = 0, together = false 
       f.leg = legs.length; f.reached = stops.length - 1; f.km = distance;
       if (scene.type === 'rise') f.vehicle = pose(legs.length - 1, 1, 1 - smooth(u * 2.2));
     } else if (scene.type === 'stop') {
-      const { i } = scene;
+      // The vehicle waits for the photos, then the usual change of vehicle follows.
+      const { i } = scene, u = clamp((since - scene.photos) / (scene.length - scene.photos), 0, 1);
       f.cam = stopCam(i); f.stop = i; f.reached = i; f.leg = i; f.km = kmBefore(i);
       // At a stop the old vehicle shrinks away and the next one pops up.
       const next = Math.min(i, legs.length - 1), was = Math.max(0, i - 1), change = i > 0 && i < legs.length;
@@ -171,11 +205,14 @@ export function buildFilm(trip, shape = 'tall', { seconds = 0, together = false 
       f.vehicle = pose(i, p, 1, u);
       f.vehicle.moving = smooth(Math.min(u, 1 - u) / 0.15);
     }
+    f.length = scene.length;
+    f.photos = showing(album, t);
+    f.cam = stepAside(f.cam, t);
     return f;
   }
   function pose(i, p, scale, u = p) {
     const leg = legs[i], [x, y] = leg.place(u), px = leg.path.length * TILE * 2 ** leg.zoom;
     return { kind: leg.vehicle, x, y, scale, moving: 0, heading: leg.heading(u), up: leg.vehicle === 'plane' ? Math.min(120, px * 0.16) * Math.sin(Math.PI * clamp(p, 0, 1)) ** 0.8 : 0 };
   }
-  return { size, shape, trip, places, legs, scenes, duration, distance, at };
+  return { size, shape, trip, places, legs, scenes, duration, distance, album, photoBox, at };
 }

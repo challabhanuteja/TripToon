@@ -1,6 +1,7 @@
 // Saves the film as an MP4, one frame at a time, right in the browser.
 // First it fetches the whole map for the trip, then it draws. If this computer is too slow
 // to finish in time, it starts over with a smaller picture instead of making people wait.
+import { photosReady } from './photos.js';
 import { soundtrack } from './sound.js';
 import { counts, waiting } from './tiles.js';
 
@@ -170,6 +171,7 @@ async function attempt(mb, stage, film, level, { onProgress, signal, started, pa
             patience.left -= now() - a; waited += now() - a;
           }
         }
+        await photosReady(film, t);
         stage.draw(film, t, { aimed: true, hold: ready || (still !== null && stage.settled()) ? still : null });
       }
       await source.add(t, 1 / fps);
