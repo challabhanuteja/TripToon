@@ -10,6 +10,7 @@ import { chapterDays, legChapters, tidyRecap } from './recap.js';
 import { searchOnline } from './search.js';
 import { loadRoad } from './routes.js';
 import { LiveSound } from './sound.js';
+import { findCoast } from './sea.js';
 import { StageLater } from './stage-later.js';
 import { PICTURES as pictures, VEHICLES } from './vehicle-list.js';
 
@@ -85,6 +86,11 @@ function rebuild(keepTime) {
 let roadRun = 0, roads = null, lateRoad = false;       // roads: settles when every road has been asked for
 async function fetchRoads() {
   const run = ++roadRun, { stops, legs } = trip;
+  // The traveller type of a recap depends on which places are by the sea.
+  if (trip.recap && await findCoast(stops).catch(() => false)) {
+    if (run !== roadRun) return;
+    if (busy) lateRoad = true; else rebuild(true);
+  }
   for (let i = 0; i < legs.length; i++) {
     if (film?.wantsRoad?.(i) === false) continue;
     const found = await loadRoad(stops[i], stops[i + 1], legs[i].vehicle, () => run === roadRun);
@@ -122,8 +128,8 @@ function tick() {
   $('time').textContent = clock(film.duration - time);
   $('bigplay').hidden = !inviting();
 }
-// The big play button only shows at the start and the end, so it never hides the vehicle.
-const inviting = () => film && !playing && !busy && (time < 0.1 || time > film.duration - 0.1);
+// The big play button only shows at the start and the end, so it never hides the vehicle. The card at the end of a recap stays free too.
+const inviting = () => film && !playing && !busy && (time < 0.1 || (time > film.duration - 0.1 && !film.stats));
 function buttons() {
   $('play').replaceChildren(icon(playing ? PAUSE : PLAY));
   $('play').setAttribute('aria-label', playing ? 'Pause' : 'Play');

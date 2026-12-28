@@ -92,4 +92,30 @@ export async function seaWay(a, b) {
   }
   return null;
 }
+
+// Which places are by the sea. The coastline is a simplified one, so this only says "near the coast", nothing finer.
+const BY_THE_SEA = 7;                         // km
+const shore = new Map(), spotOf = p => `${p.lat.toFixed(3)},${p.lng.toFixed(3)}`;
+/** true, false, or undefined until findCoast has looked at this place. */
+export const byTheSea = p => shore.get(spotOf(p));
+/** Looks up every place that is not known yet. Resolves true when there was something new. */
+export async function findCoast(places) {
+  const todo = places.filter(p => !shore.has(spotOf(p)));
+  if (!todo.length) return false;
+  const rings = await loadCoast();
+  for (const p of todo) shore.set(spotOf(p), isNear(rings, p));
+  return true;
+}
+function isNear(rings, p) {
+  const [x, y] = toWorld(p.lng, p.lat), limit = BY_THE_SEA / (40075 * Math.cos(p.lat * Math.PI / 180));
+  let wet = false;                               // small islands are missing from the coastline, so they look like open sea
+  for (const ring of rings) for (let i = 1; i < ring.length; i++) {
+    const [ax, ay] = ring[i - 1], [bx, by] = ring[i], dx = bx - ax, dy = by - ay, len = dx * dx + dy * dy;
+    if ((ay > y) !== (by > y) && x < ax + (y - ay) / dy * dx) wet = !wet;
+    if (Math.min(ay, by) - limit > y || Math.max(ay, by) + limit < y) continue;
+    const t = len ? Math.min(1, Math.max(0, ((x - ax) * dx + (y - ay) * dy) / len)) : 0;
+    if (Math.hypot(x - ax - t * dx, y - ay - t * dy) < limit) return true;
+  }
+  return wet;
+}
 const mid = (p, q, t) => [p[0] + (q[0] - p[0]) * t, p[1] + (q[1] - p[1]) * t];

@@ -192,6 +192,9 @@ const SIZE = { car: 1, auto: 1.1, bus: 0.95, train: 0.78, plane: 1.1, boat: 1, b
 const HALF = 2.9;                      // world units from the middle to the edge of the sprite
 export const SPRITE = HALF * 2;
 
+// For a picture of one vehicle: how far up to look, and how close.
+const LIFT = { walk: 1.15, bike: 0.65, bicycle: 0.7, auto: 0.6 }, CLOSE = { train: 1.75, bus: 2.1, plane: 2.1 };
+
 export class VehicleRenderer {
   constructor(px = 512) {
     this.canvas = document.createElement('canvas');
@@ -245,24 +248,29 @@ export class VehicleRenderer {
     this.renderer.render(this.scene, this.camera);
     return this.canvas;
   }
+  // One vehicle on its own, as large as fits: for the card at the end of a recap.
+  // room: more than 1 leaves some space around it.
+  portrait(kind, room = 1) {
+    const { camera } = this, was = camera.zoom, up = LIFT[kind] ?? 0.35;
+    camera.top = HALF + up; camera.bottom = -HALF + up; camera.zoom = (CLOSE[kind] ?? 2.5) / room; camera.updateProjectionMatrix();
+    const c = document.createElement('canvas');
+    c.width = c.height = this.px;
+    c.getContext('2d').drawImage(this.render(kind, { heading: 118, pitch: 62, moving: 0 }), 0, 0);
+    camera.top = HALF; camera.bottom = -HALF; camera.zoom = was; camera.updateProjectionMatrix();
+    return c;
+  }
   // Small pictures for the buttons. The page uses ready-made copies in data/vehicles/,
   // made with tools/make-pictures.mjs, so it can show them before this file has loaded.
   thumbnails(px = 192) {
     const was = this.px, out = {}, c = document.createElement('canvas');
     this.resize(px * 2);
-    const zoom = this.camera.zoom;
     c.width = c.height = px;
     for (const { id } of VEHICLES) {
-      const up = { walk: 1.15, bike: 0.65, bicycle: 0.7, auto: 0.6 }[id] ?? 0.35;      // centre the model in its picture
-      this.camera.top = HALF + up; this.camera.bottom = -HALF + up;
-      this.camera.zoom = id === 'train' ? 1.75 : id === 'bus' ? 2.1 : id === 'plane' ? 2.1 : 2.5; this.camera.updateProjectionMatrix();
-      this.render(id, { heading: 118, pitch: 62, moving: 0 });
       const g = c.getContext('2d');
       g.clearRect(0, 0, px, px);
-      g.drawImage(this.canvas, 0, 0, px, px);
+      g.drawImage(this.portrait(id), 0, 0, px, px);
       out[id] = c.toDataURL();
     }
-    this.camera.top = HALF; this.camera.bottom = -HALF; this.camera.zoom = zoom; this.camera.updateProjectionMatrix();
     this.resize(was);
     return out;
   }

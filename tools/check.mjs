@@ -235,6 +235,28 @@ async function editing() {
     await page.evaluate(() => window.mapAnimator.seek(30));
     must(await colours() > 5, 'The picture is blank');
   });
+  await step('Year card: true numbers, a traveller type, and nothing about home', async () => {
+    const card = () => page.evaluate(() => {
+      const { film, seek, getTrip } = window.mapAnimator, words = [], g = CanvasRenderingContext2D.prototype, was = g.fillText;
+      g.fillText = function (s, ...rest) { words.push(s); return was.call(this, s, ...rest); };
+      try { seek(film.duration); } finally { g.fillText = was; }
+      return { words, stats: film.stats, type: film.type, km: film.distance, homes: [...new Set(getTrip().stops.filter(s => s.home).map(s => s.name))], play: document.getElementById('bigplay').hidden };
+    });
+    const a = await card(), trips = await page.locator('.chapter').count();
+    must(a.stats.trips === trips && a.words.includes(String(trips)) && a.words.includes(String(a.stats.places)), 'The card does not show the trips and places in the list');
+    must(a.words.includes(Math.round(a.km).toLocaleString('en-IN')), 'The kilometres are not those of the film');
+    must(a.words.includes(a.type.name) && a.words.includes(a.type.why), 'The traveller type is missing');
+    must(a.words.some(w => /^Make your own/.test(w)), 'The "Make your own" line is missing');
+    must(a.homes.length && !a.words.some(w => a.homes.some(h => w.includes(h))), 'The card names home');
+    must(a.play, 'The big play button covers the card');
+    must(await colours() > 5, 'The picture is blank');
+    // Someone who corrects car to auto must see it on the card.
+    const before = await trip();
+    await page.evaluate(() => { const { getTrip, setTrip } = window.mapAnimator, t = getTrip(); setTrip({ ...t, legs: t.legs.map(l => ({ ...l, vehicle: 'auto' })) }); });
+    const b = await card();
+    must(b.words.includes('Auto') && b.stats.top === 'auto', 'The most used vehicle did not follow the change');
+    await page.evaluate(t => window.mapAnimator.setTrip(t), before);
+  });
   await step('A broken file gets a kind message', async () => {
     await page.click('#timeline');
     await page.locator('#dialog input[type=file]').setInputFiles(join(root, 'timeline-importer/samples/not-a-timeline.json'));

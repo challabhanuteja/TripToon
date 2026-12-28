@@ -17,7 +17,8 @@
    Every vehicle has its own sound, and the speaker button turns sound off.
 
 **Year recap:** open your whole Timeline file, untick any trip you want to leave out, and get your year in
-one minute. Under "Video options" you can let all trips set off together.
+one minute. It ends with a card: how many trips, places and kilometres, what you used most, and your
+traveller type, such as "Coast Hopper" or "Rail Rover". Under "Video options" you can let all trips set off together.
 
 **Length:** slide it from 30 seconds to 5 minutes under "Video options". In a longer video the camera
 rides closer to the vehicle. The page shows the length you will really get, because a very short trip
@@ -69,6 +70,7 @@ end of every video. The title, picture and links shown when your page is shared 
 | `js/app.js` | The page: list of places, pop-ups, player |
 | `js/film.js` | The film as a pure function of time: camera, vehicle, scenes |
 | `js/recap.js` | The film of a whole year, used when a trip has `recap` |
+| `js/year-card.js` | The card at the end of a recap: the numbers of the year, and the rules for the traveller type |
 | `js/stage.js` | Draws one frame |
 | `js/stage-later.js` | Lets the page work while the map and 3D libraries still load |
 | `js/vehicles.js` | The nine 3D vehicles, built from shapes in code. After changing one, run `tools/make-pictures.mjs` |
