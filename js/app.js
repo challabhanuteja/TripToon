@@ -304,7 +304,7 @@ function editStop(id) {
   // A typed name is kept however the pop-up is closed.
   const keepName = () => { if (trip.stops.find(s => s.id === id)?.name !== typed()) commit(); };
   finder(find, list, place => { name.value = place.name; leave(); commit(place); }, () => trip.stops[trip.stops.findIndex(s => s.id === id) - 1]);
-  name.onkeydown = e => { if (e.key === 'Enter') { leave(); keepName(); } };
+  name.onkeydown = e => { if (e.key === 'Enter') { e.preventDefault(); leave(); keepName(); } };
   // Moving keeps the pop-up open, so a place can go several steps in a row.
   const spot = el('p', { aria: { live: 'polite' } }), order = el('div', { className: 'part', hidden: trip.stops.length < 2 });
   const steps = [['Go earlier', -1], ['Go later', 1]].map(([label, by]) => el('button', { className: 'btn plain', onclick: () => {
