@@ -384,7 +384,7 @@ function add(place) {
   change(addStop(trip, { ...place, ...(chapter && { chapter }) }));
 }
 function finder(input, list, onPick, last = () => null) {
-  let items = [], on = 0, run = 0, said = '';
+  let items = [], on = 0, run = 0, said = '', busyWith = 0, eager = 0;      // busyWith: the search still looking, eager: the one Enter was pressed for
   const close = () => { list.hidden = true; items = []; input.setAttribute('aria-expanded', 'false'); input.removeAttribute('aria-activedescendant'); };
   const choose = async item => {
     if (!item) return;
@@ -404,7 +404,9 @@ function finder(input, list, onPick, last = () => null) {
   };
   const search = async () => {
     const text = input.value.trim(), mine = ++run;
+    busyWith = 0;
     if (text.length < 2) return close();
+    busyWith = mine;
     let found = [], note = '', guesses = false;
     const wait = setTimeout(() => { if (mine === run && list.hidden) draw('Searching…'); }, 400);       // the town list may still be on its way
     try {
@@ -420,7 +422,9 @@ function finder(input, list, onPick, last = () => null) {
     // Enter only takes a guess when it is a big town, one letter away. Otherwise it searches online.
     on = guesses && !(found[0].edits < 2 && found[0].population >= 50000) ? found.length : 0;
     items = [...found, { name: `Search online for “${text}”`, online: true }];
+    busyWith = 0;
     draw(note);
+    if (eager === mine) return choose(items[on]);
     // The first answers come from the bigger towns. Look again once the whole list is here.
     if (!allTownsLoaded()) loadPlaces().then(() => { if (mine === run) search(); }, () => {});
   };
@@ -440,7 +444,7 @@ function finder(input, list, onPick, last = () => null) {
   input.onblur = () => setTimeout(() => { if (document.activeElement !== input) { run++; close(); } }, 250);
   input.onkeydown = e => {
     if ((e.key === 'ArrowDown' || e.key === 'ArrowUp') && items.length) { e.preventDefault(); on = (on + (e.key === 'ArrowDown' ? 1 : -1) + items.length) % items.length; draw(said); list.children[on + (said ? 1 : 0)]?.scrollIntoView({ block: 'nearest' }); }
-    else if (e.key === 'Enter') { e.preventDefault(); choose(items[on]); }
+    else if (e.key === 'Enter') { e.preventDefault(); if (busyWith && busyWith === run) eager = run; else choose(items[on]); }
     else if (e.key === 'Escape' && !list.hidden) { e.preventDefault(); e.stopPropagation(); run++; close(); }
   };
 }
