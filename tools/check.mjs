@@ -38,7 +38,7 @@ const until = async (test, message, timeout = 15000) => {
   const end = Date.now() + timeout;
   while (!(await test())) { must(Date.now() < end, message); await new Promise(r => setTimeout(r, 100)); }
 };
-let failed = 0;
+let failed = 0, roadDelay = 0;
 
 // A fresh browser window of its own, with everything the steps need.
 async function visit() {
@@ -55,9 +55,10 @@ async function visit() {
     if (url.host !== home && !ALLOWED.includes(url.host)) problems.push(`The page contacted a new address: ${url.host}`);
     if (r.method() !== 'GET') problems.push(`The page sent data out: ${r.method()} ${r.url()}`);
   });
-  if (!online) await page.route(url => url.host !== home && /^https?:$/.test(url.protocol), route => {
+  if (!online) await page.route(url => url.host !== home && /^https?:$/.test(url.protocol), async route => {
     const url = new URL(route.request().url()), headers = { 'access-control-allow-origin': '*' };
     if (url.host === 'routing.openstreetmap.de') {
+      if (roadDelay) await new Promise(r => setTimeout(r, roadDelay));
       const [a, b] = url.pathname.split('/').pop().split(';').map(p => p.split(',').map(Number)), middle = [(a[0] + b[0]) / 2 + 0.05, (a[1] + b[1]) / 2];
       return route.fulfill({ headers, json: { routes: [{ distance: 1000, geometry: { coordinates: [a, middle, b] } }] } });
     }
@@ -195,8 +196,35 @@ async function editing() {
   });
 }
 
+// Trips that a browser kept badly must not leave the page dead.
+async function damaged() {
+  const { page, step } = await visit();
+  await step('A damaged saved trip gives a fresh start', async () => {
+    const stops = [{ id: 'a', name: 'Pune', lat: 18.52, lng: 73.86 }, { id: 'b', name: 'Mumbai', lat: 18.94, lng: 72.84 }], legs = [{ from: 'a', to: 'b', vehicle: 'car' }];
+    for (const bad of [{ trip: { title: '', stops, legs: [null] } }, { trip: { title: '', stops: [null, null], legs } }, { trip: { title: '', stops, legs: [{ vehicle: 'rocket' }] } }, { trip: { title: '', stops, legs, recap: {} } }, { trip: { title: '', stops, legs }, shape: 'constructor' }]) {
+      await page.evaluate(b => localStorage.setItem('triptoon-trip', JSON.stringify(b)), bad);
+      await page.reload();
+      await page.waitForFunction(() => window.mapAnimator, null, { timeout: 5000 }).catch(() => { throw new Error(`The page did not open with ${JSON.stringify(bad).slice(-60)}`); });
+      must(await page.locator('#find').isVisible(), 'The search box is missing');
+    }
+  });
+}
+
 async function saving() {
   const { page, step } = await visit();
+  if (!online) await step('A save started early still follows the roads', async () => {
+    roadDelay = 3000;
+    await page.evaluate(() => window.mapAnimator.loaded.then(() => true));
+    await page.evaluate(() => window.mapAnimator.setTrip({ title: 'Early', stops: [{ id: 'a', name: 'Nashik', lat: 20, lng: 73.79 }, { id: 'b', name: 'Surat', lat: 21.17, lng: 72.83 }], legs: [{ from: 'a', to: 'b', vehicle: 'car' }] }));
+    const points = () => page.evaluate(() => window.mapAnimator.film.legs[0].path.points.length);
+    must(await points() > 20, 'The road was there too soon to test this');
+    await page.click('#make');
+    await until(async () => /Getting the map|%/.test(await page.locator('#dialog').innerText()), 'The save never got past the roads');
+    must(await points() < 10, 'The film being saved does not follow the road');
+    await page.keyboard.press('Escape');
+    await until(() => page.evaluate(() => !document.getElementById('dialog').open), 'The save did not stop');
+    roadDelay = 0;
+  });
   await step('Stop a save, then save a video', async () => {
     await page.evaluate(() => window.mapAnimator.setTrip({ title: 'Check', stops: [{ id: 'a', name: 'Pune', lat: 18.52, lng: 73.86 }, { id: 'b', name: 'Mumbai', lat: 18.94, lng: 72.84 }], legs: [{ from: 'a', to: 'b', vehicle: 'car' }] }));
     await page.click('#make');
@@ -219,7 +247,7 @@ async function saving() {
 
 // Both at once, so the slow save doesn't hold up the rest.
 const started = Date.now();
-await Promise.all([editing(), quick ? null : saving()]);
+await Promise.all([editing(), damaged(), quick ? null : saving()]);
 await browser.close();
 server?.close();
 console.log(failed ? `\n${failed} failed. Please don’t push yet.` : `\nAll good, in ${Math.round((Date.now() - started) / 1000)} s.`);

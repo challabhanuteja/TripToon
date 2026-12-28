@@ -33,12 +33,13 @@ const STORE = 'triptoon-trip';
 let trip = emptyTrip(''), shape = 'tall', film = null, time = 0, playing = false, busy = false, last = 0;
 try {
   const saved = JSON.parse(localStorage.getItem(STORE));
-  if (saved && good(saved.trip)) { trip = saved.trip; if (SHAPES[saved.shape]) shape = saved.shape; }
+  if (saved && good(saved.trip)) { trip = saved.trip; if (Object.hasOwn(SHAPES, saved.shape)) shape = saved.shape; }
 } catch { /* a fresh start is fine */ }
 
 function good(t) {
   return Boolean(t && Array.isArray(t.stops) && Array.isArray(t.legs) && t.legs.length === Math.max(0, t.stops.length - 1)
-    && t.stops.every(s => Number.isFinite(s.lat) && Number.isFinite(s.lng) && Math.abs(s.lat) <= 90 && Math.abs(s.lng) <= 180));
+    && t.legs.every(l => VEHICLES.some(v => v.id === l?.vehicle))
+    && t.stops.every(s => s && Number.isFinite(s.lat) && Number.isFinite(s.lng) && Math.abs(s.lat) <= 90 && Math.abs(s.lng) <= 180));
 }
 const save = () => { try { localStorage.setItem(STORE, JSON.stringify({ trip, shape })); } catch { /* private mode */ } };
 
@@ -50,7 +51,7 @@ function change(next, { keepTime = false } = {}) {
   save();
   render();
   rebuild(keepTime);
-  fetchRoads();
+  roads = fetchRoads();
 }
 /** Loads a whole trip, for example from the Timeline importer. */
 export function setTrip(next) {
@@ -66,14 +67,14 @@ function rebuild(keepTime) {
   layout();
   show();
 }
-let roadRun = 0;
+let roadRun = 0, roads = null, lateRoad = false;       // roads: settles when every road has been asked for
 async function fetchRoads() {
   const run = ++roadRun, { stops, legs } = trip;
   for (let i = 0; i < legs.length; i++) {
     if (film?.wantsRoad?.(i) === false) continue;
     const found = await loadRoad(stops[i], stops[i + 1], legs[i].vehicle, () => run === roadRun);
     if (run !== roadRun) return;
-    if (found && !busy) rebuild(true);
+    if (found) { if (busy) lateRoad = true; else rebuild(true); }
   }
 }
 
@@ -428,17 +429,33 @@ $('options').ontoggle = () => { options(); if ($('options').open) $('options').p
 
 // ---------- saving the video ----------
 $('make').onclick = () => make(quality);
+// A road that came in while a video was being made goes into the film afterwards.
+function useLateRoads() {
+  if (lateRoad) rebuild(true);
+  lateRoad = false;
+}
+// Roads come one a second, so someone quick can press the button before they are all here.
+async function waitForRoads(signal) {
+  if (navigator.onLine === false) return;
+  let timer;
+  await Promise.race([roads, new Promise(r => { timer = setTimeout(r, ROAD_WAIT); signal.addEventListener('abort', r); })]);
+  clearTimeout(timer);
+}
+const ROAD_WAIT = 20000;
 async function make(wanted) {
   if (!film || busy || !stage.real) return;
   if (!canSave()) return open('This browser can’t save videos', [el('p', {}, 'Open this page in an up-to-date Chrome, Edge or Safari and try again. Your places are kept on this device, so you will need to add them again there.')]);
-  const stopper = new AbortController(), fill = el('i'), words = el('p', { aria: { live: 'off' } }, 'Getting the map ready…'), film0 = film;
+  const stopper = new AbortController(), fill = el('i'), words = el('p', { aria: { live: 'off' } }, 'Finding the roads…');
   let hurry = false;
   const warning = el('div', { hidden: true, aria: { role: 'status' } });
   open('Making your video', [el('div', { className: 'bar' }, fill), words, warning, el('p', {}, 'Keep this page open until it’s done.'), el('div', { className: 'row' }, el('button', { className: 'btn plain', onclick: () => dialog.close() }, 'Stop'))], { closed: () => stopper.abort() });
   busy = true; buttons();
   let result = null, problem = null, most = 0;
   try {
-    result = await saveVideo(stage.real, film0, {
+    await waitForRoads(stopper.signal);
+    stopper.signal.throwIfAborted();
+    useLateRoads();
+    result = await saveVideo(stage.real, film, {
       signal: stopper.signal, quality: wanted,
       onProgress: ({ step, part, left, slow }) => {
         if (slow && warning.hidden) {
@@ -453,6 +470,7 @@ async function make(wanted) {
     });
   } catch (e) { problem = e; }
   busy = false;
+  useLateRoads();
   onClose = null;
   if (dialog.open) dialog.close();
   layout(); show();
@@ -483,8 +501,13 @@ function showVideo(result, fileName) {
 $('brand').textContent = SITE_NAME;
 // In January and February people look back at the year before.
 $('recap').textContent = `Make my ${new Date().getFullYear() - (new Date().getMonth() < 2 ? 1 : 0)} recap`;
-buttons(); shapes(); options(); render();
-rebuild(false); fetchRoads();
+buttons(); shapes(); options();
+try { render(); rebuild(false); } catch (e) {
+  console.warn('The saved trip is damaged, so this is a fresh start.', e);
+  trip = emptyTrip(''); shape = 'tall';
+  shapes(); render(); rebuild(false);
+}
+roads = fetchRoads();
 stage.ready.then(show, () => toast('The map could not load. Check your internet, then open this page again.'));
 document.fonts.load('700 20px "Baloo 2"').then(() => document.fonts.load('800 20px "Baloo 2"')).then(() => { if (!playing) stage.onmap?.(); });
 window.mapAnimator = { setTrip, getTrip: () => structuredClone(trip), loaded: stage.loaded, get stage() { return stage.real || stage; }, get film() { return film; }, seek(t) { pause(); time = t; stage.draw(film, t); tick(); } };
