@@ -32,8 +32,8 @@ export function buildRecap(trip, shape, { seconds = 60, together = false } = {})
 
   // Fits a box into the space between the title and the bottom of the picture.
   const boxOf = list => bounds(list.flatMap(l => [[l.box[0], l.box[1]], [l.box[2], l.box[3]]]));
-  const frame = (list, pitch = PITCH, top = 9.4) => {
-    const b = boxOf(list), zoom = clamp(Math.min(Math.log2(W * 0.66 / (TILE * Math.max(b[2] - b[0], 1e-7))), Math.log2(H * 0.5 / (TILE * Math.max(b[3] - b[1], 1e-7)))), 0.9, top);
+  const frame = (list, tilt = PITCH, top = 9.4) => {
+    const b = boxOf(list), zoom = clamp(Math.min(Math.log2(W * 0.66 / (TILE * Math.max(b[2] - b[0], 1e-7))), Math.log2(H * 0.5 / (TILE * Math.max(b[3] - b[1], 1e-7)))), -0.6, top), pitch = zoom < 1.7 ? 0 : tilt;     // so the edge of the world stays out of view
     const world = TILE * 2 ** zoom, half = H / 2 / world, y = (b[1] + b[3]) / 2 - H * 0.03 / world;
     return { x: (b[0] + b[2]) / 2, y: half >= 0.5 ? 0.5 : clamp(y, half, 1 - half), zoom, pitch, bearing: 0 };
   };

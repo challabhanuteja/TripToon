@@ -16,7 +16,7 @@
 3. **Press "Make my video".** You get an MP4 to post wherever you like: tall, square or wide.
 
 **Year recap:** open your whole Timeline file, untick any trip you want to leave out, and get your year in
-one minute.
+one minute. Under "Video options" you can pick another length, or let all trips set off together.
 
 Not sure where to start? Press "Show me an example" on the page. You can rename, reorder or remove
 any place at any time. TripToon works best in an up-to-date Chrome or Edge on a computer.

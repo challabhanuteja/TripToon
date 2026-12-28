@@ -45,9 +45,9 @@ export function buildFilm(trip, shape = 'tall', { seconds = 0, together = false 
   const all = bounds(legs.flatMap(l => l.path.points));
   const overview = {
     x: (all[0] + all[2]) / 2, y: (all[1] + all[3]) / 2, pitch: 0, bearing: 0,
-    zoom: clamp(Math.min(Math.log2(W * 0.68 / (TILE * Math.max(all[2] - all[0], 1e-7))), Math.log2(H * 0.5 / (TILE * Math.max(all[3] - all[1], 1e-7)))), 0.9, 12.5),
+    zoom: clamp(Math.min(Math.log2(W * 0.68 / (TILE * Math.max(all[2] - all[0], 1e-7))), Math.log2(H * 0.5 / (TILE * Math.max(all[3] - all[1], 1e-7)))), -0.6, 12.5),
   };
-  // Never show past the top or bottom edge of the world.
+  // Only a trip around the world shows past the top or bottom edge of the map.
   const half = H / 2 / (TILE * 2 ** overview.zoom);
   overview.y = half >= 0.5 ? 0.5 : clamp(overview.y, half, 1 - half);
 

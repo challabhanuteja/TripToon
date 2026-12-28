@@ -74,6 +74,7 @@ export class Stage {
     c.setTransform(this.ratio, 0, 0, this.ratio, 0, 0);
     c.globalAlpha = 1; c.lineCap = c.lineJoin = 'round';
     const pr = projector(f.cam, this.size), k = Math.min(...this.size) / 540;
+    if (!again) this.edges(pr, f.cam);
     if (!again && !film.paint) this.routes(film, f, pr, k);
     if (hold !== null && !again) {
       const b = this.base ??= document.createElement('canvas');
@@ -86,6 +87,12 @@ export class Stage {
     if (f.vehicle && f.vehicle.scale > 0.01) this.vehicle(f, pr, k);
     this.words(film, f, k);
     return f;
+  }
+  // A trip around the world is wider than the picture is, so there is room above and below the map.
+  edges(pr, cam) {
+    const c = this.ctx, [W, H] = this.size, top = pr.point(cam.x, 0)?.[1], bottom = pr.point(cam.x, 1)?.[1];
+    if (top > 0) { c.fillStyle = '#93d3e8'; c.fillRect(0, 0, W, Math.min(H, top + 1)); }
+    if (bottom < H) { c.fillStyle = '#ffffff'; c.fillRect(0, bottom - 1, W, H - bottom + 1); }
   }
   blank() {                                    // nothing to play yet: a calm map of the world
     this.resize(this.size, this.ratio);
