@@ -7,6 +7,9 @@ import { legPath } from './routes.js';
 export const SHAPES = { tall: [540, 960], square: [720, 720], wide: [960, 540] };
 const PITCH = 48, LONGEST = 62;               // seconds of travel and stops before things speed up
 const FASTEST = 4.6;                          // most zoom levels per second
+// In a long film the camera rides closer to the vehicle, so it keeps moving briskly instead of crawling.
+const CLOSER = 4, CLOSEST = 14.4, CLOSER_HIGH = 1.5;          // most zoom levels closer. Less in the air and at sea, where there is little to see.
+const SLOWEST = 2.2;                          // once the camera is that close, how much slower than usual things may get
 const ROAD = 20, VIEW = 86;                   // how far, in map pixels, bends are evened out for the vehicle and the camera
 
 export class Path {
@@ -41,7 +44,7 @@ export const bounds = points => points.reduce((b, p) => [Math.min(b[0], p[0]), M
 
 // seconds: how long the film should be, if someone chose that. together: only for a recap.
 export function buildFilm(trip, shape = 'tall', { seconds = 0, together = false } = {}) {
-  if (trip.recap) return buildRecap(trip, shape, { seconds: seconds || 60, together });
+  if (trip.recap) return buildRecap(trip, shape, { seconds, together });
   const size = SHAPES[shape], [W, H] = size, { stops } = trip;
   const first = toWorld(stops[0].lng, stops[0].lat), places = [first], legs = [];
   let distance = 0;
@@ -65,15 +68,26 @@ export function buildFilm(trip, shape = 'tall', { seconds = 0, together = false 
   const half = H / 2 / (TILE * 2 ** overview.zoom);
   overview.y = half >= 0.5 ? 0.5 : clamp(overview.y, half, 1 - half);
 
-  const stopZoom = stops.map((_, i) => clamp(Math.max(legs[i - 1]?.zoom ?? 0, legs[i]?.zoom ?? 0) + 0.45, 4.6, 13.4));
-  // A big change of zoom, such as from a street to a flight, gets more time so it doesn't rush.
-  legs.forEach((leg, i) => { leg.run = Math.max(leg.run, Math.max(stopZoom[i] - leg.zoom, stopZoom[i + 1] - leg.zoom) * 1.5 / 0.42 / FASTEST); });
+  // The pace of the whole film: 1 is the usual one, 2 takes twice as long. Sets how long everything lasts and how close the camera is.
+  const usual = legs.map(l => ({ zoom: l.zoom, run: l.run, closer: Math.min(l.vehicle === 'plane' || l.vehicle === 'boat' ? CLOSER_HIGH : CLOSER, CLOSEST - l.zoom) }));
+  let stopZoom = [], hold = 0;
   const swoop = (least, i) => clamp(Math.abs(stopZoom[i] - overview.zoom) * 1.5 / FASTEST, least, 3);
-  let hold = 1.1;
-  const travel = legs.reduce((s, l) => s + l.run, 0) + hold * stops.length;
-  // Even when someone asks for a long film, a short trip may only slow down so much.
-  const k = seconds ? clamp((seconds - 5.9 - swoop(1.7, 0) - swoop(1.8, stops.length - 1)) / travel, 0, 2.2) : Math.min(1, LONGEST / travel);
-  if (k !== 1) { hold *= k; for (const l of legs) l.run *= k; }
+  const setPace = pace => {
+    const zoomIn = usual.map(l => clamp(Math.log2(pace), 0, l.closer));
+    legs.forEach((leg, i) => { leg.zoom = usual[i].zoom + zoomIn[i]; });
+    stopZoom = stops.map((_, i) => clamp(Math.max(legs[i - 1]?.zoom ?? 0, legs[i]?.zoom ?? 0) + 0.45, 4.6, Math.min(CLOSEST, 13.4 + Math.max(0, Math.log2(pace)))));
+    // A big change of zoom, such as from a street to a flight, gets more time so it doesn't rush.
+    legs.forEach((leg, i) => { leg.run = Math.max(usual[i].run, Math.max(stopZoom[i] - leg.zoom, stopZoom[i + 1] - leg.zoom) * 1.5 / 0.42 / FASTEST) * Math.min(pace, SLOWEST * 2 ** zoomIn[i]); });
+    hold = 1.1 * Math.min(pace, SLOWEST);
+    return legs.reduce((s, l) => s + l.run, 0) + hold * (stops.length - 0.1);
+  };
+  const whole = pace => setPace(pace) + 5.9 + swoop(1.7, 0) + swoop(1.8, stops.length - 1);
+  if (!seconds) setPace(Math.min(1, LONGEST / setPace(1)));
+  else {
+    // Even when someone asks for a long film, a short trip only gets as long as it stays lively.
+    let slow = 0.001, fast = SLOWEST * 2 ** CLOSER;
+    if (whole(fast) > seconds) { for (let n = 0; n < 40; n++) { const pace = (slow + fast) / 2; if (whole(pace) > seconds) fast = pace; else slow = pace; } setPace(slow); }
+  }
 
   // Scenes, one after another.
   const scenes = [], add = (type, length, extra) => { const last = scenes[scenes.length - 1], start = last ? last.start + last.length : 0; scenes.push({ type, start, length, ...extra }); };
@@ -89,7 +103,7 @@ export function buildFilm(trip, shape = 'tall', { seconds = 0, together = false 
   // Along a leg the zoom changes smoothly, and the vehicle keeps the same speed
   // on screen, so it neither crawls nor shoots off when the camera moves out.
   legs.forEach((leg, i) => {
-    const z0 = stopZoom[i], z1 = stopZoom[i + 1], N = 360;
+    const z0 = stopZoom[i], z1 = stopZoom[i + 1], N = Math.max(360, Math.round(leg.run * 40));
     leg.zoomAt = u => u < 0.5 ? lerp(z0, leg.zoom, smooth(u / 0.42)) : lerp(z1, leg.zoom, smooth((1 - u) / 0.42));
     // Speed is measured along the evened-out road, so tight bends don't make it stutter.
     const { path } = leg, M = clamp(path.points.length, 400, 3000), reach = ROAD / (TILE * 2 ** leg.zoom), far = [0];

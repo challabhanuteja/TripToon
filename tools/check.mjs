@@ -99,6 +99,7 @@ async function visit() {
 
 async function editing() {
   const { page, sent, trip, colours, step } = await visit();
+  const slide = seconds => page.locator('#length').fill(String(seconds));
   await step('Add places by typing', async () => {
     for (const name of ['Pune', 'Mumbai', 'Panaji']) {
       const before = (await trip()).stops.length;
@@ -178,6 +179,27 @@ async function editing() {
       must(Math.abs(shape - wide) < 0.02, `Shape ${i + 1} has the wrong size`);
     }
   });
+  await step('The length slider, from 30 seconds to 5 minutes', async () => {
+    const real = () => page.evaluate(() => window.mapAnimator.film.duration), said = () => page.locator('.length output').innerText();
+    await page.locator('#options summary').click();
+    must(await said() === await page.evaluate(() => `${Math.round(window.mapAnimator.film.duration)} sec`), 'The slider does not start at the real length');
+    for (const [seconds, words] of [[30, '30 sec'], [90, '1 min 30 sec'], [300, '5 min']]) {
+      await slide(seconds);
+      must(Math.abs(await real() - seconds) < 1.5, `Asked for ${seconds} s, got ${await real()} s`);
+      must(await said() === words, `The slider says ${await said()}, not ${words}`);
+    }
+    // A short trip can't fill 5 minutes. People must see the length they will really get.
+    const was = await page.evaluate(() => { const { getTrip, setTrip } = window.mapAnimator, t = getTrip(); setTrip({ ...t, stops: t.stops.slice(0, 2), legs: t.legs.slice(0, 1) }); return t; });
+    must(await real() < 290, 'A trip with two places should stay shorter');
+    must(/longest for this trip/.test(await page.locator('.length p').innerText()), 'Nothing says that the video is shorter');
+    await page.evaluate(t => window.mapAnimator.setTrip(t), was);
+    // With a finger or mouse, halfway along.
+    const box = await page.locator('#length').boundingBox();
+    await page.mouse.move(box.x + box.width * 0.9, box.y + 22); await page.mouse.down(); await page.mouse.move(box.x + box.width / 2, box.y + 22, { steps: 5 }); await page.mouse.up();
+    must(Math.abs(await real() - 165) < 10, `Dragging to the middle gave ${await real()} s`);
+    await slide(60);
+    await page.locator('#options summary').click();
+  });
   await step('Import a Timeline file, and keep it private', async () => {
     await page.click('#timeline');
     const from = sent.length;
@@ -199,7 +221,7 @@ async function editing() {
     must(Math.abs(await page.evaluate(() => window.mapAnimator.film.duration) - 60) < 1, 'The recap is not a minute long');
     await page.locator('#options summary').click();
     await page.getByText('All together', { exact: true }).click();
-    await page.getByText('30 sec', { exact: true }).click();
+    await slide(30);
     must(await page.evaluate(() => { const { film } = window.mapAnimator; return Math.abs(film.duration - 30) < 1 && film.at(8).vehicles.length === 13; }), 'The length or "All together" did not change the film');
     await page.locator('#options summary').click();
     await page.locator('.chapter .icon').first().click();

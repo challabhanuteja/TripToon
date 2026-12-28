@@ -66,15 +66,32 @@ test('all trips together: same length, everyone starts and gets home', () => {
   }
 });
 
-test('a chosen length', () => {
-  for (const seconds of [30, 60, 90]) assert.ok(Math.abs(buildFilm(year(14), 'tall', { seconds }).duration - seconds) < 0.01);
+test('a chosen length, up to five minutes', () => {
+  for (const seconds of [30, 60, 90, 180, 300]) assert.ok(Math.abs(buildFilm(year(14), 'tall', { seconds }).duration - seconds) < 0.01);
   const { recap, ...plain } = year(3);
-  for (const seconds of [30, 60, 90]) assert.ok(Math.abs(buildFilm(plain, 'tall', { seconds }).duration - seconds) < 1.5);
-  assert.ok(buildFilm({ ...plain, stops: plain.stops.slice(0, 2), legs: plain.legs.slice(0, 1) }, 'tall', { seconds: 90 }).duration < 30);
+  for (const seconds of [30, 60, 90, 180, 300]) assert.ok(Math.abs(buildFilm(plain, 'tall', { seconds }).duration - seconds) < 0.5);
+  // Sharing one picture for five minutes would make every trip crawl.
+  assert.ok(Math.abs(buildFilm(year(14), 'tall', { seconds: 300, together: true }).duration - 90) < 0.01);
+});
+
+test('a short trip in a long film never crawls, freezes or jumps', () => {
+  const { recap, ...plain } = year(1);
+  for (const vehicle of ['car', 'plane', 'walk']) for (const seconds of [30, 90, 300]) {
+    const short = { ...plain, stops: plain.stops.slice(0, 2), legs: [{ ...plain.legs[0], vehicle }] }, film = buildFilm(short, 'tall', { seconds });
+    assert.ok(film.duration < 200);
+    let last = film.at(0);
+    for (let t = 1 / 30; t < film.duration; t += 1 / 30) {
+      const f = film.at(t);
+      assert.ok(jump(f.cam, last.cam) < 40 && Math.abs(f.cam.zoom - last.cam.zoom) < 0.25, `camera jumps at ${t}`);
+      if (f.scene === 'leg' && last.scene === 'leg' && f.u > 0.25 && f.u < 0.75) assert.ok(jump({ ...f.vehicle, zoom: f.cam.zoom }, { ...last.vehicle, zoom: f.cam.zoom }) > 1, `the vehicle crawls at ${t}`);
+      last = f;
+    }
+    for (const s of film.scenes) if (s.type === 'stop') assert.ok(s.length < 4);
+  }
 });
 
 test('the very last moment works for every length', () => {
-  for (let n = 1; n <= 25; n++) for (const seconds of [30, 60, 90]) for (const together of [false, true]) {
+  for (let n = 1; n <= 25; n++) for (const seconds of [30, 60, 90, 300]) for (const together of [false, true]) {
     const film = buildFilm(year(n), 'tall', { seconds, together });
     assert.equal(film.at(film.duration).scene, 'end');
     assert.equal(film.at(film.duration + 1).scene, 'end');
@@ -88,7 +105,7 @@ test('every vehicle stays in the picture', () => {
   Object.assign(far.stops.find(s => s.id === 'p6-1'), { lat: 40.7, lng: -74 });
   const { recap, ...plain } = far;
   for (const [name, trip, options] of [['together', far, { together: true }], ['together, near', year(5), { together: true }], ['one by one', far, {}], ['ordinary', { ...plain, stops: plain.stops.slice(12, 24), legs: plain.legs.slice(12, 23) }, {}]])
-    for (const shape of ['tall', 'square', 'wide']) for (const seconds of [15, 30, 60, 90]) {
+    for (const shape of ['tall', 'square', 'wide']) for (const seconds of [15, 30, 60, 90, 300]) {
       const film = buildFilm(trip, shape, { ...options, seconds }), [w, h] = film.size;
       let fastest = 0, last = null;
       for (let t = 0; t <= film.duration; t += 1 / 20) {

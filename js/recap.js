@@ -1,4 +1,4 @@
-// The film of a whole year: every trip gets its share of one minute.
+// The film of a whole year: every trip gets its share of the time.
 // The camera stands still while a trip is drawn and glides to the next one,
 // so many trips stay easy to follow, and quick to save.
 import { Path, SHAPES, bounds } from './film.js';
@@ -17,7 +17,11 @@ export function legChapters(trip) {
   return trip.legs.map((_, i) => (last = trip.stops[i + 1].chapter ?? trip.stops[i].chapter ?? last));
 }
 
-export function buildRecap(trip, shape, { seconds = 60, together = false } = {}) {
+const TOGETHER = 90;                           // when all trips share the picture, more seconds than this would make them crawl
+
+// seconds: 0 is a minute, or less with only a few trips.
+export function buildRecap(trip, shape, { seconds: chosen = 0, together = false } = {}) {
+  const seconds = Math.min(chosen || 60, together ? TOGETHER : Infinity), perLeg = chosen ? 7 : 4;     // the most seconds one ride may take
   const tight = seconds < 45, INTRO = tight ? 2 : 2.6, END = tight ? 3.6 : 4.8, MORE = tight ? 2.4 : 3.2, LEAD = 0.5;
   const size = SHAPES[shape], [W, H] = size, { stops } = trip;
   const places = [toWorld(stops[0].lng, stops[0].lat)], legs = [], owner = legChapters(trip);
@@ -112,7 +116,7 @@ export function buildRecap(trip, shape, { seconds = 60, together = false } = {})
       return frame(a.map((v, k) => (b[k] - v) / ahead));
     };
   } else main.forEach((c, n) => {
-    const time = Math.min(room * c.weight / heavy, 1 + 4 * c.legs.length), shots = shotsOf(c, Math.max(1, Math.floor(time / 1.7)));
+    const time = Math.min(room * c.weight / heavy, 1 + perLeg * c.legs.length), shots = shotsOf(c, Math.max(1, Math.floor(time / 1.7)));
     const share = l => 1 + 0.25 * Math.log2(1 + l.straight / 100), all = c.legs.reduce((s, l) => s + share(l), 0);
     shots.forEach((shot, k) => {
       const before = n === 0 && k === 0 ? LEAD : 0, after = n === main.length - 1 && k === shots.length - 1 ? LEAD : 0;

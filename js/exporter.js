@@ -16,12 +16,14 @@ export const QUALITIES = { 540: { side: 540, fps: 30, cost: 0.28 }, 720: LEVELS[
 const GOAL = 80;                 // seconds for the whole save
 const LIMIT = 108;               // the slowest computers may use this much
 const MAP_WAIT = 25;             // of which at most this long fetching the map
-const LATE = 10;                 // and at most this long waiting for late pieces while drawing
+const LATE = 10;                 // and at most this long waiting for late pieces while drawing, for every minute of film
+const BIGGEST = 1.2e9;           // bits in the picture of one video, so a long one still fits in a phone's memory and in a chat
 
 export const TOO_LONG = 120;       // seconds; past this, people are warned
 
 // How long a save would take, from how fast this computer drew the last one (see `speed` below).
-export const guess = (film, quality, speed) => 10 + film.duration * QUALITIES[quality].fps * QUALITIES[quality].cost * speed;
+// Auto may go down to its quickest level.
+export const guess = (film, quality, speed) => { const { fps, cost } = QUALITIES[quality] || LEVELS.at(-1); return 10 + film.duration * fps * cost * speed; };
 
 export const canSave = () => 'VideoEncoder' in window;
 // Some browsers have the encoder but can't make any video with it.
@@ -42,9 +44,14 @@ async function fetchMap(stage, film, { onProgress, signal }) {
   const end = now() + MAP_WAIT, before = counts().finished, old = waiting(), first = counts().wanted;
   stage.map.setPixelRatio(0.1);
   try {
+    let was = null;
     for (let t = 0; t < film.duration && now() < end; t += 0.2) {
       signal?.throwIfAborted();
-      stage.aim(film.at(t).cam);
+      // Looks again only once the camera has moved a good bit, which saves a lot in a long film.
+      const { cam } = film.at(t);
+      if (was && Math.abs(cam.zoom - was.zoom) < 0.3 && Math.hypot(cam.x - was.x, cam.y - was.y) * 512 * 2 ** cam.zoom < film.size[0] / 5) continue;
+      was = cam;
+      stage.aim(cam);
       await breathe();
     }
     while (waiting() && now() < end) {
@@ -54,6 +61,25 @@ async function fetchMap(stage, film, { onProgress, signal }) {
       await new Promise(r => setTimeout(r, 100));
     }
   } finally { stage.map.setPixelRatio(stage.ratio); }
+}
+
+// Collects the finished video piece by piece. Only the start stays in memory, because it is filled in last.
+// The browser may keep the rest on disk, so a long video doesn't need all of a phone's memory.
+function collector() {
+  const HEAD = 4 << 20, head = new Uint8Array(HEAD), rest = [];
+  let end = 0;
+  const target = new WritableStream({
+    write({ data, position }) {
+      if (position < HEAD) { head.set(data.subarray(0, HEAD - position), position); }
+      const later = data.subarray(Math.max(0, HEAD - position));
+      if (later.length) {
+        if (Math.max(position, HEAD) !== Math.max(end, HEAD)) throw new Error('The video was written out of order');
+        rest.push(new Blob([later]));
+      }
+      end = Math.max(end, position + data.length);
+    },
+  });
+  return { target, blob: () => new Blob([head.subarray(0, Math.min(end, HEAD)), ...rest], { type: 'video/mp4' }) };
 }
 
 // The sound for the whole film. If anything goes wrong here, people still get their video, without sound.
@@ -85,7 +111,7 @@ export async function saveVideo(stage, film, { onProgress, signal, quality = 'au
     const giveUp = new Promise(r => { setTimeout(r, MAP_WAIT * 1000, null); signal?.addEventListener('abort', () => r(null), { once: true }); });
     let [audio] = await Promise.all([sound ? Promise.race([prepareSound(mb, film), giveUp]) : null, fetchMap(stage, film, { onProgress, signal })]);
     let level = QUALITIES[quality] || LEVELS[0];
-    const patience = { left: LATE };
+    const patience = { left: LATE * Math.max(1, film.duration / 60) };
     for (;;) {
       let r;
       try { r = await attempt(mb, stage, film, level, { onProgress, signal, started, patience, audio, fixed: Boolean(QUALITIES[quality]) }); }
@@ -115,19 +141,20 @@ async function attempt(mb, stage, film, level, { onProgress, signal, started, pa
     stage.resize(film.size, side / Math.min(...film.size));
     stage.held = null;
     if (level.map) stage.map.setPixelRatio(stage.ratio * level.map);
-    const { width, height } = stage.canvas, bitrate = Math.round(9e6 * (side / 1080) ** 1.5);
+    const { width, height } = stage.canvas, bitrate = Math.round(Math.min(9e6 * (side / 1080) ** 1.5, BIGGEST / film.duration));
     const codec = await mb.getFirstEncodableVideoCodec(['avc', 'hevc', 'vp9', 'av1'], { width, height, bitrate });
     if (!codec) throw new Error('no-encoder');
-    output = new mb.Output({ format: new mb.Mp4OutputFormat({ fastStart: 'in-memory' }), target: new mb.BufferTarget() });
+    const total = Math.round(film.duration * fps), file = collector();
+    output = new mb.Output({ format: new mb.Mp4OutputFormat({ fastStart: 'reserve' }), target: new mb.StreamTarget(file.target, { chunked: true, chunkSize: 4 << 20 }) });
     const source = new mb.CanvasSource(stage.canvas, { codec, bitrate, keyFrameInterval: 2 });
-    output.addVideoTrack(source, { frameRate: fps });
+    output.addVideoTrack(source, { frameRate: fps, maximumPacketCount: total + 10 });
     const voice = audio && new mb.AudioBufferSource({ codec: 'aac', bitrate: 128000 });
-    if (voice) output.addAudioTrack(voice);
+    if (voice) output.addAudioTrack(voice, { maximumPacketCount: Math.ceil(audio.length / 1024) + 50 });
     await output.start();
     if (voice) { await voice.add(audio); voice.close(); }
-    const total = Math.round(film.duration * fps), t0 = now();
+    const t0 = now();
     const last = place === LEVELS.length - 1;
-    let waited = 0, check = 3, skip = 1, slow = null;
+    let waited = 0, check = 3, skip = 1, slow = null, mark = { i: 0, busy: 0 };
     for (let i = 0; i < total; i++) {
       signal?.throwIfAborted();
       const t = i / fps, f = film.at(t), still = f.still !== undefined ? f.still : f.scene === 'stop' ? f.stop : f.scene === 'end' ? -1 : null;
@@ -151,9 +178,13 @@ async function attempt(mb, stage, film, level, { onProgress, signal, started, pa
       if (spent - waited > check) {
         check += 7;
         const room = Math.max(15, (last ? LIMIT : GOAL) - (now() - started));
+        // Once the quickest way is in use, only its own pace says how long this will take.
+        const recent = now() - started + (spent - waited - mark.busy) / (i + 1 - mark.i) * (total - i - 1);
         if (fixed) slow = now() - started + left > TOO_LONG ? now() - started + left : null;
-        else if (left > room * 1.1) {
-          if (last) skip = Math.min(3, skip + 1);
+        else if (skip === 3) slow = recent > TOO_LONG ? recent : null;
+        mark = { i: i + 1, busy: spent - waited };
+        if (!fixed && left > room * 1.1) {
+          if (last) skip = left > room * 2 ? 3 : Math.min(3, skip + 1);
           else {
             let to = LEVELS.findIndex((l, n) => n > place && l.cost / level.cost * left * total / (total - i) < room);
             if (to < 0) to = LEVELS.length - 1;
@@ -167,7 +198,7 @@ async function attempt(mb, stage, film, level, { onProgress, signal, started, pa
     await output.finalize();
     // Seconds this computer needs for one full-size frame.
     const speed = (now() - t0 - waited) / total / level.cost;
-    return { blob: new Blob([output.target.buffer], { type: 'video/mp4' }), codec, speed };
+    return { blob: file.blob(), codec, speed };
   } catch (e) {
     if (output && !['finalized', 'canceled'].includes(output.state)) await output.cancel().catch(() => {});
     throw e;
