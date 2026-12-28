@@ -58,6 +58,35 @@ export const updateStop = (trip, id, changes) => ({
   stops: trip.stops.map((s) => (s.id === id ? { ...s, ...changes, id } : s)),
 });
 
+/**
+ * Makes one place part of another, like Kukatpally into Hyderabad. Every visit to it becomes a
+ * visit to the other place, and visits that then follow each other become one stop.
+ */
+export function mergeStop(trip, id, intoId) {
+  const from = trip.stops.find((s) => s.id === id);
+  const into = trip.stops.find((s) => s.id === intoId);
+  if (!from || !into || from === into) return trip;
+  const { name, lat, lng } = into;
+  const isFrom = (s) => s === from || (s.name === from.name && distanceKm(s, from) < 3);
+  const isInto = (s) => s === into || (s.name === name && distanceKm(s, into) < 3);
+  const stops = [];
+  const legs = [];
+  let joined = false;
+  trip.stops.forEach((s, i) => {
+    const here = isFrom(s) || isInto(s);
+    const last = stops.at(-1);
+    if (here && joined) {
+      delete last.depart;
+      if (s.depart) last.depart = s.depart;
+      return;
+    }
+    if (last) legs.push({ from: last.id, to: s.id, vehicle: trip.legs[i - 1].vehicle });
+    stops.push(isFrom(s) ? { ...s, name, lat, lng } : { ...s });
+    joined = here;
+  });
+  return { ...trip, stops, legs };
+}
+
 /** Sets how you travelled on leg `index` (legs[index] leaves stops[index]). */
 export function setVehicle(trip, index, vehicle) {
   if (!VEHICLES.includes(vehicle)) throw new Error(`Unknown vehicle: ${vehicle}`);
@@ -74,7 +103,8 @@ export function joinTrips(trips, title = 'My trips') {
   for (const t of trips) {
     t.stops.forEach((s, i) => {
       const last = stops.at(-1);
-      if (i === 0 && last && distanceKm(last, s) < 3) {
+      // The same town can have two spots, such as home and an airport hotel.
+      if (i === 0 && last && distanceKm(last, s) < (last.name === s.name ? 40 : 3)) {
         delete last.depart;
         if (s.depart) last.depart = s.depart;
         return;

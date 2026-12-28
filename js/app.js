@@ -2,9 +2,10 @@
 import * as maplibregl from '../vendor/maplibre-gl.mjs';
 import { SITE_NAME } from '../config.js';
 import { nearestPlace, searchPlaces } from '../timeline-importer/places.js';
-import { addStop, emptyTrip, moveStop, removeStop, setVehicle, updateStop } from '../timeline-importer/trip.js';
+import { addStop, emptyTrip, mergeStop, moveStop, removeStop, setVehicle, updateStop } from '../timeline-importer/trip.js';
 import { canSave, saveVideo } from './exporter.js';
 import { SHAPES, buildFilm } from './film.js';
+import { km } from './geo.js';
 import { mapStyle } from './mapstyle.js';
 import { searchOnline } from './search.js';
 import { loadRoad } from './routes.js';
@@ -19,7 +20,7 @@ const el = (tag, props = {}, ...children) => {
   return n;
 };
 const icon = d => { const s = document.createElementNS('http://www.w3.org/2000/svg', 'svg'), p = document.createElementNS('http://www.w3.org/2000/svg', 'path'); s.setAttribute('viewBox', '0 0 24 24'); s.setAttribute('aria-hidden', 'true'); p.setAttribute('d', d); s.append(p); return s; };
-const X = 'M6 6l12 12M18 6L6 18', PLAY = 'M8 5.5v13l11-6.5z', PAUSE = 'M7 5h4v14H7zM13 5h4v14h-4z';
+const X = 'M6 6l12 12M18 6L6 18', PENCIL = 'M4 20l1-4.500L16 4.500l3.500 3.500L8.500 19z', BIN = 'M4 7h16M9.500 7V4h5v3M6.500 7l1 13h9l1-13M10.500 11v5M13.500 11v5', PLAY = 'M8 5.5v13l11-6.5z', PAUSE = 'M7 5h4v14H7zM13 5h4v14h-4z';
 const EXAMPLE = {
   title: 'My India trip',
   stops: [['Delhi', 28.6448, 77.2167], ['Agra', 27.1767, 78.0081], ['Jaipur', 26.9124, 75.7873], ['Mumbai', 18.9388, 72.8354], ['Goa', 15.4989, 73.8278], ['Hampi', 15.335, 76.46]].map(([name, lat, lng], i) => ({ id: `e${i}`, name, lat, lng })),
@@ -134,18 +135,25 @@ new ResizeObserver(() => { layout(); if (!playing) show(); }).observe($('screen'
 
 // ---------- list of places ----------
 const vehicleName = id => VEHICLES.find(v => v.id === id)?.label || 'Car';
+const CLOSE = 30;                               // km: stops this near could be one place
 function render() {
   if (document.activeElement !== $('title')) $('title').value = trip.title || '';
   $('stops').replaceChildren(...trip.stops.flatMap((s, i) => {
     const row = el('li', { className: 'stop' }, el('span', { className: 'dot' }),
-      el('button', { className: 'name', onclick: () => editStop(s.id), title: 'Change this place' }, s.name || 'No name'),
-      el('button', { className: 'icon', aria: { label: `Remove ${s.name}` }, onclick: () => remove(s) }, icon(X)));
+      el('button', { className: 'name', onclick: () => editStop(s.id), title: 'Change this place' }, el('span', {}, s.name || 'No name'), icon(PENCIL)),
+      el('button', { className: 'icon', aria: { label: `Remove ${s.name}` }, title: 'Remove', onclick: () => remove(s) }, icon(BIN)));
     const leg = trip.legs[i];
     if (!leg) return [row];
     return [row, el('li', { className: 'leg' }, el('button', { className: 'ride', aria: { label: `${vehicleName(leg.vehicle)} to ${trip.stops[i + 1].name}. Change vehicle` }, onclick: () => chooseVehicle(i) },
-      el('img', { src: pictures[leg.vehicle] || pictures.car, alt: '' }), vehicleName(leg.vehicle)))];
+      el('img', { src: pictures[leg.vehicle] || pictures.car, alt: '' }), vehicleName(leg.vehicle)),
+      km(s, trip.stops[i + 1]) < CLOSE ? el('button', { className: 'text join', aria: { label: `Join ${s.name} and ${trip.stops[i + 1].name} into one place` }, onclick: () => chooseName(s, trip.stops[i + 1]) }, 'Join as one place') : null)];
   }));
   $('find').placeholder = trip.stops.length ? 'Add the next place' : 'Where did you start?';
+}
+function join(stop, into) {
+  const before = trip;
+  change(mergeStop(trip, stop.id, into.id));
+  toast(`${stop.name} is now part of ${into.name}`, 'Undo', () => change(before));
 }
 function remove(stop) {
   const before = trip;
@@ -220,7 +228,7 @@ function open(title, content, { wide = false, closed = null } = {}) {
   pause();
   if (dialog.open) shut();
   dialog.className = wide ? 'wide' : '';
-  dialog.replaceChildren(el('div', { className: 'head' }, el('h2', { id: 'dialog-title' }, title), el('button', { className: 'icon', aria: { label: 'Close' }, onclick: () => dialog.close() }, icon(X))), ...content);
+  dialog.replaceChildren(el('div', { className: 'head' }, el('h2', { id: 'dialog-title' }, title), el('button', { className: 'icon', aria: { label: 'Close' }, onclick: () => dialog.close() }, icon(X))), ...content.filter(Boolean));
   onClose = closed;
   dialog.showModal();
 }
@@ -231,6 +239,17 @@ dialog.onclick = e => { if (e.target === dialog && !busy) dialog.close(); };
 function chooseVehicle(i) {
   open(`How did you get to ${trip.stops[i + 1].name}?`, [el('div', { className: 'rides', aria: { role: 'radiogroup', label: 'Vehicle' } }, ...VEHICLES.map(v =>
     el('button', { aria: { role: 'radio', checked: String(trip.legs[i].vehicle === v.id) }, onclick: () => { dialog.close(); change(setVehicle(trip, i, v.id), { keepTime: true }); } }, el('img', { src: pictures[v.id], alt: '' }), v.label)))]);
+}
+// Two stops close together: one tap picks which name stays.
+function chooseName(a, b) {
+  if (a.name === b.name) return join(b, a);
+  open('Which name should stay?', [el('div', { className: 'names' }, ...[[a, b], [b, a]].map(([keep, other]) =>
+    el('button', { className: 'btn plain', onclick: () => { dialog.close(); join(other, keep); } }, keep.name)))]);
+}
+// The other places in the trip, nearest first, each once.
+function others(stop) {
+  const seen = new Set([stop.name]);
+  return trip.stops.filter(s => s.id !== stop.id).sort((a, b) => km(stop, a) - km(stop, b)).filter(s => !seen.has(s.name) && seen.add(s.name)).slice(0, 4);
 }
 function editStop(id) {
   const stop = trip.stops.find(s => s.id === id), at = trip.stops.indexOf(stop);
@@ -244,10 +263,12 @@ function editStop(id) {
     el('label', { className: 'field' }, 'Name in the video', name),
     el('div', { className: 'search' }, find), list,
     el('div', { className: 'ways' }, el('button', { className: 'text', onclick: () => pickOnMap(stop, commit) }, 'Move it on the map')),
+    others(stop).length ? el('div', { className: 'part' }, el('p', { id: 'part-of' }, 'Is it part of another place? Join them:'), el('div', { className: 'names', aria: { role: 'group', labelledby: 'part-of' } }, ...others(stop).map(o =>
+      el('button', { className: 'btn plain', onclick: () => { dialog.close(); join(stop, o); } }, o.name)))) : null,
     el('div', { className: 'row' },
       at > 0 ? el('button', { className: 'btn plain', onclick: () => move(at - 1) }, 'Go here earlier') : null,
       at < trip.stops.length - 1 ? el('button', { className: 'btn plain', onclick: () => move(at + 1) }, 'Go here later') : null,
-      el('button', { className: 'btn danger', onclick: () => { dialog.close(); remove(stop); } }, 'Remove')),
+      el('button', { className: 'btn danger', onclick: () => { dialog.close(); remove(stop); } }, 'Remove this place')),
     el('div', { className: 'row' }, el('button', { className: 'btn main', onclick: () => { dialog.close(); commit(); } }, 'Done')),
   ]);
 }
@@ -278,7 +299,7 @@ $('timeline').onclick = async () => {
     const { mountImporter } = await import('../timeline-importer/importer-ui.js');
     if (!box.isConnected) return;
     box.replaceChildren();
-    mountImporter(box, { onTrip: (next, info) => { dialog.close(); setTrip(next); play(); if (info?.namesMissing) toast('Tap a place to change its name'); } });
+    mountImporter(box, { onTrip: (next, info) => { dialog.close(); setTrip(next); play(); toast('Tap a place to rename, join or remove it'); } });
   } catch (e) { console.error(e); box.textContent = 'The Timeline importer could not open. You can still add your places by hand.'; }
 };
 

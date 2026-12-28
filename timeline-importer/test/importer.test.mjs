@@ -227,3 +227,45 @@ test('editing keeps legs in step and never changes the old trip', () => {
   assert.throws(() => T.setVehicle(t, 0, 'rocket'));
   assert.equal(JSON.stringify(t), before);
 });
+
+test('parts of a big city count as the city', () => {
+  const at = (lat, lng, o) => townAt(places, lat, lng, o).name;
+  assert.equal(at(17.4948, 78.3996), 'Hyderabad'); // Kukatpally
+  assert.equal(at(17.4948, 78.3996, { areas: true }), 'Kukatpalli');
+  assert.equal(at(17.4435, 78.3772), 'Hyderabad'); // Hitec City
+  assert.equal(at(17.97, 79.59), 'Warangal');
+  assert.equal(at(28.57, 77.32), 'Noida'); // in another state than Delhi
+  assert.equal(at(23.22, 72.65), 'Gandhinagar');
+  assert.equal(findPlaces(places, 'kukatpally')[0].name, 'Kukatpalli');
+});
+
+const phoneVisits = (rows) => json(rows.map(([lat, lng, from, to]) => ({ startTime: `2026-05-${from}:00.000+05:30`, endTime: `2026-05-${to}:00.000+05:30`, visit: { topCandidate: { semanticType: 'Unknown', placeLocation: `geo:${lat},${lng}` } } })));
+
+test('a trip shows one Hyderabad, a day inside it shows the areas', async () => {
+  const trip = await readTimeline(phoneVisits([
+    [17.4948, 78.3996, '01T08:00', '01T12:00'], [17.3616, 78.4747, '01T13:00', '01T18:00'], [17.4948, 78.3996, '01T19:00', '02T07:00'],
+    [17.97, 79.59, '02T10:00', '03T10:00'], [17.4435, 78.3772, '03T14:00', '03T20:00'], [17.4948, 78.3996, '03T21:00', '04T09:00'],
+  ]));
+  assert.deepEqual(names(buildTrip(trip, places, { size: 'many' }).trip), ['Hyderabad', 'Warangal', 'Hyderabad']);
+  const day = await readTimeline(phoneVisits([[17.4948, 78.3996, '01T08:00', '01T12:00'], [17.3616, 78.4747, '01T13:00', '01T18:00'], [17.4948, 78.3996, '01T19:00', '01T22:00']]));
+  assert.deepEqual(names(buildTrip(day, places).trip), ['Kukatpalli', 'Hyderabad', 'Kukatpalli']);
+});
+
+test('merging a place into another', () => {
+  let t = T.emptyTrip('x');
+  for (const [name, lat, lng] of [['Kukatpally', 17.4948, 78.3996], ['Hyderabad', 17.384, 78.456], ['Warangal', 17.97, 79.59], ['Kukatpally', 17.4948, 78.3996]]) t = T.addStop(t, { name, lat, lng });
+  t = T.setVehicle(T.setVehicle(t, 1, 'train'), 2, 'bus');
+  t.stops[0].arrive = '2026-05-01T08:00:00+05:30';
+  t.stops[1].depart = '2026-05-02T07:00:00+05:30';
+  const before = JSON.stringify(t);
+  const m = T.mergeStop(t, t.stops[0].id, t.stops[1].id);
+  wellFormed(m);
+  assert.deepEqual(names(m), ['Hyderabad', 'Warangal', 'Hyderabad']);
+  assert.deepEqual(rides(m), ['train', 'bus']);
+  assert.deepEqual([m.stops[0].lat, m.stops[0].arrive, m.stops[0].depart], [17.384, '2026-05-01T08:00:00+05:30', '2026-05-02T07:00:00+05:30']);
+  assert.equal(JSON.stringify(t), before);
+  const far = T.mergeStop(t, t.stops[1].id, t.stops[2].id); // the later one stays
+  wellFormed(far);
+  assert.deepEqual(names(far), ['Kukatpally', 'Warangal', 'Kukatpally']);
+  assert.equal(T.mergeStop(t, t.stops[0].id, 'nope'), t);
+});

@@ -8,7 +8,7 @@ const ALIASES = {
   kochi: 'cochin', bombay: 'mumbai', bangalore: 'bengaluru', madras: 'chennai', calcutta: 'kolkata',
   panjim: 'panaji', alleppey: 'alappuzha', benares: 'varanasi', banaras: 'varanasi', trivandrum: 'thiruvananthapuram',
   pondicherry: 'puducherry', mysore: 'mysuru', mangalore: 'mangaluru', vizag: 'visakhapatnam', gurgaon: 'gurugram',
-  goa: 'panaji', nyc: 'new york city', saigon: 'ho chi minh city',
+  kukatpally: 'kukatpalli', goa: 'panaji', nyc: 'new york city', saigon: 'ho chi minh city',
 };
 // Better known names to show.
 const SHOW_AS = { 'IN:Cochin': 'Kochi' };
@@ -54,7 +54,37 @@ export function parsePlaces(text) {
     const cell = `${Math.floor(place.lat)},${Math.floor(place.lng)}`;
     grid.has(cell) ? grid.get(cell).push(place) : grid.set(cell, [place]);
   }
+  joinCityAreas(list, grid);
   return { list, grid };
+}
+
+// The town list has parts of big cities as towns of their own, such as Kukatpalli in Hyderabad.
+// Anything much smaller, close by and in the same state belongs to the city.
+function joinCityAreas(list, grid) {
+  const cities = list.filter((p) => p.population >= 500000).sort((a, b) => b.population - a.population);
+  for (const city of cities) {
+    if (city.city) continue;
+    const km = 12.5 * (city.population / 1e6) ** 0.4; // 21 km for Hyderabad, 9 km for a city of half a million
+    for (const p of near(grid, city.lat, city.lng, km)) {
+      if (p !== city && !p.city && p.population < city.population / 2 && p.region === city.region && p.countryCode === city.countryCode) {
+        Object.defineProperty(p, 'city', { value: city });
+      }
+    }
+  }
+}
+
+/** Places within `km` (60 at most), each as it is in the list. */
+function* near(grid, lat, lng, km) {
+  const wide = Math.min(8, Math.ceil(0.6 / Math.max(0.08, Math.cos((lat * Math.PI) / 180))));
+  for (let y = Math.floor(lat) - 1; y <= Math.floor(lat) + 1; y++) {
+    for (let dx = -wide; dx <= wide; dx++) {
+      const x = ((((Math.floor(lng) + dx + 180) % 360) + 360) % 360) - 180;
+      for (const p of grid.get(`${y},${x}`) || []) {
+        if (Math.abs(p.lat - lat) > 0.55) continue; // over 60 km, no need to measure
+        if (distanceKm(p, { lat, lng }) <= km) yield p;
+      }
+    }
+  }
 }
 
 /** Loads the town list (about 1 MB zipped). Called by itself on first use. */
@@ -79,7 +109,7 @@ export async function searchPlaces(query, limit = 6) {
 
 /** @returns {Promise<(Place & {distanceKm:number})|null>} null when no town is within 60 km */
 export async function nearestPlace(lat, lng) {
-  return townAt(await loadPlaces(), lat, lng);
+  return townAt(await loadPlaces(), lat, lng, { areas: true });
 }
 
 export function findPlaces(places, query, limit = 6) {
@@ -105,24 +135,14 @@ export function findPlaces(places, query, limit = 6) {
 // A big city "owns" more ground than a village, so a spot in its suburbs gets the city's name.
 const reach = (p) => 3 * (p.population / 10000) ** 0.35;
 
-export function townAt(places, lat, lng) {
+/** The town at a spot. Parts of a big city count as the city, unless `areas` is true. */
+export function townAt(places, lat, lng, { areas = false } = {}) {
   let best = null;
   let bestScore = Infinity;
-  const wide = Math.min(8, Math.ceil(0.6 / Math.max(0.08, Math.cos((lat * Math.PI) / 180))));
-  for (let y = Math.floor(lat) - 1; y <= Math.floor(lat) + 1; y++) {
-    for (let dx = -wide; dx <= wide; dx++) {
-      const x = ((((Math.floor(lng) + dx + 180) % 360) + 360) % 360) - 180;
-      for (const p of places.grid.get(`${y},${x}`) || []) {
-        if (Math.abs(p.lat - lat) > 0.55) continue; // over 60 km, no need to measure
-        const d = distanceKm(p, { lat, lng });
-        if (d > 60) continue;
-        const score = d / reach(p);
-        if (score < bestScore) {
-          bestScore = score;
-          best = { ...p, distanceKm: d };
-        }
-      }
-    }
+  for (const p of near(places.grid, lat, lng, 60)) {
+    const score = distanceKm(p, { lat, lng }) / reach(p);
+    if (score < bestScore) [best, bestScore] = [p, score];
   }
-  return best;
+  if (best?.city && !areas) best = best.city;
+  return best && { ...best, distanceKm: distanceKm(best, { lat, lng }) };
 }

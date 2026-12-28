@@ -218,7 +218,7 @@ export function buildTrip(history, places, { from, to, size = 'normal', title, m
   const label = (g, km) => {
     const v = g.main;
     const isPrivate = v.kind === 'home' || v.kind === 'work';
-    if (!townOf.has(v)) townOf.set(v, townAt(places, v.lat, v.lng));
+    if (!townOf.has(v)) townOf.set(v, townAt(places, v.lat, v.lng, { areas: wide <= 30 })); // on a day out in one city, its areas are the places
     return { town: townOf.get(v), isPrivate, own: !isPrivate && km < 3 ? v.name : null };
   };
   const tidy = (list, km) =>
@@ -266,6 +266,7 @@ export function buildTrip(history, places, { from, to, size = 'normal', title, m
     if (!isPrivate && !v.name) namesMissing = true;
     const shown = own || town?.name || (isPrivate ? 'Home' : v.name) || `Stop ${i + 1}`;
     const stop = { id: `t${i + 1}`, name: shown, lat: +v.lat.toFixed(5), lng: +v.lng.toFixed(5) };
+    if (!own && town) stop.isTown = true;
     if (isPrivate) {
       // These videos are shared in public, so never show the real address.
       if (wide > 30 && town) [stop.lat, stop.lng] = [town.lat, town.lng];
@@ -283,7 +284,8 @@ export function buildTrip(history, places, { from, to, size = 'normal', title, m
     let n = twins.findIndex((t) => distanceKm(t, s) < Math.max(1, km));
     if (n < 0) n = twins.push(s) - 1;
     seen.set(s.name, twins);
-    if (n > 0) s.name += ` ${n + 1}`;
+    if (n > 0 && !(wide > 30 && s.isTown)) s.name += ` ${n + 1}`;
+    delete s.isTown;
   }
   const legs = groups.slice(1).map((g, i) => ({ from: stops[i].id, to: stops[i + 1].id, vehicle: travel(groups[i], g, history.moves) }));
   return { trip: { title: name, stops, legs }, namesMissing };

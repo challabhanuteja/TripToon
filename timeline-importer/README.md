@@ -10,13 +10,14 @@ Run the tests with `node --test`.
 | `importer-ui.js`, `importer.css` | `mountImporter(element, { onTrip })`: choose a file, then pick one or more trips, or your own days |
 | `timeline-read.js` | `readTimeline(files)`: reads Android, iPhone and older Takeout files, and Takeout zips |
 | `timeline-trip.js` | `suggestTrips(history, places)` finds trips away from home, `buildTrips(...)` joins the chosen ones into one |
-| `trip.js` | Edits a trip: add, remove, move or rename stops, change vehicles |
+| `trip.js` | Edits a trip: add, remove, move, rename or merge stops, change vehicles |
 | `places.js`, `places.csv` | Finds towns by name or position, offline |
 | `samples/` | Made-up files, written by `tools/make-samples.mjs` |
 
 ## Good to know
 
 - Phone exports have no place names, so stops are named after the nearest town.
+  Parts of a big city, such as Kukatpally in Hyderabad, count as the city unless the whole trip is inside it.
 - Home and work are moved to the town centre (or rounded to about 1 km on trips under 30 km),
   because the videos are shared in public.
 - Several trips are joined in date order. If one starts where the last ended, they share that stop.
