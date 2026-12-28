@@ -1,0 +1,228 @@
+// The film of a whole year: every trip gets its share of one minute.
+// The camera stands still while a trip is drawn and glides to the next one,
+// so many trips stay easy to follow, and quick to save.
+import { Path, SHAPES, bounds } from './film.js';
+import { TILE, clamp, km, lerp, smooth, toWorld } from './geo.js';
+import { legPath } from './routes.js';
+import { SITE_URL } from '../config.js';
+
+const INK = '#17303a', ROUTE = '#ff3d5a', YELLOW = '#ffc61a', PITCH = 36;
+const LENGTH = 60, INTRO = 2.6, END = 4.8, MORE = 3.2, LEAD = 0.5;   // seconds
+const daysText = new Intl.DateTimeFormat('en-IN', { day: 'numeric', month: 'short', timeZone: 'UTC' });
+export const chapterDays = c => (c.from === c.to ? daysText.format(new Date(c.from)) : daysText.formatRange(new Date(c.from), new Date(c.to)));
+const turn = (a, b, t) => a + ((((b - a) % 360) + 540) % 360 - 180) * t;
+
+/** Which chapter each leg belongs to. Places added by hand join the trip before them. */
+export function legChapters(trip) {
+  let last = trip.stops.find(s => s.chapter)?.chapter;
+  return trip.legs.map((_, i) => (last = trip.stops[i + 1].chapter ?? trip.stops[i].chapter ?? last));
+}
+
+export function buildRecap(trip, shape) {
+  const size = SHAPES[shape], [W, H] = size, { stops } = trip;
+  const places = [toWorld(stops[0].lng, stops[0].lat)], legs = [], owner = legChapters(trip);
+  let distance = 0;
+  stops.slice(1).forEach((s, i) => {
+    const { points, real } = legPath(stops[i], s, trip.legs[i].vehicle, places[i][0], i), path = new Path(points), straight = km(stops[i], s);
+    const ends = Math.hypot(points[0][0] - points.at(-1)[0], points[0][1] - points.at(-1)[1]), long = straight * (ends > 0 && real ? clamp(path.length / ends, 1, 6) : 1);
+    distance += long;
+    legs.push({ path, straight, km: long, vehicle: trip.legs[i].vehicle, box: bounds(points), i });
+    places.push(points.at(-1));
+  });
+
+  // Fits a box into the space between the title and the bottom of the picture.
+  const boxOf = list => bounds(list.flatMap(l => [[l.box[0], l.box[1]], [l.box[2], l.box[3]]]));
+  const frame = (list, pitch = PITCH, top = 9.4) => {
+    const b = boxOf(list), zoom = clamp(Math.min(Math.log2(W * 0.66 / (TILE * Math.max(b[2] - b[0], 1e-7))), Math.log2(H * 0.5 / (TILE * Math.max(b[3] - b[1], 1e-7)))), 0.9, top);
+    const world = TILE * 2 ** zoom, half = H / 2 / world, y = (b[1] + b[3]) / 2 - H * 0.03 / world;
+    return { x: (b[0] + b[2]) / 2, y: half >= 0.5 ? 0.5 : clamp(y, half, 1 - half), zoom, pitch, bearing: 0 };
+  };
+
+  // Trips in date order. The smallest ones of a very full year share one picture near the end.
+  const info = new Map(trip.recap.chapters.map(c => [c.id, c])), chapters = [];
+  legs.forEach((leg, i) => {
+    if (chapters.at(-1)?.id !== owner[i]) chapters.push({ id: owner[i], ...info.get(owner[i]), legs: [] });
+    chapters.at(-1).legs.push(leg);
+  });
+  const extra = chapters.filter(c => c.quick), main = chapters.length > extra.length ? chapters.filter(c => !c.quick) : chapters, rest = main === chapters ? [] : extra;
+
+  // Bigger trips get more time. A year with only a few trips makes a shorter film.
+  // Straight distances only, so the film keeps its length when the roads arrive.
+  const shotsOf = (c, most) => {
+    const shots = c.legs.map(l => ({ legs: [l], zoom: frame([l]).zoom }));
+    while (shots.length > 1) {
+      let best = null;
+      for (let i = 1; i < shots.length; i++) {
+        const a = shots[i - 1], b = shots[i], joined = [...a.legs, ...b.legs], zoom = frame(joined).zoom;
+        const cost = (a.zoom - zoom) * a.legs.length + (b.zoom - zoom) * b.legs.length, near = Math.max(a.zoom, b.zoom) - zoom < 0.5;
+        if (!best || cost < best.cost) best = { i, cost, near, shot: { legs: joined, zoom } };
+      }
+      if (shots.length <= most && !best.near) break;
+      shots.splice(best.i - 1, 2, best.shot);
+    }
+    return shots;
+  };
+  for (const c of main) {
+    const longest = Math.max(...c.legs.map(l => l.straight)), shortest = Math.min(...c.legs.map(l => l.straight));
+    c.weight = 1 + 0.45 * (c.legs.length - 1) + (c.legs.length > 2 && longest > shortest * 5 ? 0.7 : 0);     // far away, then a tour there
+  }
+  const room = LENGTH - INTRO - END - LEAD * 2 - (rest.length ? MORE : 0), heavy = main.reduce((s, c) => s + c.weight, 0);
+  // Every still picture of the film, one after another.
+  const views = [], add = (length, view) => { const start = views.length ? views.at(-1).start + views.at(-1).length : 0; views.push({ start, length, ...view }); return views.at(-1); };
+  const overview = frame(legs, 0, 9);
+  add(INTRO, { type: 'intro', cam: overview });
+  main.forEach((c, n) => {
+    const time = Math.min(room * c.weight / heavy, 1 + 4 * c.legs.length), shots = shotsOf(c, Math.max(1, Math.floor(time / 1.7)));
+    const share = l => 1 + 0.25 * Math.log2(1 + l.straight / 100), all = c.legs.reduce((s, l) => s + share(l), 0);
+    shots.forEach((shot, k) => {
+      const before = n === 0 && k === 0 ? LEAD : 0, after = n === main.length - 1 && k === shots.length - 1 ? LEAD : 0;
+      const view = add(before + after + shot.legs.reduce((s, l) => s + share(l), 0) / all * time, { type: 'trip', cam: frame(shot.legs), chapter: c });
+      let at = view.start + before;
+      for (const l of shot.legs) { l.start = at; l.end = at += share(l) / all * time; }
+    });
+  });
+  if (rest.length) {
+    const list = rest.flatMap(c => c.legs), view = add(MORE, { type: 'more', cam: frame(list), chapter: { id: 'more', name: rest.length === 1 ? 'And 1 more trip' : `And ${rest.length} more trips`, legs: list } });
+    rest.forEach((c, n) => c.legs.forEach((l, k) => { l.start = view.start + 0.5 + 1.2 * n / rest.length + 0.4 * k; l.end = l.start + 0.6; }));
+  }
+  add(END, { type: 'end', cam: overview });
+  const duration = views.at(-1).start + END, first = new Map(), last = new Map();
+  for (const v of views) if (v.chapter) { if (!first.has(v.chapter.id)) first.set(v.chapter.id, v.start); last.set(v.chapter.id, v.start + v.length); }
+  // How long the camera takes from one view to the next. The bigger the jump, the longer.
+  const glide = views.map((v, i) => {
+    const b = views[i + 1];
+    if (!b) return 0;
+    const jump = Math.abs(v.cam.zoom - b.cam.zoom) + Math.min(2, Math.hypot(v.cam.x - b.cam.x, v.cam.y - b.cam.y) * 2 ** Math.min(v.cam.zoom, b.cam.zoom));
+    return jump < 0.02 ? 0 : Math.min(0.55 + 0.22 * jump, 1.7, v.length * 0.8, b.length * 0.8);
+  });
+  const between = (a, b, t) => {                // the picture grows around a fixed point
+    const s = smooth(t), zoom = lerp(a.zoom, b.zoom, s), k = Math.abs(a.zoom - b.zoom) < 0.05 ? s : (2 ** -zoom - 2 ** -a.zoom) / (2 ** -b.zoom - 2 ** -a.zoom);
+    return { x: lerp(a.x, b.x, k), y: lerp(a.y, b.y, k), zoom, pitch: lerp(a.pitch, b.pitch, s), bearing: 0 };
+  };
+  const route = main.flatMap(c => c.legs);      // the legs the vehicle drives, in order
+  const progress = (l, t) => { const u = clamp((t - l.start) / (l.end - l.start), 0, 1); return smooth((u - 0.06) / 0.88); };
+  const heading = (l, d, zoom) => {
+    const w = Math.min(26 / (TILE * 2 ** zoom), l.path.length * 0.2), a = l.path.point(d - w), b = l.path.point(d + w);
+    return Math.atan2(b[0] - a[0], a[1] - b[1]) * 180 / Math.PI;
+  };
+
+  function at(t) {
+    t = clamp(t, 0, duration);
+    const n = Math.max(0, views.findLastIndex(v => t >= v.start)), view = views[n], since = t - view.start, left = view.length - since;
+    const f = { t, scene: view.type, u: since / view.length, since, left: duration - t, chapter: view.chapter || null, vehicle: null, still: `view-${n}`, cam: view.cam, leg: -1, done: 0, stop: -1, reached: -1 };
+    if (left < glide[n] / 2) { f.cam = between(view.cam, views[n + 1].cam, 0.5 - left / glide[n]); f.still = null; }
+    else if (n && since < glide[n - 1] / 2) { f.cam = between(views[n - 1].cam, view.cam, 0.5 + since / glide[n - 1]); f.still = null; }
+    if (view.type !== 'trip') return f;
+    const i = clamp(route.findLastIndex(l => t >= l.start), 0, route.length - 1), l = route[i], p = progress(l, t), d = p * l.path.length, [x, y] = l.path.point(d), a = t - l.start, b = l.end - t;
+    const prev = route[i - 1], next = route[i + 1], calm = 0.16;
+    let scale = 0.84, way = heading(l, d, f.cam.zoom);
+    // At a stop the vehicle turns round, or makes room for the next one.
+    if (!prev || prev.vehicle !== l.vehicle) scale *= smooth(a / calm);
+    else if (a < calm) way = turn(way, heading(prev, prev.path.length, f.cam.zoom), 0.5 - a / calm / 2);
+    if (!next || next.vehicle !== l.vehicle) scale *= smooth(b / calm);
+    else if (b < calm) way = turn(way, heading(next, 0, f.cam.zoom), 0.5 - b / calm / 2);
+    const px = l.path.length * TILE * 2 ** f.cam.zoom, u = clamp(a / (a + b), 0, 1);
+    f.leg = l.i; f.done = d;
+    f.vehicle = { kind: l.vehicle, x, y, scale, moving: smooth(Math.min(u, 1 - u) / 0.15), heading: way, up: l.vehicle === 'plane' ? Math.min(110, px * 0.16) * Math.sin(Math.PI * p) ** 0.8 : 0 };
+    return f;
+  }
+
+  // ---------- drawing ----------
+  const homes = places.map((_, i) => !stops[i].chapter);
+  // One name for each trip on the last picture: its place furthest from where it began.
+  const signs = main.map(c => {
+    const start = stops[c.legs[0].i], far = c.legs.map(l => l.i + 1).sort((a, b) => km(start, stops[b]) - km(start, stops[a]))[0];
+    return { p: places[far], name: c.name || stops[far].name, far: km(start, stops[far]) };
+  }).sort((a, b) => b.far - a.far);
+
+  function paint(stage, f, pr, k) {
+    const c = stage.ctx, wide = f.scene === 'intro' || f.scene === 'end', mine = new Set(f.chapter?.legs);
+    const dot = (q, r, color) => { c.fillStyle = '#fff'; c.beginPath(); c.arc(q[0], q[1], r * 1.45, 0, 7); c.fill(); c.fillStyle = color; c.beginPath(); c.arc(q[0], q[1], r, 0, 7); c.fill(); };
+    const lines = (l, part) => {
+      const points = part >= 1 ? l.path.points : l.path.before(part * l.path.length), min = 1.2 / pr.scale, out = [];
+      for (const p of points) { const o = out.at(-1); if (!o || p === points.at(-1) || Math.abs(p[0] - o[0]) + Math.abs(p[1] - o[1]) > min) out.push(p); }
+      return pr.path(out);
+    };
+    const reach = Math.max(W, H) * 1.6 / pr.scale, near = l => l.box[0] < f.cam.x + reach && l.box[2] > f.cam.x - reach && l.box[1] < f.cam.y + reach && l.box[3] > f.cam.y - reach;
+    const done = l => (f.scene === 'intro' ? 0 : f.scene === 'end' ? 1 : progress(l, f.t)), seen = legs.filter(near);
+
+    // Trips that are over fade back, the one being told stands out.
+    for (const l of seen) if (!mine.has(l) && done(l) >= 1) { if (!wide) c.globalAlpha = 0.4; stage.stroke(lines(l, 1), (wide ? 4 : 3) * k, ROUTE); c.globalAlpha = 1; }
+    if (f.scene === 'trip') for (const l of seen) if (mine.has(l) && done(l) < 1) stage.stroke(lines(l, 1), 3 * k, 'rgba(23,48,58,.38)', [1 * k, 8 * k]);
+    const drawn = seen.filter(l => mine.has(l) && done(l) > 0).map(l => lines(l, done(l)));
+    for (const d of drawn) stage.stroke(d, 9 * k, '#ffffff');
+    for (const d of drawn) stage.stroke(d, 5.2 * k, ROUTE);
+
+    // Dots.
+    const spots = [], now = new Set([...mine].flatMap(l => [l.i, l.i + 1]));
+    places.forEach((p, i) => {
+      const leg = legs[Math.max(0, i - 1)], been = i === 0 || done(leg) >= 1, q = pr.point(p[0], p[1]);
+      const grow = f.scene === 'intro' ? smooth((f.since - 0.3 - 1.1 * i / places.length) / 0.3) : been || now.has(i) ? 1 : 0;
+      if (!q || !grow || q[0] < -40 || q[0] > W + 40 || q[1] < -40 || q[1] > H + 40) return;
+      spots[i] = q;
+      dot(q, (now.has(i) ? 8.5 : 5) * k * grow, been || wide ? ROUTE : INK);
+    });
+
+    if (f.vehicle && f.vehicle.scale > 0.01) stage.vehicle(f, pr, k);
+
+    // Names, the most important first. One that would cover another is left out.
+    const car = f.vehicle && pr.point(f.vehicle.x, f.vehicle.y), taken = [[W / 2, H * 0.12, W, H * 0.17]], used = new Set();
+    const name = (s, q, size, fill, alpha = 1, gap = 27) => {
+      if (used.has(s) || !q || alpha <= 0) return;
+      c.font = `700 ${size}px "Baloo 2", "Noto Sans", system-ui, sans-serif`;
+      const w = Math.min(c.measureText(s).width, W * 0.55) + size * 1.4, h = size * 1.8, x = clamp(q[0], w / 2 + 10 * k, W - w / 2 - 10 * k);
+      if (Math.abs(x - q[0]) > w / 2) return;
+      const y = [q[1] + gap * k, q[1] - gap * k].find(v => v < H - 34 * k && !taken.some(b => Math.abs(b[0] - x) < (b[2] + w) / 2 + 2 && Math.abs(b[1] - v) < (b[3] + h) / 2 + 2));
+      if (y === undefined) return;
+      taken.push([x, y, w, h]); used.add(s);
+      c.globalAlpha = alpha; stage.pill(s, x, y, size, { fill, max: W * 0.55 }); c.globalAlpha = 1;
+    };
+    if (f.scene === 'end') {
+      taken.push([W / 2, H * 0.885, W, H * 0.07]);
+      for (const s of signs) name(s.name, pr.point(s.p[0], s.p[1]), 16 * k, '#fff', smooth((f.since - 0.5) / 0.5), 22);
+    } else if (f.scene === 'trip') {
+      const to = f.leg + 1, there = legs[f.leg].path.length - f.done < 1e-12 || done(legs[f.leg]) > 0.97;
+      name(stops[to].name, spots[to], 23 * k, there ? YELLOW : '#fff', 1, 36);
+      for (const i of [...now].sort((a, b) => homes[a] - homes[b])) {
+        const q = spots[i], gap = q && car ? Math.hypot(q[0] - car[0], q[1] - car[1]) / k : 999;       // names step aside for the vehicle
+        name(stops[i].name, q, 18 * k, '#fff', clamp((gap - 48) / 30, 0, 1));
+      }
+    }
+
+    // Words.
+    stage.credit(k);
+    const top = H * (H > W ? 0.115 : 0.11), title = this.trip.title?.trim();
+    if (f.chapter) {
+      const come = smooth((f.t - first.get(f.chapter.id)) / 0.25), go = smooth((last.get(f.chapter.id) - f.t) / 0.15);
+      c.globalAlpha = come * go;
+      stage.text(f.chapter.name || '', W / 2, top + (1 - come) * 14 * k, 44 * k, { weight: 800, halo: 10 * k, max: W * 0.86 });
+      if (f.chapter.from) stage.text(chapterDays(f.chapter), W / 2, top + 38 * k + (1 - come) * 14 * k, 24 * k, { weight: 700, halo: 7 * k });
+    } else {
+      const show = f.scene === 'intro' ? smooth(f.since / 0.4) * smooth((INTRO - f.since) / 0.2) : smooth((f.since - 0.1) / 0.5);
+      c.globalAlpha = show;
+      if (title) stage.text(title, W / 2, top - (1 - show) * 14 * k, 60 * k, { weight: 800, halo: 12 * k, max: W * 0.86 });
+      stage.text(`${chapters.length} ${chapters.length === 1 ? 'trip' : 'trips'} · ${Math.round(distance).toLocaleString('en-IN')} km`, W / 2, top + 46 * k, 25 * k, { weight: 700, halo: 7 * k, max: W * 0.8 });
+      if (f.scene === 'end') {                  // the small sign-off that brings new people to the site
+        const a = smooth((f.since - 0.6) / 0.5), line = `Make your own: ${SITE_URL}`;
+        c.globalAlpha = a; c.font = `700 ${18 * k}px "Baloo 2", "Noto Sans", system-ui, sans-serif`;
+        stage.pill(line, W / 2, H * (H > W ? 0.885 : 0.88) + (1 - a) * 10 * k, 18 * k * Math.min(1, W * 0.8 / c.measureText(line).width));
+      }
+    }
+    c.globalAlpha = 1;
+  }
+  const quick = new Set(rest.flatMap(c => c.legs.map(l => l.i)));
+  return { size, shape, trip, places, legs, scenes: views, duration, distance, at, paint, wantsRoad: i => !quick.has(i) };
+}
+
+/** After an edit: home twice in a row becomes one, and a trip without places is gone. */
+export function tidyRecap(trip) {
+  const stops = [], legs = [];
+  trip.stops.forEach((s, i) => {
+    const last = stops.at(-1);
+    if (last && !last.chapter && !s.chapter && last.name === s.name && km(last, s) < 15) return;
+    if (last) legs.push({ from: last.id, to: s.id, vehicle: trip.legs[i - 1].vehicle });
+    stops.push(s);
+  });
+  const { recap, ...rest } = trip, chapters = recap.chapters.filter(c => stops.some(s => s.chapter === c.id));
+  return { ...rest, stops, legs, ...(chapters.length && { recap: { ...recap, chapters } }) };
+}

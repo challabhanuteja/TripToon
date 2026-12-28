@@ -73,13 +73,14 @@ export class Stage {
     c.setTransform(this.ratio, 0, 0, this.ratio, 0, 0);
     c.globalAlpha = 1; c.lineCap = c.lineJoin = 'round';
     const pr = projector(f.cam, this.size), k = Math.min(...this.size) / 540;
-    if (!again) this.routes(film, f, pr, k);
+    if (!again && !film.paint) this.routes(film, f, pr, k);
     if (hold !== null && !again) {
       const b = this.base ??= document.createElement('canvas');
       b.width = this.canvas.width; b.height = this.canvas.height;
       b.getContext('2d', { alpha: false }).drawImage(this.canvas, 0, 0);
     }
     this.held = hold;
+    if (film.paint) { film.paint(this, f, pr, k); return f; }      // a recap draws itself over the map
     this.pins(film, f, pr, k);
     if (f.vehicle && f.vehicle.scale > 0.01) this.vehicle(f, pr, k);
     this.words(film, f, k);

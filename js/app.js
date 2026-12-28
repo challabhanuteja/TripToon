@@ -7,6 +7,7 @@ import { canSave, saveVideo } from './exporter.js';
 import { SHAPES, buildFilm } from './film.js';
 import { km } from './geo.js';
 import { mapStyle } from './mapstyle.js';
+import { chapterDays, legChapters, tidyRecap } from './recap.js';
 import { searchOnline } from './search.js';
 import { loadRoad } from './routes.js';
 import { Stage } from './stage.js';
@@ -48,7 +49,7 @@ stage.ratio = 0;                                // forces the first resize below
 let previewRatio = 1;
 
 function change(next, { keepTime = false } = {}) {
-  trip = next;
+  trip = next.recap ? tidyRecap(next) : next;
   save();
   render();
   rebuild(keepTime);
@@ -72,6 +73,7 @@ let roadRun = 0;
 async function fetchRoads() {
   const run = ++roadRun, { stops, legs } = trip;
   for (let i = 0; i < legs.length; i++) {
+    if (film?.wantsRoad?.(i) === false) continue;
     const found = await loadRoad(stops[i], stops[i + 1], legs[i].vehicle, () => run === roadRun);
     if (run !== roadRun) return;
     if (found && !busy) rebuild(true);
@@ -143,7 +145,7 @@ const focusOn = key => key && document.querySelector(`[data-key="${CSS.escape(ke
 function render() {
   const key = document.activeElement?.dataset?.key;
   if (document.activeElement !== $('title')) $('title').value = trip.title || '';
-  $('stops').replaceChildren(...trip.stops.flatMap((s, i) => {
+  const rows = trip.stops.map((s, i) => {
     const row = el('li', { className: 'stop' }, el('span', { className: 'dot' }),
       el('button', { className: 'name', data: { key: `name-${s.id}` }, aria: { label: `${s.name || 'No name'}. Change this place` }, onclick: () => editStop(s.id), title: 'Change this place' }, el('span', {}, s.name || 'No name'), icon(PENCIL)),
       el('button', { className: 'icon', aria: { label: `Remove ${s.name}` }, title: 'Remove', onclick: () => remove(s) }, icon(BIN)));
@@ -152,9 +154,30 @@ function render() {
     return [row, el('li', { className: 'leg' }, el('button', { className: 'ride', data: { key: `ride-${leg.to}` }, aria: { label: `${vehicleName(leg.vehicle)} to ${trip.stops[i + 1].name}. Change vehicle` }, onclick: () => chooseVehicle(i) },
       el('img', { src: pictures[leg.vehicle] || pictures.car, alt: '' }), vehicleName(leg.vehicle), icon(PENCIL)),
       km(s, trip.stops[i + 1]) < CLOSE ? el('button', { className: 'text join', aria: { label: `Join ${s.name} and ${trip.stops[i + 1].name} into one place` }, onclick: () => chooseName(s, trip.stops[i + 1]) }, 'Join as one place') : null)];
-  }));
+  });
+  $('stops').replaceChildren(...(trip.recap && trip.legs.length ? tripRows(rows) : rows.flat()));
   $('find').placeholder = trip.stops.length ? 'Add the next place' : 'Where did you start?';
   focusOn(key);
+}
+// A recap has many places, so it shows its trips. Tapping one opens its places.
+let opened = null;
+function tripRows(rows) {
+  const owner = legChapters(trip), out = [];
+  for (const c of trip.recap.chapters) {
+    const mine = owner.flatMap((id, i) => (id === c.id ? [i] : [])), show = opened === c.id;
+    if (!mine.length) continue;
+    out.push(el('li', { className: 'stop chapter' }, el('span', { className: 'dot' }),
+      el('button', { className: 'name', data: { key: `trip-${c.id}` }, aria: { expanded: String(show) }, onclick: () => { opened = show ? null : c.id; render(); } }, el('span', {}, c.name, el('small', {}, chapterDays(c))), icon(show ? 'M6 15l6-6 6 6' : 'M6 9l6 6 6-6')),
+      el('button', { className: 'icon', aria: { label: `Remove ${c.name}` }, title: 'Remove', onclick: () => removeTrip(c) }, icon(BIN))));
+    // The first place, then each ride with the place it goes to.
+    if (show) out.push(...[rows[mine[0]][0], ...mine.flatMap(i => [rows[i][1], rows[i + 1][0]])].map(r => { r.classList.add('inner'); return r; }));
+  }
+  return out;
+}
+function removeTrip(c) {
+  const before = trip;
+  change(trip.stops.filter(s => s.chapter === c.id).reduce((t, s) => removeStop(t, s.id), trip));
+  toast(`Removed ${c.name}`, 'Undo', () => change(before));
 }
 function join(stop, into) {
   const before = trip;
@@ -343,20 +366,22 @@ function pickOnMap(stop, done) {
 }
 $('pick').onclick = () => pickOnMap(null, place => change(addStop(trip, place)));
 
-$('timeline').onclick = async () => {
+$('timeline').onclick = () => openImporter(false);
+$('recap').onclick = () => openImporter(true);
+async function openImporter(recap) {
   const box = el('div', {}, 'One moment…');
-  open('Bring in your trip', [box], { wide: true });
+  open(recap ? 'Your year in one minute' : 'Bring in your trip', [box], { wide: true });
   try {
     const { mountImporter } = await import('../timeline-importer/importer-ui.js');
     if (!box.isConnected) return;
     box.replaceChildren();
-    mountImporter(box, { onTrip: next => {
+    mountImporter(box, { recap, onTrip: next => {
       const before = trip;
       dialog.close(); setTrip(next); play();
-      if (before.stops.length) toast('This replaced your old trip', 'Undo', () => change(before)); else toast('Tap a place to rename, join or remove it');
+      if (before.stops.length) toast('This replaced your old trip', 'Undo', () => change(before)); else toast(recap ? 'Tap a trip to see its places' : 'Tap a place to rename, join or remove it');
     } });
   } catch (e) { console.error(e); box.textContent = 'The Timeline importer could not open. You can still add your places by hand.'; }
-};
+}
 
 // ---------- shape ----------
 const SHAPE_NAMES = { tall: 'Tall', square: 'Square', wide: 'Wide' };
@@ -414,6 +439,8 @@ function showVideo(result, fileName) {
 
 // ---------- go ----------
 $('brand').textContent = SITE_NAME;
+// In January and February people look back at the year before.
+$('recap').textContent = `Make my ${new Date().getFullYear() - (new Date().getMonth() < 2 ? 1 : 0)} recap`;
 buttons(); shapes(); render();
 stage.ready.then(() => { rebuild(false); fetchRoads(); });
 document.fonts.load('700 20px "Baloo 2"').then(() => document.fonts.load('800 20px "Baloo 2"')).then(() => { if (!playing) stage.onmap(); });

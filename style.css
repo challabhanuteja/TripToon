@@ -140,3 +140,11 @@ dialog video { display: block; max-width: 100%; max-height: 52dvh; margin: 0 aut
   dialog[open] { animation: rise .2s ease-out; }
   @keyframes rise { from { opacity: 0; transform: translateY(14px); } }
 }
+
+/* The trips of a recap. A tapped trip shows its places under it. */
+.chapter .name { justify-content: space-between; }
+.chapter .name small { overflow: hidden; text-overflow: ellipsis; }
+.stop.inner { margin-left: 22px; min-height: 44px; }
+.stop.inner .name { font-size: 17px; font-weight: 600; }
+.stop.inner .dot { width: 14px; height: 14px; border-width: 3px; margin-left: 8px; background: #fff; }
+.leg.inner { margin-left: 22px; }

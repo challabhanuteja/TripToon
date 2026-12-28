@@ -35,6 +35,7 @@ end of every video.
 |---|---|
 | `js/app.js` | The page: list of places, pop-ups, player |
 | `js/film.js` | The film as a pure function of time: camera, vehicle, scenes |
+| `js/recap.js` | The one minute film of a whole year, used when a trip has `recap` |
 | `js/stage.js` | Draws one frame |
 | `js/vehicles.js` | The nine 3D vehicles, built from shapes in code |
 | `js/routes.js` | Roads, flight paths and curves |

@@ -1,12 +1,13 @@
 // The film as a pure function of time: film.at(seconds) says where the camera
 // and the vehicle are. The preview and the saved video both use it.
 import { TILE, clamp, km, lerp, smooth, toWorld } from './geo.js';
+import { buildRecap } from './recap.js';
 import { legPath } from './routes.js';
 
 export const SHAPES = { tall: [540, 960], square: [720, 720], wide: [960, 540] };
 const PITCH = 48, LONGEST = 62;               // seconds of travel and stops before things speed up
 
-class Path {
+export class Path {
   constructor(points) {
     this.points = points;
     this.at = [0];
@@ -22,9 +23,10 @@ class Path {
   before(d) { return [...this.points.slice(0, this.index(clamp(d, 0, this.length)) + 1), this.point(d)]; }
 }
 
-const bounds = points => points.reduce((b, p) => [Math.min(b[0], p[0]), Math.min(b[1], p[1]), Math.max(b[2], p[0]), Math.max(b[3], p[1])], [Infinity, Infinity, -Infinity, -Infinity]);
+export const bounds = points => points.reduce((b, p) => [Math.min(b[0], p[0]), Math.min(b[1], p[1]), Math.max(b[2], p[0]), Math.max(b[3], p[1])], [Infinity, Infinity, -Infinity, -Infinity]);
 
 export function buildFilm(trip, shape = 'tall') {
+  if (trip.recap) return buildRecap(trip, shape);
   const size = SHAPES[shape], [W, H] = size, { stops } = trip;
   const first = toWorld(stops[0].lng, stops[0].lat), places = [first], legs = [];
   let distance = 0;
