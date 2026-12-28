@@ -29,7 +29,7 @@ export class Path {
   soft(d, reach) {
     d = clamp(d, 0, this.length);
     const w = Math.min(reach, d, this.length - d);
-    if (w < this.length * 1e-6) return this.point(d);
+    if (w <= this.length * 1e-6) return this.point(d);
     const a = this.total(d - w), b = this.total(d + w);
     return [(b[0] - a[0]) / (2 * w), (b[1] - a[1]) / (2 * w)];
   }

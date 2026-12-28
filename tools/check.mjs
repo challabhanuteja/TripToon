@@ -149,6 +149,22 @@ async function editing() {
     must(!bad.length, 'The camera got lost');
     must(await colours() > 5, 'The picture is blank');
   });
+  await step('A round trip with its middle place removed', async () => {
+    const before = await page.evaluate(() => {
+      const { getTrip, setTrip } = window.mapAnimator, was = getTrip(), delhi = { name: 'Delhi', lat: 28.6448, lng: 77.2167 };
+      setTrip({ title: 'There and back', stops: [{ ...delhi, id: 'r0' }, { id: 'r1', name: 'Goa', lat: 15.4989, lng: 73.8278 }, { ...delhi, id: 'r2' }], legs: [{ from: 'r0', to: 'r1', vehicle: 'plane' }, { from: 'r1', to: 'r2', vehicle: 'plane' }] });
+      return was;
+    });
+    await page.click('button[aria-label="Remove Goa"]');
+    const bad = await page.evaluate(() => {
+      const { film } = window.mapAnimator, bad = [];
+      for (let t = 0; t <= film.duration; t += 0.1) { const f = film.at(t), v = f.vehicle; if (![f.cam.x, f.cam.y, f.cam.zoom, ...(v ? [v.x, v.y, v.heading, v.up] : [])].every(Number.isFinite)) bad.push(t); }
+      return { bad: bad.length, stops: film.trip.stops.length };
+    });
+    await page.evaluate(was => window.mapAnimator.setTrip(was), before);
+    must(bad.stops === 2, 'The middle place is still there');
+    must(!bad.bad, 'The camera got lost');
+  });
   await step('Play and pause', async () => {
     await page.evaluate(() => window.mapAnimator.seek(0));
     await page.click('#play');
