@@ -9,11 +9,13 @@
 //
 // Result ("history"):
 //   { formats, visits: [Visit], moves: [Move] }
-//   Visit { lat, lng, start, end, offset, name, kind }   start/end: ms since 1970,
-//         offset: minutes from UTC or null, kind: 'home' | 'work' | null
+//   Visit { lat, lng, start, end, offset, name, kind, hide? }   start/end: ms since 1970,
+//         offset: minutes from UTC or null, kind: 'home' | 'work' | null,
+//         hide: set when the exact place must not be shown (see timeline-privacy.js)
 //   Move  { start, end, vehicle, meters, from, to }      vehicle: null when unknown
 
 import { distanceKm } from './places.js';
+import { markPrivate } from './timeline-privacy.js';
 
 /** An error whose message can be shown to the user as it is. */
 export class TimelineError extends Error {
@@ -98,12 +100,26 @@ function offsetOf(text, minutes) {
   return m ? (m[1] === '-' ? -1 : 1) * (+m[2] * 60 + +m[3]) : null;
 }
 
+// Takeout calls a house by its street address. That must never end up in a video, so only the
+// names of real places are kept: "Cubbon Park", but not "221B Rose Villa".
+function nameOf(name, address) {
+  name = typeof name === 'string' ? name.replace(/\s+/g, ' ').trim() : '';
+  if (!name || name.length > 80 || !/\p{L}/u.test(name)) return null;
+  const start = String(address || '').replace(/\s+/g, ' ').trim().toLowerCase();
+  const isAddress =
+    start.startsWith(name.toLowerCase()) ||
+    /^(?:(?:flat|plot|door|house|villa|apartment|apt|unit|room|h|d)\b[\s.]*)?(?:no\b[\s.:]*)?#?\d+[\p{L}\d]{0,2}(?:[\s,/-]|$)/iu.test(name) || // "Flat 12, Rose Villa"
+    /\p{L}[\s,]+\d+\s?\p{L}?$/u.test(name); // "Hauptstrasse 5"
+  return isAddress ? null : name;
+}
+
 // ---- The formats -------------------------------------------------------------------------
 
 function readPhone(items, frequentPlaces, out) {
   for (const p of frequentPlaces || []) {
     const point = readPoint(p?.placeLocation);
-    if (point && kindOf(p.label) === 'home') out.homes.push(point);
+    const kind = kindOf(p?.label);
+    if (point && kind) out.known.push({ ...point, kind });
   }
   for (const s of items) {
     if (!s || typeof s !== 'object') continue;
@@ -119,7 +135,7 @@ function readPhone(items, frequentPlaces, out) {
         out.visits.push({
           ...point, start, end,
           offset: offsetOf(s.startTime, s.startTimeTimezoneUtcOffsetMinutes),
-          name: best.name || null,
+          name: nameOf(best.name),
           kind: kindOf(best.semanticType),
         });
       }
@@ -162,8 +178,7 @@ function readTakeout(items, out) {
       const loc = readPoint(v.location) ? v.location : v.otherCandidateLocations?.find(readPoint);
       const point = readPoint(loc);
       if (point) {
-        const name = loc.name || String(loc.address || '').split(/[\n,]/)[0].trim();
-        out.visits.push({ ...point, start, end, offset: null, name: name || null, kind: kindOf(loc.semanticType) });
+        out.visits.push({ ...point, start, end, offset: null, name: nameOf(loc.name, loc.address), kind: kindOf(loc.semanticType) });
       }
     } else {
       out.moves.push({
@@ -267,16 +282,20 @@ function unique(list) {
 function finish(out, formats) {
   const moves = unique(out.moves.sort(byStart));
   let visits = unique(out.visits.sort(byStart));
+  // Before the visits may be replaced below: these labels say which places are private.
+  const known = [...out.known, ...visits.filter((v) => v.kind)].map(({ lat, lng, kind }) => ({ lat, lng, kind }));
   if (visits.length < 2) {
     const found = visitsFromPoints(out.points.sort((a, b) => a.t - b.t));
     if (found.length > visits.length) visits = found;
     if (visits.length < 2 && moves.length) visits = visitsFromMoves(moves);
   }
   if (!visits.length) throw fail('noTravel');
+  // Years of visits to one home are one place.
+  const labels = [];
+  for (const k of known) if (!labels.some((l) => l.kind === k.kind && distanceKm(l, k) < 0.1)) labels.push(k);
   // A visit right next to home is home too, even when Google did not say so.
-  const homes = out.homes.slice();
-  for (const v of visits) if (v.kind === 'home' && !homes.some((h) => distanceKm(h, v) < 0.1)) homes.push(v);
-  for (const v of visits) if (!v.kind && homes.some((h) => distanceKm(h, v) < 0.2)) v.kind = 'home';
+  for (const v of visits) if (!v.kind) v.kind = labels.find((l) => distanceKm(l, v) < 0.2)?.kind || null;
+  markPrivate(visits, labels);
   return { formats: [...new Set(formats)], visits, moves };
 }
 
@@ -356,7 +375,7 @@ async function* textsIn(file) {
  * @returns {Promise<History>} rejects with a TimelineError when nothing useful is found
  */
 export async function readTimeline(files) {
-  const out = { visits: [], moves: [], points: [], homes: [] };
+  const out = { visits: [], moves: [], points: [], known: [] };
   const formats = [];
   let problem = null;
   for (const file of files instanceof Blob ? [files] : files) {

@@ -1,6 +1,7 @@
 // Saves the film as an MP4, one frame at a time, right in the browser.
 // First it fetches the whole map for the trip, then it draws. If this computer is too slow
 // to finish in time, it starts over with a smaller picture instead of making people wait.
+import { soundtrack } from './sound.js';
 import { counts, waiting } from './tiles.js';
 
 const LEVELS = [
@@ -46,19 +47,39 @@ async function fetchMap(stage, film, { onProgress, signal }) {
   } finally { stage.map.setPixelRatio(stage.ratio); }
 }
 
-// quality: 'auto', or one of QUALITIES.
-export async function saveVideo(stage, film, { onProgress, signal, quality = 'auto' }) {
+// The sound for the whole film. If anything goes wrong here, people still get their video, without sound.
+async function prepareSound(mb, film) {
+  try {
+    // AAC plays everywhere. Firefox and Chrome on Linux can't make it themselves, so they get a bundled encoder.
+    if (!await mb.canEncodeAudio('aac')) (await import('../vendor/mediabunny-aac-encoder.min.mjs')).registerAacEncoder();
+    if (await mb.canEncodeAudio('aac')) return await soundtrack(film);
+  } catch (e) { console.warn('Saving without sound', e); }
+  return null;
+}
+
+// quality: 'auto', or one of QUALITIES. sound: false saves a silent video.
+export async function saveVideo(stage, film, { onProgress, signal, quality = 'auto', sound = true }) {
   const mb = await import('../vendor/mediabunny.min.mjs');
   const wasRatio = stage.ratio, started = now();
   const lock = await navigator.wakeLock?.request('screen').catch(() => null);
   try {
     onProgress?.({ step: 'map', part: 0 });
-    await fetchMap(stage, film, { onProgress, signal });
+    // The sound never holds up the video for longer than the map does.
+    const giveUp = new Promise(r => { setTimeout(r, MAP_WAIT * 1000, null); signal?.addEventListener('abort', () => r(null), { once: true }); });
+    let [audio] = await Promise.all([sound ? Promise.race([prepareSound(mb, film), giveUp]) : null, fetchMap(stage, film, { onProgress, signal })]);
     let level = QUALITIES[quality] || LEVELS[0];
     const patience = { left: LATE };
     for (;;) {
-      const r = await attempt(mb, stage, film, level, { onProgress, signal, started, patience, fixed: Boolean(QUALITIES[quality]) });
-      if (r.blob) return { ...r, side: level.side, seconds: now() - started };
+      let r;
+      try { r = await attempt(mb, stage, film, level, { onProgress, signal, started, patience, audio, fixed: Boolean(QUALITIES[quality]) }); }
+      catch (e) {
+        // A silent video is better than none.
+        if (!audio || signal?.aborted || e.message === 'no-encoder') throw e;
+        console.warn('Trying again without sound', e);
+        audio = null;
+        continue;
+      }
+      if (r.blob) return { ...r, silent: sound && !audio, side: level.side, seconds: now() - started };
       level = r.next;
     }
   } finally {
@@ -68,7 +89,7 @@ export async function saveVideo(stage, film, { onProgress, signal, quality = 'au
   }
 }
 
-async function attempt(mb, stage, film, level, { onProgress, signal, started, patience, fixed }) {
+async function attempt(mb, stage, film, level, { onProgress, signal, started, patience, audio, fixed }) {
   const { side, fps } = level, place = LEVELS.indexOf(level);
   let output = null;
   try {
@@ -81,7 +102,10 @@ async function attempt(mb, stage, film, level, { onProgress, signal, started, pa
     output = new mb.Output({ format: new mb.Mp4OutputFormat({ fastStart: 'in-memory' }), target: new mb.BufferTarget() });
     const source = new mb.CanvasSource(stage.canvas, { codec, bitrate, keyFrameInterval: 2 });
     output.addVideoTrack(source, { frameRate: fps });
+    const voice = audio && new mb.AudioBufferSource({ codec: 'aac', bitrate: 128000 });
+    if (voice) output.addAudioTrack(voice);
     await output.start();
+    if (voice) { await voice.add(audio); voice.close(); }
     const total = Math.round(film.duration * fps), t0 = now();
     const last = place === LEVELS.length - 1;
     let waited = 0, check = 3, skip = 1, slow = null;

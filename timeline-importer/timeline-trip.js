@@ -1,6 +1,7 @@
 // Turns a history from timeline-read.js into trips that make a good short video.
 
 import { distanceKm, townAt } from './places.js';
+import { hiddenSpot, LONG_STAY } from './timeline-privacy.js';
 import { guessVehicle, joinTrips } from './trip.js';
 
 const HOUR = 3600000;
@@ -218,7 +219,7 @@ export function buildTrip(history, places, { from, to, size = 'normal', title, m
   const townOf = new Map();
   const label = (g, km) => {
     const v = g.main;
-    const isPrivate = v.kind === 'home' || v.kind === 'work';
+    const isPrivate = !!v.hide || v.kind === 'home' || v.kind === 'work';
     if (!townOf.has(v)) townOf.set(v, townAt(places, v.lat, v.lng, { areas: wide <= 30 })); // on a day out in one city, its areas are the places
     return { town: townOf.get(v), isPrivate, own: !isPrivate && km < 3 ? v.name : null };
   };
@@ -263,16 +264,16 @@ export function buildTrip(history, places, { from, to, size = 'normal', title, m
   let namesMissing = false;
   const stops = groups.map((g, i) => {
     const v = g.main;
-    const { town, isPrivate, own } = label(g, km);
-    if (!isPrivate && !v.name) namesMissing = true;
-    const shown = own || town?.name || (isPrivate ? 'Home' : v.name) || `Stop ${i + 1}`;
+    let { town, isPrivate, own } = label(g, km);
+    // Most trips start and end at home or where people sleep, whatever the file says.
+    if ((i === 0 || i === groups.length - 1) && (!v.name || dwell(v) >= LONG_STAY)) [isPrivate, own] = [true, null];
+    if (!v.kind && !v.name) namesMissing = true;
+    const shown = own || town?.name || (v.kind === 'home' ? 'Home' : !isPrivate && v.name) || `Stop ${i + 1}`;
     const stop = { id: `t${i + 1}`, name: shown, lat: +v.lat.toFixed(5), lng: +v.lng.toFixed(5) };
     if (!own && town) stop.isTown = true;
-    if (isPrivate) {
-      // These videos are shared in public, so never show the real address.
-      if (wide > 30 && town) [stop.lat, stop.lng] = [town.lat, town.lng];
-      else [stop.lat, stop.lng] = [+(Math.round(v.lat * 50) / 50).toFixed(2), +(Math.round(v.lng * 50) / 50).toFixed(2)];
-    }
+    // These videos are shared in public, so never show the real address. On a longer trip, a place
+    // without a name could be a friend's house, and the middle of its town looks the same.
+    if (isPrivate || (wide > 30 && !v.name)) Object.assign(stop, hiddenSpot(v.hide || v, town, wide > 30));
     const lastVisit = g.visits.at(-1);
     if (!g.visits[0].cutStart) stop.arrive = iso(g.visits[0], g.start);
     if (!lastVisit.cutEnd) stop.depart = iso(lastVisit, g.end);

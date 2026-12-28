@@ -89,7 +89,7 @@ test('old Takeout keeps place names and ignores the tea break', async () => {
   const { trip, namesMissing } = buildTrip(h, places, { size: 'many' });
   wellFormed(trip);
   assert.equal(namesMissing, false);
-  assert.deepEqual(names(trip), ['Fort Kochi Beach', 'Munnar Tea Gardens', 'Periyar Lake', 'Kumarakom Bird Sanctuary', 'Alappuzha Houseboats', 'Fort Kochi Beach']);
+  assert.deepEqual(names(trip), ['Kochi', 'Munnar Tea Gardens', 'Periyar Lake', 'Kumarakom Bird Sanctuary', 'Alappuzha Houseboats', 'Kochi']);
   assert.deepEqual(rides(trip), ['car', 'car', 'bus', 'boat', 'train']);
 });
 

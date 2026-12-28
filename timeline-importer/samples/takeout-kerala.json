@@ -7,7 +7,7 @@
      "longitudeE7": 762421000,
      "placeId": "made-up",
      "name": "Fort Kochi Beach",
-     "address": "Fort Kochi Beach\nKerala\nIndia"
+     "address": "Main Road\nKerala\nIndia"
     },
     "duration": {
      "startTimestamp": "2023-05-06T04:30:00Z",
@@ -42,7 +42,7 @@
      "longitudeE7": 765800000,
      "placeId": "made-up",
      "name": "Roadside Tea",
-     "address": "Roadside Tea\nKerala\nIndia"
+     "address": "Main Road\nKerala\nIndia"
     },
     "duration": {
      "startTimestamp": "2023-05-07T03:50:00Z",
@@ -77,7 +77,7 @@
      "longitudeE7": 770595000,
      "placeId": "made-up",
      "name": "Munnar Tea Gardens",
-     "address": "Munnar Tea Gardens\nKerala\nIndia"
+     "address": "Main Road\nKerala\nIndia"
     },
     "duration": {
      "startTimestamp": "2023-05-07T07:00:00Z",
@@ -112,7 +112,7 @@
      "longitudeE7": 771615000,
      "placeId": "made-up",
      "name": "Periyar Lake",
-     "address": "Periyar Lake\nKerala\nIndia"
+     "address": "Main Road\nKerala\nIndia"
     },
     "duration": {
      "startTimestamp": "2023-05-09T07:00:00Z",
@@ -147,7 +147,7 @@
      "longitudeE7": 764301000,
      "placeId": "made-up",
      "name": "Kumarakom Bird Sanctuary",
-     "address": "Kumarakom Bird Sanctuary\nKerala\nIndia"
+     "address": "Main Road\nKerala\nIndia"
     },
     "duration": {
      "startTimestamp": "2023-05-10T08:30:00Z",
@@ -182,7 +182,7 @@
      "longitudeE7": 763388000,
      "placeId": "made-up",
      "name": "Alappuzha Houseboats",
-     "address": "Alappuzha Houseboats\nKerala\nIndia"
+     "address": "Main Road\nKerala\nIndia"
     },
     "duration": {
      "startTimestamp": "2023-05-11T07:30:00Z",
@@ -217,7 +217,7 @@
      "longitudeE7": 762421000,
      "placeId": "made-up",
      "name": "Fort Kochi Beach",
-     "address": "Fort Kochi Beach\nKerala\nIndia"
+     "address": "Main Road\nKerala\nIndia"
     },
     "duration": {
      "startTimestamp": "2023-05-12T05:10:00Z",

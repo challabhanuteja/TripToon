@@ -177,7 +177,7 @@ const e7 = (p) => ({ latitudeE7: Math.round(p[0] * 1e7), longitudeE7: Math.round
 const takeout = {
   timelineObjects: visits(
     kerala,
-    ([p, a, b]) => ({ placeVisit: { location: { ...e7(p), placeId: 'made-up', name: p[2], address: `${p[2]}\nKerala\nIndia` }, duration: { startTimestamp: utc(a), endTimestamp: utc(b) }, placeConfidence: 'HIGH_CONFIDENCE' } }),
+    ([p, a, b]) => ({ placeVisit: { location: { ...e7(p), placeId: 'made-up', name: p[2], address: 'Main Road\nKerala\nIndia' }, duration: { startTimestamp: utc(a), endTimestamp: utc(b) }, placeConfidence: 'HIGH_CONFIDENCE' } }),
     (a, b, meters) => ({ activitySegment: { startLocation: e7(a[0]), endLocation: e7(b[0]), duration: { startTimestamp: utc(a[2]), endTimestamp: utc(b[1]) }, distance: meters, activityType: b[3], confidence: 'HIGH' } }),
   ),
 };
