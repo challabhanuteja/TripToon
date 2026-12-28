@@ -1,0 +1,57 @@
+/* Everything here is under .tli, so it can't touch the rest of your page.
+   Change the look by setting these variables on .tli or any parent. */
+.tli {
+  --_main: var(--tli-main, #ffc61a);
+  --_on-main: var(--tli-on-main, #17303a);
+  --_ink: var(--tli-ink, #17303a);
+  --_soft: var(--tli-soft, #eef5f7);
+  --_line: var(--tli-line, #c9d9de);
+  --_bg: var(--tli-bg, #ffffff);
+  --_bad: var(--tli-bad, #b3261e);
+  --_round: var(--tli-round, 16px);
+  color: var(--_ink);
+  font-family: var(--tli-font, inherit);
+  font-size: 17px;
+  line-height: 1.45;
+}
+.tli *, .tli *::before { box-sizing: border-box; }
+.tli h2, .tli p { margin: 0; }
+.tli h2 { font-size: 26px; line-height: 1.15; }
+.tli-step { display: grid; gap: 16px; }
+.tli-step[hidden] { display: none; }
+.tli button, .tli input { font: inherit; color: inherit; min-height: 48px; border-radius: var(--_round); }
+.tli button { cursor: pointer; border: 0; padding: 10px 20px; }
+.tli :focus-visible { outline: 3px solid var(--_ink); outline-offset: 2px; }
+.tli h2:focus { outline: none; } /* focused by script, only so screen readers read it */
+.tli-drop { display: grid; gap: 12px; justify-items: center; text-align: center; padding: 28px 16px; border: 3px dashed var(--_line); border-radius: var(--_round); }
+.tli-drop.tli-over { border-color: var(--_main); background: var(--_soft); }
+.tli .tli-main { background: var(--_main); color: var(--_on-main); font-weight: 700; font-size: 20px; padding: 14px 28px; }
+.tli .tli-plain { background: none; text-decoration: underline; text-underline-offset: 3px; padding-inline: 8px; justify-self: start; }
+.tli-says:empty { display: none; }
+.tli-says { padding: 12px 16px; border-radius: var(--_round); background: var(--_soft); }
+.tli-says.tli-bad { background: none; border: 2px solid var(--_bad); color: var(--_bad); }
+.tli details { border-top: 1px solid var(--_line); padding-top: 12px; }
+.tli summary { cursor: pointer; min-height: 32px; font-weight: 600; }
+.tli details ol { margin: 4px 0 14px; padding-inline-start: 24px; }
+.tli details h3 { font-size: 17px; margin: 10px 0 0; }
+.tli-trips { display: grid; gap: 10px; list-style: none; margin: 0; padding: 0; }
+.tli-trips label { display: grid; grid-template-columns: 28px minmax(0, 1fr); gap: 0 14px; align-items: center; background: var(--_soft); border: 3px solid transparent; border-radius: var(--_round); padding: 10px 16px; cursor: pointer; }
+.tli-trips label:hover { border-color: var(--_line); }
+.tli-trips label:has(:checked) { border-color: var(--_main); }
+.tli-trips label:focus-within:has(:focus-visible) { outline: 3px solid var(--_ink); outline-offset: 2px; }
+.tli .tli-trips input { grid-row: span 2; width: 28px; height: 28px; min-height: 0; margin: 0; accent-color: var(--_ink); cursor: pointer; outline: none; }
+.tli-trips b { font-size: 20px; line-height: 1.25; }
+.tli-go { position: sticky; bottom: 0; padding-block: 10px; background: var(--_bg); }
+.tli-go button { width: 100%; }
+.tli-go button:disabled { background: var(--_soft); color: inherit; opacity: 0.7; cursor: default; }
+.tli-days { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 12px; align-items: end; }
+.tli-days label { display: grid; gap: 4px; min-width: 0; }
+.tli-days input { width: 100%; min-width: 0; border: 2px solid var(--_line); background: var(--_bg); padding: 8px 12px; }
+.tli-days button { background: none; border: 2px solid var(--_ink); font-weight: 700; }
+.tli-sizes { display: flex; flex-wrap: wrap; gap: 8px; border: 0; margin: 0; padding: 0; min-width: 0; }
+.tli-sizes legend { padding: 0; margin-bottom: 6px; font-weight: 600; }
+.tli-sizes label { position: relative; cursor: pointer; }
+.tli-sizes input { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; cursor: pointer; margin: 0; }
+.tli-sizes span { display: block; padding: 10px 18px; border: 2px solid var(--_line); border-radius: var(--_round); }
+.tli-sizes input:checked + span { border-color: var(--_ink); background: var(--_ink); color: var(--_bg); }
+.tli-sizes input:focus-visible + span { outline: 3px solid var(--_ink); outline-offset: 2px; }

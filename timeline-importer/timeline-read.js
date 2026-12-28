@@ -1,0 +1,376 @@
+// Reads Google Maps Timeline exports into one simple shape. Everything stays on the device.
+//
+// Formats understood:
+//   android  Timeline.json          { semanticSegments: [...] }           Android phone export
+//   iphone   location-history.json  [ { visit | activity | timelinePath } ]  iPhone export
+//   takeout  2023_MAY.json          { timelineObjects: [...] }            older Google Takeout
+//   records  Records.json           { locations: [...] }                  older Google Takeout, raw points
+//   A Takeout .zip holding any of these also works.
+//
+// Result ("history"):
+//   { formats, visits: [Visit], moves: [Move] }
+//   Visit { lat, lng, start, end, offset, name, kind }   start/end: ms since 1970,
+//         offset: minutes from UTC or null, kind: 'home' | 'work' | null
+//   Move  { start, end, vehicle, meters, from, to }      vehicle: null when unknown
+
+import { distanceKm } from './places.js';
+
+/** An error whose message can be shown to the user as it is. */
+export class TimelineError extends Error {
+  constructor(code, message) {
+    super(message);
+    this.name = 'TimelineError';
+    this.code = code;
+  }
+}
+
+const MESSAGES = {
+  empty: 'This file is empty. Please export your Timeline again and choose the new file.',
+  broken: 'This file looks cut off or damaged. Please export your Timeline again and choose the new file.',
+  notJson: "This isn't a Timeline file. Look for a file called Timeline.json or location-history.json.",
+  unknown: "We can't find a Timeline in this file. Look for a file called Timeline.json or location-history.json.",
+  settings: "This file only has settings in it, not your travels. Look for a file called Timeline.json or location-history.json.",
+  savedPlaces: 'This is your list of saved places, not your travels. Look for a file called Timeline.json or location-history.json.',
+  noTravel: 'This Timeline file has no places in it. Timeline may have been turned off. You can add your places yourself instead.',
+  tooBig: 'This file is too big for the browser to open. Try exporting your Timeline from your phone instead.',
+  badZip: "We can't open this zip file. Please unzip it first, then choose the Timeline file inside.",
+};
+const fail = (code) => new TimelineError(code, MESSAGES[code]);
+
+const MB = 1024 * 1024;
+const MAX_TEXT = 480 * MB; // browsers can't hold a longer piece of text
+
+/** Google's activity names, mapped to our vehicles. */
+const ACTIVITIES = {
+  car: 'IN_PASSENGER_VEHICLE IN_CAR IN_TAXI IN_VEHICLE IN_ROAD_VEHICLE IN_FOUR_WHEELER_VEHICLE DRIVE DRIVING',
+  bike: 'MOTORCYCLING IN_TWO_WHEELER_VEHICLE MOTORCYCLE',
+  bicycle: 'CYCLING ON_BICYCLE CYCLE',
+  auto: 'IN_AUTO_RICKSHAW AUTO_RICKSHAW',
+  bus: 'IN_BUS BUS',
+  train: 'IN_TRAIN IN_SUBWAY IN_TRAM IN_RAIL_VEHICLE IN_FUNICULAR IN_CABLECAR IN_GONDOLA_LIFT TRAIN SUBWAY TRAM',
+  plane: 'FLYING IN_FLIGHT',
+  boat: 'IN_FERRY BOATING SAILING KAYAKING ROWING FERRY',
+  walk: 'WALKING ON_FOOT RUNNING HIKING WALKING_NORDIC IN_WHEELCHAIR WALK',
+};
+const VEHICLE_OF = {};
+for (const [vehicle, names] of Object.entries(ACTIVITIES)) for (const n of names.split(' ')) VEHICLE_OF[n] = vehicle;
+// iPhone files write "in passenger vehicle" where Android writes "IN_PASSENGER_VEHICLE".
+const vehicleOf = (type) => VEHICLE_OF[String(type || '').trim().toUpperCase().replace(/[\s-]+/g, '_')] || null;
+
+function kindOf(type) {
+  const t = String(type || '').toUpperCase();
+  return /HOME/.test(t) ? 'home' : /WORK/.test(t) ? 'work' : null;
+}
+
+/** Reads a position in any of the ways Google has written it. */
+export function readPoint(v) {
+  if (!v) return null;
+  let lat;
+  let lng;
+  if (typeof v === 'string') {
+    // "12.97°, 77.59°" or "geo:12.97,77.59"
+    const m = v.match(/(-?\d+(?:\.\d+)?)\s*°?\s*,\s*(-?\d+(?:\.\d+)?)/);
+    if (!m) return null;
+    [lat, lng] = [+m[1], +m[2]];
+  } else if (typeof v === 'object') {
+    if (v.latLng) return readPoint(v.latLng);
+    lat = v.latitudeE7 ?? v.latE7;
+    lng = v.longitudeE7 ?? v.lngE7;
+    if (lat == null || lng == null) return null;
+    // Some old files have numbers that wrapped around.
+    if (lat > 900000000) lat -= 4294967296;
+    if (lng > 1800000000) lng -= 4294967296;
+    lat /= 1e7;
+    lng /= 1e7;
+  }
+  const good = Math.abs(lat) <= 90 && Math.abs(lng) <= 180 && !(lat === 0 && lng === 0);
+  return good ? { lat, lng } : null;
+}
+
+const time = (v) => {
+  const t = typeof v === 'number' ? v : /^\d{10,}$/.test(v || '') ? +v : Date.parse(v);
+  return Number.isFinite(t) ? t : null;
+};
+
+function offsetOf(text, minutes) {
+  if (Number.isFinite(minutes)) return minutes;
+  const m = /([+-])(\d\d):?(\d\d)$/.exec(typeof text === 'string' ? text : '');
+  return m ? (m[1] === '-' ? -1 : 1) * (+m[2] * 60 + +m[3]) : null;
+}
+
+// ---- The formats -------------------------------------------------------------------------
+
+function readPhone(items, frequentPlaces, out) {
+  for (const p of frequentPlaces || []) {
+    const point = readPoint(p?.placeLocation);
+    if (point && kindOf(p.label) === 'home') out.homes.push(point);
+  }
+  for (const s of items) {
+    if (!s || typeof s !== 'object') continue;
+    const start = time(s.startTime);
+    const end = time(s.endTime) ?? start;
+    if (start == null) continue;
+    if (s.visit) {
+      // Level 1 is a shop inside a mall, or similar. The mall itself is enough.
+      if (+s.visit.hierarchyLevel > 0) continue;
+      const best = s.visit.topCandidate || {};
+      const point = readPoint(best.placeLocation);
+      if (point) {
+        out.visits.push({
+          ...point, start, end,
+          offset: offsetOf(s.startTime, s.startTimeTimezoneUtcOffsetMinutes),
+          name: best.name || null,
+          kind: kindOf(best.semanticType),
+        });
+      }
+    } else if (s.activity) {
+      out.moves.push({
+        start, end,
+        vehicle: vehicleOf(s.activity.topCandidate?.type),
+        meters: +s.activity.distanceMeters || 0,
+        from: readPoint(s.activity.start),
+        to: readPoint(s.activity.end),
+      });
+    } else if (Array.isArray(s.timelinePath)) {
+      for (const p of s.timelinePath) {
+        const point = readPoint(p?.point);
+        const t = p?.time ? time(p.time) : start + (+p?.durationMinutesOffsetFromStartTime || 0) * 60000;
+        if (point && t != null) out.points.push({ ...point, t, offset: offsetOf(p.time || s.startTime) });
+      }
+    }
+  }
+}
+
+function readRawSignals(items, out) {
+  for (const s of items || []) {
+    const p = s?.position;
+    const point = p && readPoint(p.LatLng || p.latLng);
+    const t = p && time(p.timestamp);
+    if (point && t != null) out.points.push({ ...point, t, offset: offsetOf(p.timestamp) });
+  }
+}
+
+function readTakeout(items, out) {
+  for (const o of items) {
+    const v = o?.placeVisit;
+    const a = o?.activitySegment;
+    const d = (v || a)?.duration || {};
+    const start = time(d.startTimestamp ?? d.startTimestampMs);
+    const end = time(d.endTimestamp ?? d.endTimestampMs) ?? start;
+    if (start == null) continue;
+    if (v) {
+      const loc = readPoint(v.location) ? v.location : v.otherCandidateLocations?.find(readPoint);
+      const point = readPoint(loc);
+      if (point) {
+        const name = loc.name || String(loc.address || '').split(/[\n,]/)[0].trim();
+        out.visits.push({ ...point, start, end, offset: null, name: name || null, kind: kindOf(loc.semanticType) });
+      }
+    } else {
+      out.moves.push({
+        start, end,
+        vehicle: vehicleOf(a.activityType) || vehicleOf(a.waypointPath?.travelMode),
+        meters: +(a.distance ?? a.waypointPath?.distanceMeters) || 0,
+        from: readPoint(a.startLocation),
+        to: readPoint(a.endLocation),
+      });
+    }
+  }
+}
+
+function readRecords(items, out) {
+  for (const r of items) {
+    const point = readPoint(r);
+    const t = time(r?.timestamp ?? r?.timestampMs);
+    if (point && t != null && !(r.accuracy > 1000)) out.points.push({ ...point, t, offset: null });
+  }
+}
+
+/** Adds one parsed JSON file to `out`. Returns the format name, or throws a TimelineError. */
+function readJson(data, out) {
+  if (Array.isArray(data)) {
+    if (!data.length) throw fail('noTravel');
+    if (data.some((d) => d && (d.visit || d.activity || d.timelinePath))) {
+      readPhone(data, null, out);
+      return 'iphone';
+    }
+    throw fail('unknown');
+  }
+  if (!data || typeof data !== 'object') throw fail('unknown');
+  if (Array.isArray(data.semanticSegments) || Array.isArray(data.rawSignals)) {
+    readPhone(data.semanticSegments || [], data.userLocationProfile?.frequentPlaces, out);
+    readRawSignals(data.rawSignals, out);
+    return 'android';
+  }
+  if (Array.isArray(data.timelineObjects)) {
+    readTakeout(data.timelineObjects, out);
+    return 'takeout';
+  }
+  if (Array.isArray(data.locations)) {
+    readRecords(data.locations, out);
+    return 'records';
+  }
+  if (data.type === 'FeatureCollection') throw fail('savedPlaces');
+  if (data.deviceSettings || data.timelineEdits || data.createdTime) throw fail('settings');
+  throw fail('unknown');
+}
+
+// ---- Tidying up --------------------------------------------------------------------------
+
+// Raw points have no visits, so find them: staying within 200 m for 10 minutes or more.
+function visitsFromPoints(points) {
+  const visits = [];
+  let group = null;
+  const close = () => {
+    if (group && group.end - group.start >= 10 * 60000) {
+      visits.push({ lat: group.lat, lng: group.lng, start: group.start, end: group.end, offset: group.offset, name: null, kind: null });
+    }
+  };
+  for (const p of points) {
+    if (group && distanceKm(group, p) < 0.2) {
+      group.n++;
+      group.lat += (p.lat - group.lat) / group.n;
+      group.lng += (p.lng - group.lng) / group.n;
+      group.end = p.t;
+    } else {
+      close();
+      group = { lat: p.lat, lng: p.lng, start: p.t, end: p.t, offset: p.offset, n: 1 };
+    }
+  }
+  close();
+  return visits;
+}
+
+// With no visits and no points, the ends of each journey are the places.
+function visitsFromMoves(moves) {
+  const visits = [];
+  moves.forEach((m, i) => {
+    const next = moves[i + 1];
+    const base = { offset: null, name: null, kind: null };
+    if (i === 0 && m.from) visits.push({ ...m.from, start: m.start, end: m.start, ...base });
+    if (m.to) visits.push({ ...m.to, start: m.end, end: Math.max(m.end, next ? next.start : m.end), ...base });
+  });
+  return visits;
+}
+
+const byStart = (a, b) => a.start - b.start;
+function unique(list) {
+  const seen = new Set();
+  return list.filter((x) => {
+    const key = `${x.start}|${x.end}`;
+    return !seen.has(key) && seen.add(key);
+  });
+}
+
+function finish(out, formats) {
+  const moves = unique(out.moves.sort(byStart));
+  let visits = unique(out.visits.sort(byStart));
+  if (visits.length < 2) {
+    const found = visitsFromPoints(out.points.sort((a, b) => a.t - b.t));
+    if (found.length > visits.length) visits = found;
+    if (visits.length < 2 && moves.length) visits = visitsFromMoves(moves);
+  }
+  if (!visits.length) throw fail('noTravel');
+  // A visit right next to home is home too, even when Google did not say so.
+  const homes = out.homes.slice();
+  for (const v of visits) if (v.kind === 'home' && !homes.some((h) => distanceKm(h, v) < 0.1)) homes.push(v);
+  for (const v of visits) if (!v.kind && homes.some((h) => distanceKm(h, v) < 0.2)) v.kind = 'home';
+  return { formats: [...new Set(formats)], visits, moves };
+}
+
+// ---- Files and zips ----------------------------------------------------------------------
+
+function parseText(text) {
+  const t = text.replace(/^\uFEFF/, '').trim();
+  if (!t) throw fail('empty');
+  if (t[0] !== '{' && t[0] !== '[') throw fail('notJson');
+  try {
+    return JSON.parse(t);
+  } catch {
+    throw fail('broken');
+  }
+}
+
+async function listZip(file) {
+  const tailAt = Math.max(0, file.size - 65557);
+  const tail = new DataView(await file.slice(tailAt).arrayBuffer());
+  let end = tail.byteLength - 22;
+  while (end >= 0 && tail.getUint32(end, true) !== 0x06054b50) end--;
+  if (end < 0) throw fail('badZip');
+  const size = tail.getUint32(end + 12, true);
+  const at = tail.getUint32(end + 16, true);
+  if (at === 0xffffffff || at + size > file.size) throw fail('badZip');
+  const dir = new DataView(await file.slice(at, at + size).arrayBuffer());
+  const entries = [];
+  for (let p = 0; p + 46 <= dir.byteLength && dir.getUint32(p, true) === 0x02014b50; ) {
+    const nameLength = dir.getUint16(p + 28, true);
+    entries.push({
+      name: new TextDecoder().decode(new Uint8Array(dir.buffer, p + 46, nameLength)),
+      method: dir.getUint16(p + 10, true),
+      packed: dir.getUint32(p + 20, true),
+      size: dir.getUint32(p + 24, true),
+      at: dir.getUint32(p + 42, true),
+    });
+    p += 46 + nameLength + dir.getUint16(p + 30, true) + dir.getUint16(p + 32, true);
+  }
+  return entries;
+}
+
+async function unzip(file, entry) {
+  if (entry.size > MAX_TEXT) throw fail('tooBig');
+  const head = new DataView(await file.slice(entry.at, entry.at + 30).arrayBuffer());
+  if (head.byteLength < 30) throw fail('badZip');
+  const from = entry.at + 30 + head.getUint16(26, true) + head.getUint16(28, true);
+  const body = file.slice(from, from + entry.packed);
+  if (entry.method === 0) return body.text();
+  if (entry.method !== 8) throw fail('badZip');
+  try {
+    return await new Response(body.stream().pipeThrough(new DecompressionStream('deflate-raw'))).text();
+  } catch {
+    throw fail('badZip');
+  }
+}
+
+async function* textsIn(file) {
+  const start = new Uint8Array(await file.slice(0, 4).arrayBuffer());
+  if (start[0] !== 0x50 || start[1] !== 0x4b) {
+    if (file.size > MAX_TEXT) throw fail('tooBig');
+    yield await file.text();
+    return;
+  }
+  const json = (await listZip(file)).filter((e) => /\.json$/i.test(e.name) && e.size > 2);
+  const isRaw = (e) => /(^|\/)Records\.json$/i.test(e.name) || e.size > 100 * MB;
+  const monthly = json.filter((e) => /\d{4}_\w+\.json$/i.test(e.name));
+  const phone = json.filter((e) => /timeline\.json$|location-history\.json$/i.test(e.name));
+  // The monthly files say much more than the raw points, so use those when they are there.
+  const wanted = monthly.length || phone.length ? [...monthly, ...phone] : json.some(isRaw) ? json.filter(isRaw) : json.slice(0, 200);
+  if (!wanted.length) throw fail('unknown');
+  for (const e of wanted) yield await unzip(file, e);
+}
+
+/**
+ * Reads one or more chosen files.
+ * @param {File | Blob | Iterable<File | Blob>} files
+ * @returns {Promise<History>} rejects with a TimelineError when nothing useful is found
+ */
+export async function readTimeline(files) {
+  const out = { visits: [], moves: [], points: [], homes: [] };
+  const formats = [];
+  let problem = null;
+  for (const file of files instanceof Blob ? [files] : files) {
+    try {
+      for await (const text of textsIn(file)) {
+        try {
+          formats.push(readJson(parseText(text), out));
+        } catch (e) {
+          problem ??= e; // one bad file among good ones is fine
+        }
+      }
+    } catch (e) {
+      problem ??= e;
+    }
+  }
+  if (!formats.length) {
+    throw problem instanceof TimelineError ? problem : problem instanceof RangeError ? fail('tooBig') : fail(problem ? 'broken' : 'empty');
+  }
+  return finish(out, formats);
+}

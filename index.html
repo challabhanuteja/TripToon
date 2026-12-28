@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>TripToon: turn your trip into a video</title>
+<meta name="description" content="Add the places you went, pick how you travelled, and save an animated map video. Free, no sign-up.">
+<meta name="theme-color" content="#93d3e8">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='9' fill='%23ffc61a'/%3E%3Cpath d='M8 23c0-9 16-5 16-14' fill='none' stroke='%2317303a' stroke-width='3' stroke-linecap='round' stroke-dasharray='1 5'/%3E%3Ccircle cx='8' cy='23' r='3.5' fill='%23ff3d5a'/%3E%3Ccircle cx='24' cy='9' r='3.5' fill='%23ff3d5a'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="vendor/maplibre-gl.css">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<main class="app">
+  <section class="stage" aria-label="Your video">
+    <div class="screen" id="screen">
+      <canvas id="film" width="540" height="960"></canvas>
+      <button class="bigplay" id="bigplay" aria-label="Play" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.5v13l11-6.5z"/></svg></button>
+      <div class="hello" id="hello" hidden>
+        <p id="hello-text"></p>
+        <button class="btn soft" id="example">Show me an example</button>
+      </div>
+    </div>
+    <div class="transport" id="transport" hidden>
+      <button class="round" id="play" aria-label="Play"></button>
+      <input type="range" id="seek" min="0" max="1000" value="0" aria-label="Move through the video">
+      <span class="time" id="time"></span>
+    </div>
+  </section>
+
+  <section class="panel" aria-label="Your trip">
+    <header class="brand"><span id="brand"></span><button class="text" id="reset" hidden>Start again</button></header>
+    <label class="title"><span class="sr">Trip name</span><input id="title" maxlength="40" placeholder="Name your trip" autocomplete="off"></label>
+    <ol class="stops" id="stops"></ol>
+    <div class="add" id="add">
+      <div class="search"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg><input id="find" placeholder="Add a place" autocomplete="off" role="combobox" aria-expanded="false" aria-controls="found" aria-label="Add a place"></div>
+      <ul class="found" id="found" role="listbox" hidden></ul>
+      <div class="ways"><button class="text" id="pick">Pick on the map</button><button class="text" id="timeline">Use my Google Timeline</button></div>
+    </div>
+    <footer class="finish">
+      <div class="shapes" role="radiogroup" aria-label="Video shape" id="shapes"></div>
+      <button class="btn main" id="make" disabled>Make my video</button>
+    </footer>
+    <p class="credits">Map: <a href="https://openfreemap.org" target="_blank" rel="noopener">OpenFreeMap</a> <a href="https://www.openmaptiles.org/" target="_blank" rel="noopener">© OpenMapTiles</a>, data from <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a> (<a href="https://www.openstreetmap.org/fixthemap" target="_blank" rel="noopener">fix the map</a>). Hills: <a href="https://github.com/tilezen/joerd/blob/master/docs/attribution.md" target="_blank" rel="noopener">Terrain Tiles</a>. Roads: <a href="https://routing.openstreetmap.de/about.html" target="_blank" rel="noopener">FOSSGIS</a>. Search: <a href="https://nominatim.org" target="_blank" rel="noopener">Nominatim</a>, <a href="https://photon.komoot.io" target="_blank" rel="noopener">Photon</a>. Town names: <a href="https://www.geonames.org" target="_blank" rel="noopener">GeoNames</a>, CC BY 4.0. Borders: Natural Earth.</p>
+  </section>
+</main>
+<div class="offscreen" aria-hidden="true"><div id="map"></div></div>
+<dialog id="dialog" aria-labelledby="dialog-title"></dialog>
+<div class="toast" id="toast" role="status" hidden></div>
+<script type="module" src="js/app.js"></script>
+<noscript>This page needs JavaScript to draw your video.</noscript>
+</body>
+</html>

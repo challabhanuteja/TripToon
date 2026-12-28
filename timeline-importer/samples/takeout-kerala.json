@@ -1,0 +1,230 @@
+{
+ "timelineObjects": [
+  {
+   "placeVisit": {
+    "location": {
+     "latitudeE7": 99658000,
+     "longitudeE7": 762421000,
+     "placeId": "made-up",
+     "name": "Fort Kochi Beach",
+     "address": "Fort Kochi Beach\nKerala\nIndia"
+    },
+    "duration": {
+     "startTimestamp": "2023-05-06T04:30:00Z",
+     "endTimestamp": "2023-05-07T02:30:00Z"
+    },
+    "placeConfidence": "HIGH_CONFIDENCE"
+   }
+  },
+  {
+   "activitySegment": {
+    "startLocation": {
+     "latitudeE7": 99658000,
+     "longitudeE7": 762421000
+    },
+    "endLocation": {
+     "latitudeE7": 99800000,
+     "longitudeE7": 765800000
+    },
+    "duration": {
+     "startTimestamp": "2023-05-07T02:30:00Z",
+     "endTimestamp": "2023-05-07T03:50:00Z"
+    },
+    "distance": 46218,
+    "activityType": "IN_PASSENGER_VEHICLE",
+    "confidence": "HIGH"
+   }
+  },
+  {
+   "placeVisit": {
+    "location": {
+     "latitudeE7": 99800000,
+     "longitudeE7": 765800000,
+     "placeId": "made-up",
+     "name": "Roadside Tea",
+     "address": "Roadside Tea\nKerala\nIndia"
+    },
+    "duration": {
+     "startTimestamp": "2023-05-07T03:50:00Z",
+     "endTimestamp": "2023-05-07T04:05:00Z"
+    },
+    "placeConfidence": "HIGH_CONFIDENCE"
+   }
+  },
+  {
+   "activitySegment": {
+    "startLocation": {
+     "latitudeE7": 99800000,
+     "longitudeE7": 765800000
+    },
+    "endLocation": {
+     "latitudeE7": 100889000,
+     "longitudeE7": 770595000
+    },
+    "duration": {
+     "startTimestamp": "2023-05-07T04:05:00Z",
+     "endTimestamp": "2023-05-07T07:00:00Z"
+    },
+    "distance": 67244,
+    "activityType": "IN_PASSENGER_VEHICLE",
+    "confidence": "HIGH"
+   }
+  },
+  {
+   "placeVisit": {
+    "location": {
+     "latitudeE7": 100889000,
+     "longitudeE7": 770595000,
+     "placeId": "made-up",
+     "name": "Munnar Tea Gardens",
+     "address": "Munnar Tea Gardens\nKerala\nIndia"
+    },
+    "duration": {
+     "startTimestamp": "2023-05-07T07:00:00Z",
+     "endTimestamp": "2023-05-09T03:30:00Z"
+    },
+    "placeConfidence": "HIGH_CONFIDENCE"
+   }
+  },
+  {
+   "activitySegment": {
+    "startLocation": {
+     "latitudeE7": 100889000,
+     "longitudeE7": 770595000
+    },
+    "endLocation": {
+     "latitudeE7": 96031000,
+     "longitudeE7": 771615000
+    },
+    "duration": {
+     "startTimestamp": "2023-05-09T03:30:00Z",
+     "endTimestamp": "2023-05-09T07:00:00Z"
+    },
+    "distance": 68830,
+    "activityType": "IN_PASSENGER_VEHICLE",
+    "confidence": "HIGH"
+   }
+  },
+  {
+   "placeVisit": {
+    "location": {
+     "latitudeE7": 96031000,
+     "longitudeE7": 771615000,
+     "placeId": "made-up",
+     "name": "Periyar Lake",
+     "address": "Periyar Lake\nKerala\nIndia"
+    },
+    "duration": {
+     "startTimestamp": "2023-05-09T07:00:00Z",
+     "endTimestamp": "2023-05-10T04:30:00Z"
+    },
+    "placeConfidence": "HIGH_CONFIDENCE"
+   }
+  },
+  {
+   "activitySegment": {
+    "startLocation": {
+     "latitudeE7": 96031000,
+     "longitudeE7": 771615000
+    },
+    "endLocation": {
+     "latitudeE7": 96175000,
+     "longitudeE7": 764301000
+    },
+    "duration": {
+     "startTimestamp": "2023-05-10T04:30:00Z",
+     "endTimestamp": "2023-05-10T08:30:00Z"
+    },
+    "distance": 100080,
+    "activityType": "IN_BUS",
+    "confidence": "HIGH"
+   }
+  },
+  {
+   "placeVisit": {
+    "location": {
+     "latitudeE7": 96175000,
+     "longitudeE7": 764301000,
+     "placeId": "made-up",
+     "name": "Kumarakom Bird Sanctuary",
+     "address": "Kumarakom Bird Sanctuary\nKerala\nIndia"
+    },
+    "duration": {
+     "startTimestamp": "2023-05-10T08:30:00Z",
+     "endTimestamp": "2023-05-11T05:00:00Z"
+    },
+    "placeConfidence": "HIGH_CONFIDENCE"
+   }
+  },
+  {
+   "activitySegment": {
+    "startLocation": {
+     "latitudeE7": 96175000,
+     "longitudeE7": 764301000
+    },
+    "endLocation": {
+     "latitudeE7": 94981000,
+     "longitudeE7": 763388000
+    },
+    "duration": {
+     "startTimestamp": "2023-05-11T05:00:00Z",
+     "endTimestamp": "2023-05-11T07:30:00Z"
+    },
+    "distance": 20747,
+    "activityType": "IN_FERRY",
+    "confidence": "HIGH"
+   }
+  },
+  {
+   "placeVisit": {
+    "location": {
+     "latitudeE7": 94981000,
+     "longitudeE7": 763388000,
+     "placeId": "made-up",
+     "name": "Alappuzha Houseboats",
+     "address": "Alappuzha Houseboats\nKerala\nIndia"
+    },
+    "duration": {
+     "startTimestamp": "2023-05-11T07:30:00Z",
+     "endTimestamp": "2023-05-12T03:30:00Z"
+    },
+    "placeConfidence": "HIGH_CONFIDENCE"
+   }
+  },
+  {
+   "activitySegment": {
+    "startLocation": {
+     "latitudeE7": 94981000,
+     "longitudeE7": 763388000
+    },
+    "endLocation": {
+     "latitudeE7": 99658000,
+     "longitudeE7": 762421000
+    },
+    "duration": {
+     "startTimestamp": "2023-05-12T03:30:00Z",
+     "endTimestamp": "2023-05-12T05:10:00Z"
+    },
+    "distance": 66229,
+    "activityType": "IN_TRAIN",
+    "confidence": "HIGH"
+   }
+  },
+  {
+   "placeVisit": {
+    "location": {
+     "latitudeE7": 99658000,
+     "longitudeE7": 762421000,
+     "placeId": "made-up",
+     "name": "Fort Kochi Beach",
+     "address": "Fort Kochi Beach\nKerala\nIndia"
+    },
+    "duration": {
+     "startTimestamp": "2023-05-12T05:10:00Z",
+     "endTimestamp": "2023-05-13T03:30:00Z"
+    },
+    "placeConfidence": "HIGH_CONFIDENCE"
+   }
+  }
+ ]
+}
