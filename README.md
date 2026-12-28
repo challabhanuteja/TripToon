@@ -37,6 +37,17 @@ To host your own copy on GitHub Pages, fork this repository and choose
 To pack everything into one HTML file that opens with a double-click, run
 `npm install --no-save esbuild && node tools/make-single-file.mjs triptoon.html`.
 
+## Check it before you push
+
+A push to `main` goes straight to the live site, so run this first. It takes about a minute, goes
+through the whole app in a real browser and needs no internet:
+
+```bash
+npm install --no-save playwright && npx playwright install chromium   # once
+node tools/check.mjs                                                  # add --quick to skip saving a video
+node tools/check.mjs https://challabhanuteja.github.io/TripToon/      # the live site
+```
+
 ## Put your own website name in the video
 
 Edit the two lines at the top of [`config.js`](config.js). `SITE_URL` is the small sign-off at the
