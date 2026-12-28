@@ -1,12 +1,25 @@
-# TripToon
+<p align="center">
+  <a href="https://challabhanuteja.github.io/TripToon/"><img src="images/icon.svg" width="72" alt=""></a>
+</p>
+<h1 align="center">TripToon</h1>
+<p align="center">Turn your trip into a cartoon map video, right in your browser.<br>Free. No sign-up, nothing to install.</p>
+<p align="center"><b><a href="https://challabhanuteja.github.io/TripToon/">Make your video</a></b></p>
+<p align="center">
+  <img src="images/demo.webp" width="320" alt="A train, a motorbike, a boat and a plane take turns following a made-up trip around South India, and the video ends on the whole route">
+</p>
+<p align="center"><sub>A made-up trip, shown at double speed. Map © OpenStreetMap, OpenMapTiles, OpenFreeMap.</sub></p>
 
-**Open it: <https://challabhanuteja.github.io/TripToon/>**
+## How to use it
 
-Works best in an up-to-date Chrome or Edge on a computer.
+1. **Add your places.** Type a name, pick a spot on the map, or open your Google Maps Timeline file.
+2. **Pick how you travelled.** Car, motorbike, bicycle, auto rickshaw, bus, train, plane, boat or on foot.
+3. **Press "Make my video".** You get an MP4 to post wherever you like: tall, square or wide.
 
-Turn a trip into an animated map video, right in your browser. Add places by hand or open your
-Google Maps Timeline file, pick how you travelled, and save an MP4 for Reels, Shorts or YouTube.
-No account, no key, no server.
+Not sure where to start? Press "Show me an example" on the page. You can rename, reorder or remove
+any place at any time. TripToon works best in an up-to-date Chrome or Edge on a computer.
+
+If you like it, a star helps other people find it. Found a problem or have an idea?
+[Open an issue](https://github.com/challabhanuteja/TripToon/issues).
 
 ## Run it
 
@@ -27,7 +40,8 @@ To pack everything into one HTML file that opens with a double-click, run
 ## Put your own website name in the video
 
 Edit the two lines at the top of [`config.js`](config.js). `SITE_URL` is the small sign-off at the
-end of every video.
+end of every video. The title, picture and links shown when your page is shared are at the top of
+[`index.html`](index.html).
 
 ## What is where
 
@@ -41,6 +55,7 @@ end of every video.
 | `js/search.js` | Online place search |
 | `js/mapstyle.js` | Map colours |
 | `js/exporter.js` | Saves the MP4 frame by frame with WebCodecs |
+| `images/` | Icon, share picture and the demo above |
 | `timeline-importer/` | Google Maps Timeline importer, offline town search, trip editing |
 
 A trip is `{ title, stops: [{ id, name, lat, lng, arrive?, depart? }], legs: [{ from, to, vehicle }] }`.
