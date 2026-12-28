@@ -87,7 +87,7 @@ export class Stage {
     this.held = hold;
     if (film.paint) { film.paint(this, f, pr, k); return f; }      // a recap draws itself over the map
     this.pins(film, f, pr, k);
-    if (f.photos.length) drawPhotos(this, f.photos, film.photoBox, pr.point(...film.places[f.stop]), k);
+    if (f.photos.length) { const q = pr.point(...film.places[f.stop]); drawPhotos(this, f.photos, film.photoBox, [q[0], q[1] - 70 * k], k); }     // from above the vehicle, so the name stays free
     if (f.vehicle && f.vehicle.scale > 0.01) this.vehicle(f, pr, k);
     this.words(film, f, k);
     return f;

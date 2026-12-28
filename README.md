@@ -87,7 +87,7 @@ end of every video. The title, picture and links shown when your page is shared 
 | `js/search.js` | Online place search |
 | `js/mapstyle.js` | Map colours |
 | `js/photos.js` | Makes photos small, keeps them in the browser and draws them |
-| `js/sound.js` | The sound of each vehicle, for the preview and the video. The recordings in `sounds/` are public domain |
+| `js/sound.js` | The sound of each vehicle, for the preview and the video. Some are made in code; the recordings in `sounds/` are public domain |
 | `js/exporter.js` | Saves the MP4 frame by frame with WebCodecs |
 | `images/` | Icon, share picture and the demo above |
 | `timeline-importer/` | Google Maps Timeline importer, offline town search, trip editing |

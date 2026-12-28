@@ -148,7 +148,7 @@ export function drawPhotos(stage, photos, box, from, k, { edge = 9, tilt = true 
     if (show <= 0.01) return;
     const made = card(id, [box[2], box[3]], edge * k, stage.ratio);
     if (!made) return;
-    const fly = Math.min(1, smooth(age / 0.4)) * smooth(left / 0.28), x = lerp(from?.[0] ?? box[0], box[0], fly), y = lerp(from?.[1] ?? box[1], box[1], fly);
+    const fly = Math.min(1, smooth(age / 0.25)) * smooth(left / 0.28), x = lerp(from?.[0] ?? box[0], box[0], fly), y = lerp(from?.[1] ?? box[1], box[1], fly);
     c.save(); c.globalAlpha = clamp(show * 2, 0, 1); c.translate(x, y); if (tilt) c.rotate(TILT[i % 3] * Math.PI / 180); c.scale(show, show);
     c.drawImage(made.c, -made.w / 2, -made.h / 2, made.w, made.h);
     c.restore();
