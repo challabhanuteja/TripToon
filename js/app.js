@@ -320,15 +320,15 @@ $('make').onclick = async () => {
   const stopper = new AbortController(), fill = el('i'), words = el('p', { aria: { live: 'off' } }, 'Getting the map ready…'), film0 = film;
   open('Making your video', [el('div', { className: 'bar' }, fill), words, el('p', {}, 'Keep this page open until it’s done.'), el('div', { className: 'row' }, el('button', { className: 'btn plain', onclick: () => dialog.close() }, 'Stop'))], { closed: () => stopper.abort() });
   busy = true; buttons();
-  const t0 = performance.now();
-  let result = null, problem = null;
+  let result = null, problem = null, most = 0;
   try {
     result = await saveVideo(stage, film0, {
       signal: stopper.signal,
-      onProgress: p => {
-        fill.style.width = `${p * 100}%`;
-        const s = (performance.now() - t0) / 1000, left = s / p - s;
-        words.textContent = s < 4 ? `${Math.floor(p * 100)}%` : `${Math.floor(p * 100)}%, ${left > 90 ? `about ${Math.round(left / 60)} minutes left` : left > 45 ? 'about a minute left' : 'nearly there'}`;
+      onProgress: ({ step, part, left }) => {
+        // Fetching the map is the first tenth of the bar.
+        most = Math.max(most, step === 'map' ? part * 10 : 10 + part * 90);
+        fill.style.width = `${most}%`;
+        words.textContent = step === 'map' ? 'Getting the map ready…' : `${Math.floor(most)}%${left === null ? '' : left > 150 ? `, about ${Math.round(left / 60)} minutes left` : left > 75 ? ', about 2 minutes left' : left > 40 ? ', about a minute left' : left > 12 ? ', less than a minute left' : ', nearly there'}`;
       },
     });
   } catch (e) { problem = e; }
@@ -346,7 +346,8 @@ $('make').onclick = async () => {
     el('div', { className: 'row' },
       share ? el('button', { className: 'btn plain', onclick: () => navigator.share({ files: [file] }).catch(() => {}) }, 'Share') : null,
       el('button', { className: 'btn main', onclick: () => el('a', { href: url, download: fileName }).click() }, 'Save video')),
-  ], { closed: () => setTimeout(() => URL.revokeObjectURL(url), 60000) });
+    result.side < 1080 ? el('p', {}, `Saved at ${result.side}p, so you didn’t have to wait long.`) : null,
+  ].filter(Boolean), { closed: () => setTimeout(() => URL.revokeObjectURL(url), 60000) });
 };
 
 // ---------- go ----------

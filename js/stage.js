@@ -3,7 +3,8 @@ import * as maplibregl from '../vendor/maplibre-gl.mjs';
 import { MAP_CREDIT, SITE_URL } from '../config.js';
 import { TILE, clamp, projector, smooth, toLngLat } from './geo.js';
 import { mapStyle, useBundledSea } from './mapstyle.js';
-import { SPRITE, VehicleRenderer } from './vehicles.js';
+import { keepTiles } from './tiles.js';
+import { VehicleRenderer } from './vehicles.js';
 
 const FONT = '"Baloo 2", "Noto Sans", system-ui, sans-serif', INK = '#17303a', ROUTE = '#ff3d5a', YELLOW = '#ffc61a';
 const VEHICLE = 172;                          // size of the vehicle sprite's box, relative to a 540 wide frame
@@ -20,7 +21,7 @@ export class Stage {
     Object.assign(host.style, { width: '540px', height: '960px' });
     this.map = new maplibregl.Map({
       container: host, style: mapStyle(), center: [79, 21], zoom: 2.4, interactive: false, attributionControl: false,
-      renderWorldCopies: true, fadeDuration: 0, pixelRatio: 1, maxPitch: 60, canvasContextAttributes: { preserveDrawingBuffer: true, antialias: true },
+      renderWorldCopies: true, fadeDuration: 0, pixelRatio: 1, transformRequest: keepTiles, maxTileCacheSize: 160, maxPitch: 60, canvasContextAttributes: { preserveDrawingBuffer: true, antialias: true },
       transformConstrain: (center, zoom) => ({ center, zoom }),
     });
     this.tilesDown = false;
@@ -45,29 +46,40 @@ export class Stage {
     this.render();
   }
   render() { this.rendering = true; try { this.map.redraw(); } finally { this.rendering = false; } }
+  settled() { return this.map.loaded() && this.map.areTilesLoaded(); }
   // Waits until the map has everything it needs for the current view.
-  async settle(limit = 8000) {
-    const done = () => this.map.loaded() && this.map.areTilesLoaded();
-    if (done()) return true;
+  async settle(limit = 8000, signal) {
     const end = performance.now() + limit;
-    while (performance.now() < end) {
-      await new Promise(r => setTimeout(r, 15));
+    while (!this.settled()) {
+      // Drawing is the slow part, so only draw again once the missing pieces are here.
+      do {
+        signal?.throwIfAborted();
+        if (performance.now() > end) { this.render(); return false; }
+        await new Promise(r => { const m = new MessageChannel(); m.port1.onmessage = () => { m.port1.close(); r(); }; m.port2.postMessage(0); });
+      } while (!this.map.areTilesLoaded());
       this.render();
-      if (done()) return true;
     }
-    return false;
+    return true;
   }
-  draw(film, t, { aimed = false } = {}) {
+  // hold: a camera position that stays still. Its map and route are drawn once and used again.
+  draw(film, t, { aimed = false, hold = null } = {}) {
     this.resize(film.size, this.ratio);
     const f = film.at(t);
     if (!aimed) this.aim(f.cam);
     const c = this.ctx;
-    c.setTransform(1, 0, 0, 1, 0, 0);
-    c.drawImage(this.map.getCanvas(), 0, 0, this.canvas.width, this.canvas.height);
+    const again = hold !== null && hold === this.held;
+    c.setTransform(1, 0, 0, 1, 0, 0); c.globalAlpha = 1;
+    c.drawImage(again ? this.base : this.map.getCanvas(), 0, 0, this.canvas.width, this.canvas.height);
     c.setTransform(this.ratio, 0, 0, this.ratio, 0, 0);
     c.globalAlpha = 1; c.lineCap = c.lineJoin = 'round';
     const pr = projector(f.cam, this.size), k = Math.min(...this.size) / 540;
-    this.routes(film, f, pr, k);
+    if (!again) this.routes(film, f, pr, k);
+    if (hold !== null && !again) {
+      const b = this.base ??= document.createElement('canvas');
+      b.width = this.canvas.width; b.height = this.canvas.height;
+      b.getContext('2d', { alpha: false }).drawImage(this.canvas, 0, 0);
+    }
+    this.held = hold;
     this.pins(film, f, pr, k);
     if (f.vehicle && f.vehicle.scale > 0.01) this.vehicle(f, pr, k);
     this.words(film, f, k);

@@ -1,6 +1,6 @@
 // How the map looks. Bundled sea and country borders keep it readable
 // even before (or without) the detailed online tiles.
-import { GLYPHS_URL, RELIEF_URL, TILES_URL } from '../config.js';
+import { GLYPHS_URL, RELIEF_URLS, TILES_URL } from '../config.js';
 
 const C = { land: '#edf3e3', wood: '#d3e7c2', ice: '#ffffff', town: '#e3e4dc', sea: '#93d3e8', road: '#ffffff', edge: '#cfd6c6', border: '#8fa58c', text: '#4b6166' };
 const data = name => new URL(`../data/${name}`, import.meta.url).href;
@@ -24,7 +24,7 @@ export function mapStyle() {
       ocean: { type: 'geojson', data: data('ocean.json'), tolerance: 0.2 },
       borders: { type: 'geojson', data: data('borders.json'), tolerance: 0.2 },
       tiles: { type: 'vector', url: TILES_URL },
-      relief: { type: 'raster-dem', tiles: [RELIEF_URL], encoding: 'terrarium', tileSize: 256, maxzoom: 11 },
+      relief: { type: 'raster-dem', tiles: RELIEF_URLS, encoding: 'terrarium', tileSize: 512, maxzoom: 11 },
     },
     layers: [
       { id: 'land', type: 'background', paint: { 'background-color': C.land } },

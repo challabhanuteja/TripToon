@@ -1,43 +1,121 @@
 // Saves the film as an MP4, one frame at a time, right in the browser.
-// Because frames are drawn and not screen-recorded, slow computers still get a smooth video.
-const FPS = 30, SHORT_SIDE = 1080;
+// First it fetches the whole map for the trip, then it draws. If this computer is too slow
+// to finish in time, it starts over with a smaller picture instead of making people wait.
+import { counts, waiting } from './tiles.js';
+
+const LEVELS = [
+  { side: 1080, fps: 30, cost: 1 },
+  { side: 720, fps: 30, cost: 0.5 },
+  { side: 720, fps: 24, cost: 0.4 },
+  { side: 540, fps: 24, cost: 0.24 },
+  { side: 540, fps: 15, cost: 0.1, map: 0.7 },     // only for computers without a working graphics card
+];
+const GOAL = 80;                 // seconds for the whole save
+const LIMIT = 108;               // the slowest computers may use this much
+const MAP_WAIT = 25;             // of which at most this long fetching the map
+const LATE = 10;                 // and at most this long waiting for late pieces while drawing
 
 export const canSave = () => 'VideoEncoder' in window;
+const now = () => performance.now() / 1000;
+// Lets the page breathe. Unlike setTimeout, this keeps its pace when the tab is in the background.
+const breathe = () => new Promise(r => { const m = new MessageChannel(); m.port1.onmessage = () => { m.port1.close(); r(); }; m.port2.postMessage(0); });
+
+// Runs through the film with a tiny picture, so the map asks for every piece it will need.
+async function fetchMap(stage, film, { onProgress, signal }) {
+  const end = now() + MAP_WAIT, before = counts().finished, old = waiting(), first = counts().wanted;
+  stage.map.setPixelRatio(0.1);
+  try {
+    for (let t = 0; t < film.duration && now() < end; t += 0.2) {
+      signal?.throwIfAborted();
+      stage.aim(film.at(t).cam);
+      await breathe();
+    }
+    while (waiting() && now() < end) {
+      signal?.throwIfAborted();
+      const c = counts();
+      onProgress?.({ step: 'map', part: Math.min(1, (c.finished - before) / Math.max(1, c.wanted - first + old)) });
+      await new Promise(r => setTimeout(r, 100));
+    }
+  } finally { stage.map.setPixelRatio(stage.ratio); }
+}
 
 export async function saveVideo(stage, film, { onProgress, signal }) {
   const mb = await import('../vendor/mediabunny.min.mjs');
-  const wasRatio = stage.ratio, ratio = SHORT_SIDE / Math.min(...film.size);
-  let lock = null, output = null;
+  const wasRatio = stage.ratio, started = now();
+  const lock = await navigator.wakeLock?.request('screen').catch(() => null);
   try {
-    lock = await navigator.wakeLock?.request('screen').catch(() => null);
-    stage.resize(film.size, ratio);
-    const { width, height } = stage.canvas, bitrate = 9e6;
+    onProgress?.({ step: 'map', part: 0 });
+    await fetchMap(stage, film, { onProgress, signal });
+    let level = 0;
+    const patience = { left: LATE };
+    for (;;) {
+      const r = await attempt(mb, stage, film, level, { onProgress, signal, started, patience });
+      if (r.blob) return { ...r, side: LEVELS[level].side, seconds: now() - started };
+      level = r.next;
+    }
+  } finally {
+    lock?.release?.();
+    stage.map.setPixelRatio(wasRatio); stage.held = null;
+    stage.resize(film.size, wasRatio);
+  }
+}
+
+async function attempt(mb, stage, film, level, { onProgress, signal, started, patience }) {
+  const { side, fps } = LEVELS[level];
+  let output = null;
+  try {
+    stage.resize(film.size, side / Math.min(...film.size));
+    stage.held = null;
+    if (LEVELS[level].map) stage.map.setPixelRatio(stage.ratio * LEVELS[level].map);
+    const { width, height } = stage.canvas, bitrate = Math.round(9e6 * (side / 1080) ** 1.5);
     const codec = await mb.getFirstEncodableVideoCodec(['avc', 'hevc', 'vp9', 'av1'], { width, height, bitrate });
     if (!codec) throw new Error('no-encoder');
     output = new mb.Output({ format: new mb.Mp4OutputFormat({ fastStart: 'in-memory' }), target: new mb.BufferTarget() });
     const source = new mb.CanvasSource(stage.canvas, { codec, bitrate, keyFrameInterval: 2 });
-    output.addVideoTrack(source, { frameRate: FPS });
+    output.addVideoTrack(source, { frameRate: fps });
     await output.start();
-    const total = Math.round(film.duration * FPS);
-    let misses = 0;
+    const total = Math.round(film.duration * fps), t0 = now();
+    const last = level === LEVELS.length - 1;
+    let waited = 0, check = 3, skip = 1;
     for (let i = 0; i < total; i++) {
       signal?.throwIfAborted();
-      const t = i / FPS;
-      stage.aim(film.at(t).cam);
-      // Wait for the map, but stop insisting if the internet has gone.
-      misses = await stage.settle(misses > 4 ? 60 : 6000) ? 0 : misses + 1;
-      stage.draw(film, t, { aimed: true });
-      await source.add(t, 1 / FPS);
-      onProgress?.((i + 1) / total);
-      if (i % 3 === 0) await new Promise(r => { const m = new MessageChannel(); m.port1.onmessage = r; m.port2.postMessage(0); });
+      const t = i / fps, f = film.at(t), still = f.scene === 'stop' ? f.stop : f.scene === 'end' ? -1 : null;
+      // The very end doesn't move at all, and a computer that is far too slow repeats some pictures.
+      const same = i > 0 && ((f.scene === 'end' && f.since > 1.2) || i % skip !== 0);
+      if (!same) {
+        const ready = still !== null && still === stage.held;
+        if (!ready) {
+          stage.aim(f.cam);
+          if (patience.left > 0 && !stage.settled()) {
+            const a = now();
+            await stage.settle(Math.min(patience.left, i ? 1.5 : 5) * 1000, signal);
+            patience.left -= now() - a; waited += now() - a;
+          }
+        }
+        stage.draw(film, t, { aimed: true, hold: ready || (still !== null && stage.settled()) ? still : null });
+      }
+      await source.add(t, 1 / fps);
+      await breathe();
+      const spent = now() - t0, left = (spent - waited) / (i + 1) * (total - i - 1);
+      if (spent - waited > check) {
+        check += 7;
+        const room = Math.max(15, (last ? LIMIT : GOAL) - (now() - started));
+        if (left > room * 1.1) {
+          if (last) skip = Math.min(3, skip + 1);
+          else {
+            let to = LEVELS.findIndex((l, n) => n > level && l.cost / LEVELS[level].cost * left * total / (total - i) < room);
+            if (to < 0) to = LEVELS.length - 1;
+            // Starting over only pays off early on.
+            if (i < total * 0.35) { await output.cancel(); return { next: to }; }
+          }
+        }
+      }
+      if (i % 5 === 0) onProgress?.({ step: 'draw', part: (i + 1) / total, left: spent > 4 ? left : null });
     }
     await output.finalize();
     return { blob: new Blob([output.target.buffer], { type: 'video/mp4' }), codec };
   } catch (e) {
-    if (output && output.state !== 'finalized') await output.cancel().catch(() => {});
+    if (output && !['finalized', 'canceled'].includes(output.state)) await output.cancel().catch(() => {});
     throw e;
-  } finally {
-    lock?.release?.();
-    stage.resize(film.size, wasRatio);
   }
 }
