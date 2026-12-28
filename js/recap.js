@@ -7,7 +7,7 @@ import { legPath } from './routes.js';
 import { CARD_CALM, drawCard, travellerType, yearStats } from './year-card.js';
 import { SITE_URL } from '../config.js';
 
-const INK = '#17303a', ROUTE = '#ff3d5a', YELLOW = '#ffc61a', PITCH = 36, VEHICLE = 172;
+const PITCH = 36, VEHICLE = 172;
 const daysText = new Intl.DateTimeFormat('en-IN', { day: 'numeric', month: 'short', timeZone: 'UTC' });
 export const chapterDays = c => (c.from === c.to ? daysText.format(new Date(c.from)) : daysText.formatRange(new Date(c.from), new Date(c.to)));
 const turn = (a, b, t) => a + ((((b - a) % 360) + 540) % 360 - 180) * t;
@@ -238,7 +238,8 @@ export function buildRecap(trip, shape, { seconds: chosen = 0, together = false 
       return p;
     };
     const lift = v.up * k;
-    c.globalAlpha = 0.24; c.drawImage(picture(true), ground[0] - box / 2 + (2 + lift * 0.12) * k, ground[1] - box / 2 + 2 * k, box, box);
+    stage.glow(ground, box, 1);
+    c.globalAlpha = stage.look.shadow; c.drawImage(picture(true), ground[0] - box / 2 + (2 + lift * 0.12) * k, ground[1] - box / 2 + 2 * k, box, box);
     c.globalAlpha = 1; c.drawImage(picture(false), air[0] - box / 2, air[1] - box / 2, box, box);
   }
 
@@ -250,8 +251,8 @@ export function buildRecap(trip, shape, { seconds: chosen = 0, together = false 
   }
 
   function paint(stage, f, pr, k) {
-    const c = stage.ctx, over = f.scene === 'year' || f.scene === 'end', wide = f.scene === 'intro' || over, all = f.scene === 'all', mine = new Set(all ? legs : f.chapter?.legs);
-    const dot = (q, r, color) => { c.fillStyle = '#fff'; c.beginPath(); c.arc(q[0], q[1], r * 1.45, 0, 7); c.fill(); c.fillStyle = color; c.beginPath(); c.arc(q[0], q[1], r, 0, 7); c.fill(); };
+    const c = stage.ctx, { look } = stage, over = f.scene === 'year' || f.scene === 'end', wide = f.scene === 'intro' || over, all = f.scene === 'all', mine = new Set(all ? legs : f.chapter?.legs);
+    const dot = (q, r, color) => { c.fillStyle = look.casing; c.beginPath(); c.arc(q[0], q[1], r * 1.45, 0, 7); c.fill(); c.fillStyle = color; c.beginPath(); c.arc(q[0], q[1], r, 0, 7); c.fill(); };
     const lines = (l, part) => {
       const points = part >= 1 ? l.path.points : l.path.before(part * l.path.length), min = 1.2 / pr.scale, out = [];
       for (const p of points) { const o = out.at(-1); if (!o || p === points.at(-1) || Math.abs(p[0] - o[0]) + Math.abs(p[1] - o[1]) > min) out.push(p); }
@@ -261,11 +262,11 @@ export function buildRecap(trip, shape, { seconds: chosen = 0, together = false 
     const done = l => (f.scene === 'intro' ? 0 : over ? 1 : progress(l, f.t)), seen = legs.filter(near);
 
     // Trips that are over fade back, the one being told stands out.
-    for (const l of seen) if (!mine.has(l) && done(l) >= 1) { if (!wide) c.globalAlpha = 0.4; stage.stroke(lines(l, 1), (wide ? 4 : 3) * k, ROUTE); c.globalAlpha = 1; }
-    if (f.scene === 'trip') for (const l of seen) if (mine.has(l) && done(l) < 1) stage.stroke(lines(l, 1), 3 * k, 'rgba(23,48,58,.38)', [1 * k, 8 * k]);
+    for (const l of seen) if (!mine.has(l) && done(l) >= 1) { if (!wide) c.globalAlpha = 0.4; stage.stroke(lines(l, 1), (wide ? 4 : 3) * k, look.route); c.globalAlpha = 1; }
+    if (f.scene === 'trip') for (const l of seen) if (mine.has(l) && done(l) < 1) stage.stroke(lines(l, 1), 3 * k, look.ahead, [1 * k, 8 * k]);
     const drawn = seen.filter(l => mine.has(l) && done(l) > 0).map(l => lines(l, done(l)));
-    for (const d of drawn) stage.stroke(d, (all ? 6 : 9) * k, '#ffffff');
-    for (const d of drawn) stage.stroke(d, (all ? 3.6 : 5.2) * k, ROUTE);
+    for (const d of drawn) stage.stroke(d, (all ? 6 : 9) * k, look.casing);
+    for (const d of drawn) stage.stroke(d, (all ? 3.6 : 5.2) * k, look.route);
 
     // Dots.
     const spots = [], now = new Set(all ? [] : [...mine].flatMap(l => [l.i, l.i + 1]));
@@ -274,7 +275,7 @@ export function buildRecap(trip, shape, { seconds: chosen = 0, together = false 
       const grow = f.scene === 'intro' ? smooth((f.since - 0.3 - 1.1 * i / places.length) / 0.3) : been || now.has(i) ? 1 : 0;
       if (!q || !grow || q[0] < -40 || q[0] > W + 40 || q[1] < -40 || q[1] > H + 40) return;
       spots[i] = q;
-      dot(q, (now.has(i) ? 8.5 : 5) * k * grow, been || wide ? ROUTE : INK);
+      dot(q, (now.has(i) ? 8.5 : 5) * k * grow, been || wide ? look.route : look.dot);
     });
 
     for (const vehicle of f.vehicles || (f.vehicle ? [f.vehicle] : [])) if (vehicle.scale > 0.01) { if (together) small(stage, f, vehicle, pr, k); else stage.vehicle({ ...f, vehicle }, pr, k); }
@@ -289,7 +290,7 @@ export function buildRecap(trip, shape, { seconds: chosen = 0, together = false 
       const y = [q[1] + gap * k, q[1] - gap * k].find(v => v < H - 34 * k && !taken.some(b => Math.abs(b[0] - x) < (b[2] + w) / 2 + 2 && Math.abs(b[1] - v) < (b[3] + h) / 2 + 2));
       if (y === undefined) return;
       taken.push([x, y, w, h]); used.add(s);
-      c.globalAlpha = alpha; stage.pill(s, x, y, size, { fill, max: W * 0.55 }); c.globalAlpha = 1;
+      c.globalAlpha = alpha; stage.pill(s, x, y, size, { fill, color: fill === look.yellow ? look.onYellow : look.ink, max: W * 0.55 }); c.globalAlpha = 1;
     };
     const names = f.scene === 'end' ? 1 - smooth(f.since / 0.3) : 1;      // they make room for the card
     if (together && f.scene !== 'intro') {
@@ -301,13 +302,13 @@ export function buildRecap(trip, shape, { seconds: chosen = 0, together = false 
         c.globalAlpha = alpha; stage.pill(s.name, clamp(q[0], w / 2 + 10 * k, W - w / 2 - 10 * k), q[1] + 24 * k, size, { max: W * 0.55 }); c.globalAlpha = 1;
       }
     } else if (over) {
-      for (const s of signs) name(s.name, pr.point(s.p[0], s.p[1]), 16 * k, '#fff', f.scene === 'end' ? names : smooth((f.since - 0.2) / 0.4), 22);
+      for (const s of signs) name(s.name, pr.point(s.p[0], s.p[1]), 16 * k, look.paper, f.scene === 'end' ? names : smooth((f.since - 0.2) / 0.4), 22);
     } else if (f.scene === 'trip') {
       const to = f.leg + 1, there = legs[f.leg].path.length - f.done < 1e-12 || done(legs[f.leg]) > 0.97;
-      name(stops[to].name, spots[to], 23 * k, there ? YELLOW : '#fff', 1, 36);
+      name(stops[to].name, spots[to], 23 * k, there ? look.yellow : look.paper, 1, 36);
       for (const i of [...now].sort((a, b) => homes[a] - homes[b])) {
         const q = spots[i], gap = q && car ? Math.hypot(q[0] - car[0], q[1] - car[1]) / k : 999;       // names step aside for the vehicle
-        name(stops[i].name, q, 18 * k, '#fff', clamp((gap - 48) / 30, 0, 1));
+        name(stops[i].name, q, 18 * k, look.paper, clamp((gap - 48) / 30, 0, 1));
       }
     }
 
@@ -320,7 +321,7 @@ export function buildRecap(trip, shape, { seconds: chosen = 0, together = false 
       stage.text(f.chapter.name || '', W / 2, top + (1 - come) * 14 * k, 44 * k, { weight: 800, halo: 10 * k, max: W * 0.86 });
       // Counts along with the vehicle, and bounces each time it gets somewhere.
       const { sum, total, since } = travelled(f.chapter.legs, f.t);
-      if (sum > 0) stage.text(`+${kmCount(sum, total)} km`, W / 2, top + (f.chapter.from ? 70 : 42) * k + (1 - come) * 14 * k, 27 * k * (1 + 0.3 * Math.sin(Math.PI * clamp(since / 0.35, 0, 1))), { weight: 800, color: ROUTE, halo: 7 * k, steady: true });
+      if (sum > 0) stage.text(`+${kmCount(sum, total)} km`, W / 2, top + (f.chapter.from ? 70 : 42) * k + (1 - come) * 14 * k, 27 * k * (1 + 0.3 * Math.sin(Math.PI * clamp(since / 0.35, 0, 1))), { weight: 800, color: look.route, halo: 7 * k, steady: true });
       if (f.chapter.from) stage.text(chapterDays(f.chapter), W / 2, top + 38 * k + (1 - come) * 14 * k, 24 * k, { weight: 700, halo: 7 * k });
     } else {
       const show = f.scene === 'intro' ? smooth(f.since / 0.4) * (together ? 1 : smooth((INTRO - f.since) / 0.2)) : all || together || f.scene === 'end' ? 1 : smooth((f.since - 0.1) / 0.5);

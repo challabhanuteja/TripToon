@@ -41,8 +41,8 @@ const until = async (test, message, timeout = 15000) => {
 let failed = 0, roadDelay = 0;
 
 // A fresh browser window of its own, with everything the steps need.
-async function visit() {
-  const page = await browser.newPage({ viewport: { width: 1280, height: 800 } });
+async function visit(options = {}) {
+  const page = await browser.newPage({ viewport: { width: 1280, height: 800 }, ...options });
   page.setDefaultTimeout(10000);
   const problems = [], sent = [];
   page.on('pageerror', e => problems.push(`Error on the page: ${e.message}`));
@@ -291,6 +291,65 @@ async function editing() {
   });
 }
 
+// The page follows the device until someone chooses. The video has its own choice, and starts light.
+async function dark() {
+  const { page, step } = await visit({ colorScheme: 'dark' });
+  const theme = () => page.evaluate(() => document.documentElement.dataset.theme);
+  // The words that are hard to read on what is behind them. 4.5 is the usual limit.
+  const faint = () => page.evaluate(() => {
+    const c = document.createElement('canvas').getContext('2d', { willReadFrequently: true });
+    const rgb = s => { c.clearRect(0, 0, 1, 1); c.fillStyle = s; c.fillRect(0, 0, 1, 1); return [...c.getImageData(0, 0, 1, 1).data]; };
+    const light = p => p.slice(0, 3).map(v => (v /= 255) <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4).reduce((s, v, i) => s + v * [0.2126, 0.7152, 0.0722][i], 0);
+    const behind = n => { for (; n; n = n.parentElement) { const p = rgb(getComputedStyle(n).backgroundColor); if (p[3] === 255) return p; } return [255, 255, 255]; };
+    const bad = new Set(), scope = document.querySelector('dialog[open]') || document.body;
+    for (const n of scope.querySelectorAll('*')) {
+      if (!n.checkVisibility({ visibilityProperty: true }) || n.closest('.maplibregl-map, .sr, noscript, video') || n.disabled || ![...n.childNodes].some(t => t.nodeType === 3 && t.data.trim())) continue;
+      const a = light(rgb(getComputedStyle(n).color)), b = light(behind(n)), ratio = (Math.max(a, b) + 0.05) / (Math.min(a, b) + 0.05);
+      if (ratio < 4.5) bad.add(`${n.textContent.trim().slice(0, 30)} (${ratio.toFixed(1)})`);
+    }
+    return [...bad];
+  });
+  const readable = async where => { const bad = await faint(); must(!bad.length, `Hard to read in the dark ${where}: ${bad.join(', ')}`); };
+  await step('Dark page: follows the device, can be changed, and is easy to read', async () => {
+    must(await theme() === 'dark', 'The page does not follow a dark device');
+    await page.evaluate(() => window.mapAnimator.setTrip({ title: 'Dark', stops: [{ id: 'a', name: 'Pune', lat: 18.52, lng: 73.86 }, { id: 'b', name: 'Mumbai', lat: 18.94, lng: 72.84 }], legs: [{ from: 'a', to: 'b', vehicle: 'car' }] }));
+    await page.locator('#options summary').click();
+    await readable('on the page');
+    await page.locator('.ride').click(); await readable('in the list of vehicles'); await page.keyboard.press('Escape');
+    await page.locator('.stop .name').first().click(); await readable('when changing a place'); await page.keyboard.press('Escape');
+    await page.click('#privacy'); await readable('in the welcome'); await page.keyboard.press('Escape');
+    await page.click('#recap'); await page.locator('#dialog input[type=file]').setInputFiles(join(root, 'timeline-importer/samples/android-full-year.json'));
+    await page.locator('.tli-all input:checked').waitFor(); await readable('in the list of trips'); await page.keyboard.press('Escape');
+    await page.click('#theme'); must(await theme() === 'light', 'The button does not change the page');
+    await page.reload(); must(await theme() === 'light', 'The choice was forgotten');
+    await page.click('#theme');
+    await page.emulateMedia({ colorScheme: 'light' });
+    await until(async () => await theme() === 'light', 'After going back, the page should follow the device again');
+  });
+  await step('Dark video: its own choice, remembered, and the borders stay the same', async () => {
+    await page.evaluate(() => window.mapAnimator.loaded.then(() => true));
+    // How bright the picture is, and the parts of the map that must not depend on the colours.
+    const see = () => page.evaluate(() => {
+      const { stage, film, seek } = window.mapAnimator;
+      seek(film.duration / 2);
+      const c = document.createElement('canvas'), g = c.getContext('2d'); c.width = c.height = 1;
+      g.imageSmoothingQuality = 'high'; g.drawImage(document.getElementById('film'), 0, 0, 1, 1);
+      const style = stage.map.getStyle(), line = style.layers.find(l => l.id === 'borders');
+      return { bright: g.getImageData(0, 0, 1, 1).data[1], borders: JSON.stringify([style.sources.borders, line.filter, line.layout, line.minzoom, line.maxzoom, line.paint['line-width'], line.paint['line-opacity']]), zooms: JSON.stringify(style.layers.map(l => [l.id, l.minzoom, l.maxzoom])) };
+    });
+    if (!await page.locator('#options').evaluate(d => d.open)) await page.locator('#options summary').click();
+    const light = await see();
+    must(light.bright > 130, 'The video should start light, also on a dark device');
+    await page.getByRole('group', { name: 'Video colours' }).getByText('Dark').click();
+    const night = await see();
+    must(night.bright < 100, 'The video did not turn dark');
+    must(night.borders === light.borders, 'The borders are different in the dark');
+    must(night.zooms === light.zooms, 'The dark map shows other layers than the light one');
+    await page.reload(); await page.evaluate(() => window.mapAnimator.loaded.then(() => true));
+    must((await see()).bright < 100, 'The dark video was forgotten');
+  });
+}
+
 // Trips that a browser kept badly must not leave the page dead.
 async function damaged() {
   const { page, step } = await visit();
@@ -344,7 +403,7 @@ async function saving() {
 
 // Both at once, so the slow save doesn't hold up the rest.
 const started = Date.now();
-await Promise.all([editing(), damaged(), quick ? null : saving()]);
+await Promise.all([editing(), damaged(), dark(), quick ? null : saving()]);
 await browser.close();
 server?.close();
 console.log(failed ? `\n${failed} failed. Please don’t push yet.` : `\nAll good, in ${Math.round((Date.now() - started) / 1000)} s.`);

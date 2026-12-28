@@ -2,18 +2,20 @@
 import * as maplibregl from '../vendor/maplibre-gl.mjs';
 import { MAP_CREDIT, SITE_URL } from '../config.js';
 import { TILE, clamp, kmCount, kmText, lerp, projector, smooth, toLngLat } from './geo.js';
+import { LOOKS } from './look.js';
 import { mapStyle, useBundledSea } from './mapstyle.js';
 import { keepTiles, keptTile } from './tiles.js';
 import { VehicleRenderer } from './vehicles.js';
 
 maplibregl.addProtocol('kept', keptTile);
-const FONT = '"Baloo 2", "Noto Sans", system-ui, sans-serif', INK = '#17303a', ROUTE = '#ff3d5a', YELLOW = '#ffc61a';
+const FONT = '"Baloo 2", "Noto Sans", system-ui, sans-serif';
 const VEHICLE = 172;                          // size of the vehicle sprite's box, relative to a 540 wide frame
 const pop = t => { t = clamp(t, 0, 1); return t === 0 ? 0 : 1 + 2.4 * (t - 1) ** 3 + 1.4 * (t - 1) ** 2; };
 const mix = (a, b, t) => `rgb(${[1, 3, 5].map(i => Math.round(lerp(parseInt(a.slice(i, i + 2), 16), parseInt(b.slice(i, i + 2), 16), t))).join()})`;
 
 export class Stage {
-  constructor(canvas, host) {
+  constructor(canvas, host, look = 'light') {
+    this.look = LOOKS[look];
     this.canvas = canvas;
     this.host = host;
     this.ctx = canvas.getContext('2d', { alpha: false });
@@ -22,7 +24,7 @@ export class Stage {
     this.ratio = 1;
     Object.assign(host.style, { width: '540px', height: '960px' });
     this.map = new maplibregl.Map({
-      container: host, style: mapStyle(), center: [79, 21], zoom: 2.4, interactive: false, attributionControl: false,
+      container: host, style: mapStyle(look), center: [79, 21], zoom: 2.4, interactive: false, attributionControl: false,
       renderWorldCopies: true, fadeDuration: 0, pixelRatio: 1, transformRequest: keepTiles, maxTileCacheSize: 160, maxPitch: 60, canvasContextAttributes: { preserveDrawingBuffer: true, antialias: true },
       transformConstrain: (center, zoom) => ({ center, zoom }),
     });
@@ -32,6 +34,14 @@ export class Stage {
     });
     this.ready = new Promise(r => { this.map.once('style.load', r); });
     this.map.on('idle', () => { if (!this.rendering) this.onmap?.(); });   // new map pieces arrived
+  }
+  // look: 'light' or 'dark'
+  setLook(look) {
+    if (this.look === LOOKS[look]) return;
+    this.look = LOOKS[look];
+    this.held = null;
+    this.map.setStyle(mapStyle(look), { diff: true });
+    if (this.tilesDown) useBundledSea(this.map);
   }
   // ratio = output pixels per map pixel
   resize(size, ratio) {
@@ -92,8 +102,8 @@ export class Stage {
   // A trip around the world is wider than the picture is, so there is room above and below the map.
   edges(pr, cam) {
     const c = this.ctx, [W, H] = this.size, top = pr.point(cam.x, 0)?.[1], bottom = pr.point(cam.x, 1)?.[1];
-    if (top > 0) { c.fillStyle = '#93d3e8'; c.fillRect(0, 0, W, Math.min(H, top + 1)); }
-    if (bottom < H) { c.fillStyle = '#ffffff'; c.fillRect(0, bottom - 1, W, H - bottom + 1); }
+    if (top > 0) { c.fillStyle = this.look.map.sea; c.fillRect(0, 0, W, Math.min(H, top + 1)); }
+    if (bottom < H) { c.fillStyle = this.look.map.ice; c.fillRect(0, bottom - 1, W, H - bottom + 1); }
   }
   blank() {                                    // nothing to play yet: a calm map of the world
     this.resize(this.size, this.ratio);
@@ -118,28 +128,40 @@ export class Stage {
       return out;
     };
     film.legs.forEach((leg, i) => {
-      if (i > f.leg - 1) this.stroke(pr.path(thin(leg.path.points)), 3.2 * k, 'rgba(23,48,58,.38)', [1 * k, 8 * k]);
+      if (i > f.leg - 1) this.stroke(pr.path(thin(leg.path.points)), 3.2 * k, this.look.ahead, [1 * k, 8 * k]);
     });
     const gone = film.legs.flatMap((leg, i) => (i < f.leg ? leg.path.points : i === f.leg && f.done > 0 ? leg.path.before(f.done) : []));
-    if (gone.length > 1) { const lines = pr.path(thin(gone)); this.stroke(lines, 9.5 * k, '#ffffff'); this.stroke(lines, 5.5 * k, ROUTE); }
+    if (gone.length > 1) { const lines = pr.path(thin(gone)); this.stroke(lines, 9.5 * k, this.look.casing); this.stroke(lines, 5.5 * k, this.look.route); }
   }
   vehicle(f, pr, k) {
     const v = f.vehicle, ground = pr.point(v.x, v.y), air = pr.point(v.x, v.y, v.up * k);
     if (!ground || !air) return;
     const box = VEHICLE * 2 * k * v.scale * ground[2], c = this.ctx, look = { heading: v.heading, bearing: f.cam.bearing, pitch: Math.max(f.cam.pitch, 30), time: f.t, moving: v.moving };
     const lift = v.up * k;
-    c.globalAlpha = 0.24;
+    this.glow(ground, box, 1);
+    c.globalAlpha = this.look.shadow;
     c.drawImage(this.vehicles.render(v.kind, { ...look, shadow: true }), ground[0] - box / 2 + (5 + lift * 0.12) * k, ground[1] - box / 2 + 4 * k, box, box);
     c.globalAlpha = 1;
     c.drawImage(this.vehicles.render(v.kind, look), air[0] - box / 2, air[1] - box / 2, box, box);
   }
-  text(s, x, y, size, { weight = 700, color = INK, align = 'center', halo = 0, max = Infinity, steady = false } = {}) {
+  // On a dark map a vehicle stands in a soft pool of light, so its dark parts don't get lost.
+  glow([x, y], box, alpha) {
+    const rgb = this.look.glow, c = this.ctx, r = box * 0.42;
+    if (!rgb) return;
+    const g = c.createRadialGradient(0, 0, 0, 0, 0, r);
+    g.addColorStop(0, `rgba(${rgb},.5)`); g.addColorStop(0.4, `rgba(${rgb},.3)`); g.addColorStop(0.7, `rgba(${rgb},.1)`); g.addColorStop(1, `rgba(${rgb},0)`);
+    c.save();
+    c.globalAlpha = alpha; c.translate(x, y); c.scale(1, 0.8); c.fillStyle = g;
+    c.beginPath(); c.arc(0, 0, r, 0, 7); c.fill();
+    c.restore();
+  }
+  text(s, x, y, size, { weight = 700, color = this.look.ink, align = 'center', halo = 0, max = Infinity, steady = false } = {}) {
     const c = this.ctx;
     c.font = `${weight} ${size}px ${FONT}`; c.textAlign = align; c.textBaseline = 'middle';
     const w = c.measureText(s).width;
     if (w > max) c.font = `${weight} ${size * max / w}px ${FONT}`;
     if (steady) return this.steady(s, x, y, { color, halo });
-    if (halo) { c.lineWidth = halo; c.strokeStyle = '#fff'; c.strokeText(s, x, y); }
+    if (halo) { c.lineWidth = halo; c.strokeStyle = this.look.halo; c.strokeText(s, x, y); }
     c.fillStyle = color; c.fillText(s, x, y);
     return Math.min(w, max);
   }
@@ -148,17 +170,17 @@ export class Stage {
     const c = this.ctx, digit = c.measureText('0').width, parts = s.match(/\d|\D+/g).map(p => [p, /\d/.test(p) ? digit : c.measureText(p).width]), w = parts.reduce((sum, p) => sum + p[1], 0);
     const each = draw => { let at = x - w / 2; for (const [p, wide] of parts) { draw(p, at + wide / 2); at += wide; } };
     c.textAlign = 'center';
-    if (halo) { c.lineWidth = halo; c.strokeStyle = '#fff'; each((p, at) => c.strokeText(p, at, y)); }
+    if (halo) { c.lineWidth = halo; c.strokeStyle = this.look.halo; each((p, at) => c.strokeText(p, at, y)); }
     c.fillStyle = color; each((p, at) => c.fillText(p, at, y));
     return w;
   }
-  pill(s, x, y, size, { fill = '#fff', color = INK, weight = 700, padX = 0.7, padY = 0.32, max = Infinity } = {}) {
+  pill(s, x, y, size, { fill = this.look.paper, color = this.look.ink, weight = 700, padX = 0.7, padY = 0.32, max = Infinity } = {}) {
     const c = this.ctx;
     c.font = `${weight} ${size}px ${FONT}`;
     let label = s;
     while (label.length > 2 && c.measureText(label).width > max) label = `${label.replace(/…$/, '').slice(0, -1).trimEnd()}…`;
     const w = c.measureText(label).width + size * padX * 2, h = size * (1.15 + padY * 2);
-    c.fillStyle = 'rgba(12,37,48,.18)'; c.beginPath(); c.roundRect(x - w / 2, y - h / 2 + size * 0.14, w, h, h / 2); c.fill();
+    c.fillStyle = this.look.shade; c.beginPath(); c.roundRect(x - w / 2, y - h / 2 + size * 0.14, w, h, h / 2); c.fill();
     c.fillStyle = fill; c.beginPath(); c.roundRect(x - w / 2, y - h / 2, w, h, h / 2); c.fill();
     this.text(label, x, y + size * 0.07, size, { weight, color });
     return [w, h];
@@ -195,8 +217,8 @@ export class Stage {
       const show = f.scene === 'intro' ? pop((f.since - 0.35 - 0.9 * i / n) / 0.4) : 1;
       if (show <= 0) return;
       const r = lerp(9.5, 7.5, far) * k * show, been = i <= f.reached;
-      c.fillStyle = '#fff'; c.beginPath(); c.arc(q[0], q[1], r * 1.45, 0, 7); c.fill();
-      c.fillStyle = been ? ROUTE : INK; c.beginPath(); c.arc(q[0], q[1], r, 0, 7); c.fill();
+      c.fillStyle = this.look.casing; c.beginPath(); c.arc(q[0], q[1], r * 1.45, 0, 7); c.fill();
+      c.fillStyle = been ? this.look.route : this.look.dot; c.beginPath(); c.arc(q[0], q[1], r, 0, 7); c.fill();
       seen[i] = [q, show];
     });
     const plus = f.arrived && seen[f.arrived.i] && this.plus(f.arrived, seen[f.arrived.i][0], k);
@@ -234,7 +256,7 @@ export class Stage {
       named.push([q[0], q[1], name]);
       taken.push([x, y, w, h, Math.min(1, seeing * 1.5)]);
       c.globalAlpha = seeing;
-      this.pill(name, x, y, size, { fill: here ? mix('#ffffff', YELLOW, grow) : '#fff', max: W * 0.62 });
+      this.pill(name, x, y, size, { ...(here && { fill: mix(this.look.paper, this.look.yellow, grow), color: mix(this.look.ink, this.look.onYellow, grow) }), max: W * 0.62 });
     }
     c.globalAlpha = 1;
   }
@@ -245,7 +267,7 @@ export class Stage {
     const words = part => `+${kmCount(km * part, km)} km`;
     c.save();
     c.globalAlpha = show; c.translate(q[0], y); c.scale(grow, grow);
-    const w = this.text(words(smooth(since / 0.5)), 0, 0, size, { weight: 800, color: ROUTE, halo: 9 * k, steady: true });
+    const w = this.text(words(smooth(since / 0.5)), 0, 0, size, { weight: 800, color: this.look.route, halo: 9 * k, steady: true });
     c.restore();
     return [q[0], y, w, size * 1.2, show, ...q];
   }

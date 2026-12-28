@@ -5,6 +5,7 @@ import { addStop, emptyTrip, mergeStop, moveStop, removeStop, setVehicle, update
 import { QUALITIES, TOO_LONG, canEncode, canSave, guess, saveVideo } from './exporter.js';
 import { SHAPES, buildFilm } from './film.js';
 import { km } from './geo.js';
+import { LOOKS } from './look.js';
 import { mapStyle } from './mapstyle.js';
 import { chapterDays, legChapters, tidyRecap } from './recap.js';
 import { searchOnline } from './search.js';
@@ -24,6 +25,7 @@ const el = (tag, props = {}, ...children) => {
 };
 const icon = d => { const s = document.createElementNS('http://www.w3.org/2000/svg', 'svg'), p = document.createElementNS('http://www.w3.org/2000/svg', 'path'); s.setAttribute('viewBox', '0 0 24 24'); s.setAttribute('aria-hidden', 'true'); p.setAttribute('d', d); s.append(p); return s; };
 const X = 'M6 6l12 12M18 6L6 18', PENCIL = 'M4 20l1-4.500L16 4.500l3.500 3.500L8.500 19z', BIN = 'M4 7h16M9.500 7V4h5v3M6.500 7l1 13h9l1-13M10.500 11v5M13.500 11v5', PLAY = 'M8 5.5v13l11-6.5z', PAUSE = 'M7 5h4v14H7zM13 5h4v14h-4z';
+const SUN = 'M12 7.500a4.500 4.500 0 1 0 0 9a4.500 4.500 0 1 0 0-9zM12 2v2M12 20v2M2 12h2M20 12h2M5 5l1.400 1.400M17.600 17.600L19 19M5 19l1.400-1.400M17.600 6.400L19 5', MOON = 'M20 14.500A8.500 8.500 0 0 1 9.500 4a8.500 8.500 0 1 0 10.500 10.500z';
 const SOUND_ON = 'M4 9.500h3.500L12 5.500v13l-4.500-4H4zM15.500 9a4.200 4.200 0 0 1 0 6M18 6.500a7.800 7.800 0 0 1 0 11', SOUND_OFF = 'M4 9.500h3.500L12 5.500v13l-4.500-4H4zM16 9.500l5 5M21 9.500l-5 5';
 const EXAMPLE = {
   title: 'My India trip',
@@ -56,7 +58,17 @@ function good(t) {
 }
 const save = () => { try { localStorage.setItem(STORE, JSON.stringify({ trip, shape, sound: soundOn })); } catch { /* private mode */ } };
 
-const stage = new StageLater($('film'), $('map'));      // the page works while the map still loads
+// The look of the video. It stays light until someone picks dark, whatever the page looks like.
+let look = 'light';
+try { const l = localStorage.getItem('triptoon-video-look'); if (Object.hasOwn(LOOKS, l)) look = l; } catch { /* private mode */ }
+$('screen').dataset.look = look;                       // for the picture shown before the map is there
+function setLook(next) {
+  look = next; keep('triptoon-video-look', look);
+  $('screen').dataset.look = look;
+  stage.setLook(look);
+  if (!playing) show();
+}
+const stage = new StageLater($('film'), $('map'), look);     // the page works while the map still loads
 let previewRatio = 1;
 
 function change(next, { keepTime = false } = {}) {
@@ -411,7 +423,7 @@ async function pickOnMap(stop, done) {
   if (!box.isConnected || !dialog.open) return;
   const { maplibregl } = stage;
   use.disabled = false;
-  map = new maplibregl.Map({ container: box, style: mapStyle(), center: start ? [start.lng, start.lat] : [79, 21], zoom: start ? (stop ? 11 : 6) : 3, dragRotate: false, pitchWithRotate: false, attributionControl: { compact: true, customAttribution: '© OpenStreetMap contributors, © OpenMapTiles' } });
+  map = new maplibregl.Map({ container: box, style: mapStyle(theme()), center: start ? [start.lng, start.lat] : [79, 21], zoom: start ? (stop ? 11 : 6) : 3, dragRotate: false, pitchWithRotate: false, attributionControl: { compact: true, customAttribution: '© OpenStreetMap contributors, © OpenMapTiles' } });
   map.addControl(new maplibregl.NavigationControl({ showCompass: false }));
   map.touchZoomRotate.disableRotation();
   map.on('click', e => map.easeTo({ center: e.lngLat }));       // tapping a spot brings it under the pin
@@ -494,6 +506,7 @@ function options() {
   if (!lengthRow.isConnected) $('option-rows').append(lengthRow);
   while (lengthRow.nextSibling) lengthRow.nextSibling.remove();
   $('option-rows').append(...[
+    optionRow('Video colours', [['light', 'Light'], ['dark', 'Dark']], look, setLook),
     year?.chapters.length > 1 ? optionRow('Show my trips', [['no', 'One by one'], ['yes', 'All together']], together ? 'yes' : 'no', s => { together = s === 'yes'; rebuild(false); soundButton(); if (!audible()) sound.stop(); else if (playing) startSound(); }) : null,
     optionRow('Quality', [['auto', 'Auto'], ...Object.keys(QUALITIES).map(q => [q, `${q}p`])], quality, setQuality,
       quality === 'auto' ? 'Auto picks the best quality that saves quickly on your device.' : wait > TOO_LONG ? `Saving may take ${minutes(wait)} on this device. Auto is quicker.` : 'A bigger number looks sharper and takes longer to save.'),
@@ -601,6 +614,26 @@ function showVideo(result, fileName) {
   // Some browsers only start a video by themselves when it is silent.
   video.play().catch(e => { if (e.name !== 'NotAllowedError') return; video.muted = true; return video.play(); }).catch(() => {});
 }
+
+// ---------- light or dark page ----------
+// The page follows the device until someone presses the button. index.html sets it before the first paint.
+const night = matchMedia('(prefers-color-scheme: dark)');
+const theme = () => (document.documentElement.dataset.theme === 'dark' ? 'dark' : 'light');
+function setTheme(next) {
+  document.documentElement.dataset.theme = next;
+  document.querySelector('meta[name=theme-color]').content = getComputedStyle(document.documentElement).getPropertyValue('--sea').trim();
+  const label = next === 'dark' ? 'Light page' : 'Dark page';
+  $('theme').replaceChildren(icon(next === 'dark' ? SUN : MOON));
+  $('theme').title = label; $('theme').setAttribute('aria-label', label);
+}
+$('theme').onclick = () => {
+  const next = theme() === 'dark' ? 'light' : 'dark';
+  // Back to what the device uses? Then follow the device again.
+  try { if ((next === 'dark') === night.matches) localStorage.removeItem('triptoon-theme'); else localStorage.setItem('triptoon-theme', next); } catch { /* private mode */ }
+  setTheme(next);
+};
+night.addEventListener('change', () => { let chosen; try { chosen = localStorage.getItem('triptoon-theme'); } catch { /* private mode */ } if (!chosen) setTheme(night.matches ? 'dark' : 'light'); });
+setTheme(theme());
 
 // ---------- welcome ----------
 // Bhanu approved this text word for word. Every sentence must stay true: see "Privacy" in the README.

@@ -23,6 +23,9 @@ traveller type, such as "Coast Hopper" or "Rail Rover". Under "Video options" yo
 **Distance:** each time you reach a place, the video shows how far you came, such as "+126 km". It is the
 road distance where your trip follows roads. In the year recap it adds up for each trip.
 
+**Dark look:** the moon or sun button at the top changes the page, which otherwise follows your device.
+The video has its own choice, "Video colours" under "Video options", and is light until you change it.
+
 **Length:** slide it from 30 seconds to 5 minutes under "Video options". In a longer video the camera
 rides closer to the vehicle. The page shows the length you will really get, because a very short trip
 can't fill 5 minutes. Longer videos take longer to save.
@@ -81,7 +84,8 @@ end of every video. The title, picture and links shown when your page is shared 
 | `js/routes.js` | Roads, flight paths and curves |
 | `js/sea.js` | Finds a way over the sea for boats |
 | `js/search.js` | Online place search |
-| `js/mapstyle.js` | Map colours |
+| `js/look.js` | The colours of the video, light and dark. Whatever draws in the video takes them from `stage.look` |
+| `js/mapstyle.js` | The layers of the map. After changing its look, run `tools/make-pictures.mjs` |
 | `js/sound.js` | The sound of each vehicle, for the preview and the video. The recordings in `sounds/` are public domain |
 | `js/exporter.js` | Saves the MP4 frame by frame with WebCodecs |
 | `images/` | Icon, share picture and the demo above |

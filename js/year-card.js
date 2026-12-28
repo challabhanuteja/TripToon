@@ -5,7 +5,6 @@ import { clamp, kmCount, kmText, smooth } from './geo.js';
 import { byTheSea } from './sea.js';
 import { VEHICLES } from './vehicle-list.js';
 
-const ROUTE = '#ff3d5a', YELLOW = '#ffc61a', WASH = '#e6f5fa';
 const DAY = 24 * 3600000, ROAD = ['car', 'bike', 'auto', 'bus'];
 /** Seconds until nothing on the card moves any more. */
 export const CARD_CALM = 1.8;
@@ -62,26 +61,26 @@ function picture(stage, kind) {
 
 /** Draws the card. t: seconds since it came. The space under it stays free for the "Make your own" line. */
 export function drawCard(stage, stats, type, t, k) {
-  const c = stage.ctx, [W, H] = stage.size, tall = H > W, wide = W > H;
+  const c = stage.ctx, { look } = stage, [W, H] = stage.size, tall = H > W, wide = W > H;
   const w = (tall ? 456 : wide ? 820 : 480) * k, h = (tall ? 606 : 338) * k, x = (W - w) / 2, y = tall ? H * 0.195 : H * 0.195, cx = W / 2;
   const come = smooth(t / 0.35), pad = 18 * k, gap = 12 * k;
   const box = (x, y, w, h, r, fill) => { c.fillStyle = fill; c.beginPath(); c.roundRect(x, y, w, h, r); c.fill(); };
   c.save();
   c.globalAlpha = come;
   c.translate(0, (1 - come) * 40 * k);
-  box(x, y + 6 * k, w, h, 34 * k, 'rgba(12,37,48,.2)');
-  box(x, y, w, h, 34 * k, '#fff');
+  box(x, y + 6 * k, w, h, 34 * k, look.shade);
+  box(x, y, w, h, 34 * k, look.paper);
 
   // The type, with the vehicle used most.
   const seen = pop((t - 0.3) / 0.45), image = picture(stage, stats.top), side = (tall ? 250 : 176) * k;
   const px = tall ? cx : x + (wide ? 245 : 92) * k, py = y + (tall ? 148 : 84) * k, tx = tall ? cx : px + 88 * k, align = tall ? 'center' : 'left', most = tall ? w - pad * 2 : x + w - pad - tx;
   if (seen > 0) {                                // white vehicles need some sky behind them
-    c.fillStyle = '#a9dcec'; c.beginPath(); c.arc(px, py, (tall ? 88 : 64) * k * seen, 0, 7); c.fill();
+    c.fillStyle = look.sky; c.beginPath(); c.arc(px, py, (tall ? 88 : 64) * k * seen, 0, 7); c.fill();
     c.drawImage(image, px - side * seen / 2, py - side * seen / 2, side * seen, side * seen);
   }
   stage.text('My traveller type', tx, y + (tall ? 36 : 40) * k, 21 * k, { weight: 700, align, max: most });
   c.globalAlpha = come * smooth((t - 0.45) / 0.3);
-  stage.text(type.name, tx, y + (tall ? 264 : 84) * k, (tall ? 54 : 46) * k, { weight: 800, color: ROUTE, align, max: most });
+  stage.text(type.name, tx, y + (tall ? 264 : 84) * k, (tall ? 54 : 46) * k, { weight: 800, color: look.route, align, max: most });
   stage.text(type.why, tx, y + (tall ? 306 : 122) * k, 22 * k, { weight: 700, align, max: most });
   c.globalAlpha = come;
 
@@ -94,9 +93,10 @@ export function drawCard(stage, stats, type, t, k) {
     const cell = (w - pad * 2 - gap * (row.length - 1)) / row.length, cy = top + r * (high + gap), big = Math.min(high * 0.42, 50 * k);
     row.forEach(([value, label], i) => {
       const left = x + pad + i * (cell + gap), last = label === 'most used';
-      box(left, cy, cell, high, 20 * k, last ? YELLOW : WASH);
-      stage.text(value, left + cell / 2, cy + high * 0.4, big, { weight: 800, max: cell - 30 * k });
-      stage.text(label, left + cell / 2, cy + high * 0.76, Math.min(21 * k, high * 0.24), { weight: 700, max: cell - 16 * k });
+      box(left, cy, cell, high, 20 * k, last ? look.yellow : look.wash);
+      const color = last ? look.onYellow : look.ink;
+      stage.text(value, left + cell / 2, cy + high * 0.4, big, { weight: 800, color, max: cell - 30 * k });
+      stage.text(label, left + cell / 2, cy + high * 0.76, Math.min(21 * k, high * 0.24), { weight: 700, color, max: cell - 16 * k });
     });
   });
   c.restore();

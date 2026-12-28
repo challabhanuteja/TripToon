@@ -1,13 +1,15 @@
 // How the map looks. Bundled sea and country borders keep it readable
 // even before (or without) the detailed online tiles.
 import { GLYPHS_URL, RELIEF_URLS, TILES_URL } from '../config.js';
+import { LOOKS } from './look.js';
 
-const C = { land: '#edf3e3', wood: '#d3e7c2', ice: '#ffffff', town: '#e3e4dc', sea: '#93d3e8', road: '#ffffff', edge: '#cfd6c6', border: '#8fa58c', text: '#4b6166' };
 const data = name => new URL(`../data/${name}`, import.meta.url).href;
 const zoomed = (...stops) => ['interpolate', ['linear'], ['zoom'], ...stops];
 const wide = (z0, w0, z1, w1) => ['interpolate', ['exponential', 1.5], ['zoom'], z0, w0, z1, w1];
 
-export function mapStyle() {
+// look: 'light' or 'dark'. Only colours differ, so the map can switch without loading anything again.
+export function mapStyle(look = 'light') {
+  const C = LOOKS[look].map;
   const tile = (id, type, layer, rest) => ({ id, type, source: 'tiles', 'source-layer': layer, ...rest });
   const classes = (...names) => ['match', ['get', 'class'], names, true, false];
   const round = { 'line-cap': 'round', 'line-join': 'round' };
@@ -19,6 +21,7 @@ export function mapStyle() {
   });
   return {
     version: 8,
+    transition: { duration: 0, delay: 0 },
     glyphs: GLYPHS_URL,
     sources: {
       ocean: { type: 'geojson', data: data('ocean.json'), tolerance: 0.2 },
@@ -31,11 +34,11 @@ export function mapStyle() {
       tile('wood', 'fill', 'landcover', { filter: classes('wood', 'grass', 'farmland'), paint: { 'fill-color': C.wood, 'fill-opacity': 0.65, 'fill-antialias': false } }),
       tile('ice', 'fill', 'landcover', { filter: classes('ice'), paint: { 'fill-color': C.ice, 'fill-antialias': false } }),
       tile('town', 'fill', 'landuse', { filter: classes('residential', 'commercial', 'industrial', 'suburb', 'neighbourhood'), paint: { 'fill-color': C.town, 'fill-antialias': false } }),
-      { id: 'relief', type: 'hillshade', source: 'relief', paint: { 'hillshade-exaggeration': zoomed(1, 0.2, 6, 0.42, 11, 0.3), 'hillshade-shadow-color': '#6f9075', 'hillshade-highlight-color': '#ffffff', 'hillshade-accent-color': '#8aa58a' } },
+      { id: 'relief', type: 'hillshade', source: 'relief', paint: { 'hillshade-exaggeration': zoomed(1, 0.2, 6, 0.42, 11, 0.3), 'hillshade-shadow-color': C.hillDark, 'hillshade-highlight-color': C.hillLight, 'hillshade-accent-color': C.hillEdge } },
       { id: 'ocean', type: 'fill', source: 'ocean', maxzoom: 6, paint: { 'fill-color': C.sea } },
       tile('water', 'fill', 'water', { paint: { 'fill-color': C.sea } }),
       tile('river', 'line', 'waterway', { minzoom: 7, filter: classes('river'), paint: { 'line-color': C.sea, 'line-width': zoomed(7, 0.6, 13, 4) } }),
-      tile('rail', 'line', 'transportation', { minzoom: 9, filter: classes('rail'), paint: { 'line-color': '#b4bdb3', 'line-width': zoomed(9, 0.6, 14, 2) } }),
+      tile('rail', 'line', 'transportation', { minzoom: 9, filter: classes('rail'), paint: { 'line-color': C.rail, 'line-width': zoomed(9, 0.6, 14, 2) } }),
       tile('street', 'line', 'transportation', { minzoom: 10.5, filter: classes('secondary', 'tertiary', 'minor'), layout: round, paint: { 'line-color': C.road, 'line-width': wide(10.5, 0.4, 14, 5) } }),
       tile('road-edge', 'line', 'transportation', { minzoom: 6, filter: classes('motorway', 'trunk', 'primary'), layout: round, paint: { 'line-color': C.edge, 'line-width': wide(6, 1, 14, 10) } }),
       tile('road', 'line', 'transportation', { minzoom: 6, filter: classes('motorway', 'trunk', 'primary'), layout: round, paint: { 'line-color': C.road, 'line-width': wide(6, 0.5, 14, 7.5) } }),

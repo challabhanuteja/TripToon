@@ -20,6 +20,10 @@
 <meta property="og:image:height" content="630">
 <meta property="og:image:alt" content="A cartoon boat, auto rickshaw and plane following a red route across a map of South India">
 <meta name="twitter:card" content="summary_large_image">
+<script>
+// Light or dark before anything is drawn, so the page never flashes. The button is in js/app.js.
+(function () { var t; try { t = localStorage.getItem('triptoon-theme'); } catch (e) {} if (t !== 'dark' && t !== 'light') t = matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light'; document.documentElement.dataset.theme = t; })();
+</script>
 <link rel="stylesheet" href="vendor/maplibre-gl.css">
 <link rel="stylesheet" href="style.css">
 <!-- Everything the page needs to be usable, asked for at once. The map comes after (js/stage-later.js). -->
@@ -35,6 +39,7 @@
 <link rel="modulepreload" href="js/sea.js">
 <link rel="modulepreload" href="js/recap.js">
 <link rel="modulepreload" href="js/year-card.js">
+<link rel="modulepreload" href="js/look.js">
 <link rel="modulepreload" href="js/mapstyle.js">
 <link rel="modulepreload" href="js/search.js">
 <link rel="modulepreload" href="js/vehicle-list.js">
@@ -62,7 +67,7 @@
   </section>
 
   <section class="panel" aria-label="Your trip">
-    <header class="brand"><span id="brand"></span><button class="text" id="reset" hidden>Start again</button></header>
+    <header class="brand"><span id="brand"></span><button class="text" id="reset" hidden>Start again</button><button class="icon" id="theme" aria-label="Dark page"></button></header>
     <p class="heads-up" id="heads-up" role="status" hidden></p>
     <label class="title"><span class="sr">Trip name</span><input id="title" maxlength="40" placeholder="Name your trip" autocomplete="off"></label>
     <ol class="stops" id="stops"></ol>
