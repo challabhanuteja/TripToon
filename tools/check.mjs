@@ -150,6 +150,7 @@ async function editing() {
     must(!(await page.locator('#dialog').evaluate(d => d.open)), 'The welcome came back on the second visit');
     await page.click('#privacy');
     must(/Your trips stay yours/.test(await page.locator('#dialog').innerText()), 'The link does not open the text');
+    must(await page.evaluate(() => [...document.querySelectorAll('.welcome a, #code')].filter(a => a.href.startsWith('https://github.com/')).length) === 2, 'A link to the code is missing');
     await page.keyboard.press('Escape');
     must(await page.evaluate(() => !document.getElementById('dialog').open && document.activeElement.id === 'privacy'), 'Closing it should lead back to the link');
   });

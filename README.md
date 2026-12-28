@@ -66,7 +66,7 @@ node tools/check.mjs https://challabhanuteja.github.io/TripToon/      # the live
 
 ## Put your own website name in the video
 
-Edit the two lines at the top of [`config.js`](config.js). `SITE_URL` is the small sign-off at the
+Edit the three lines at the top of [`config.js`](config.js). `CODE_URL` is where "See the code" leads. `SITE_URL` is the small sign-off at the
 end of every video. The title, picture and links shown when your page is shared are at the top of
 [`index.html`](index.html).
 

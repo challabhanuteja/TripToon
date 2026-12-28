@@ -1,6 +1,7 @@
-// The site's name and address. Change these two lines if you host your own copy.
+// The site's name, address and code. Change these lines if you host your own copy.
 export const SITE_NAME = 'TripToon';
 export const SITE_URL = 'challabhanuteja.github.io/TripToon';      // shown at the end of every video
+export const CODE_URL = 'https://github.com/challabhanuteja/TripToon';
 
 // Online services. All of them are free and need no key. See README.md for their rules.
 export const TILES_URL = 'https://tiles.openfreemap.org/planet';
