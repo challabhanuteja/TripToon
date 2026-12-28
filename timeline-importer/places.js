@@ -2,6 +2,7 @@
 // Town list: GeoNames (https://www.geonames.org), CC BY 4.0.
 
 const DATA_URL = new URL('./places.csv', import.meta.url);
+const BIG_TOWNS_URL = new URL('./places-big.csv', import.meta.url); // the towns of 100,000 people or more, made by tools/build-big-places.mjs
 
 // Names people type that differ from the name in the list.
 const ALIASES = {
@@ -14,9 +15,15 @@ const ALIASES = {
 const SHOW_AS = { 'IN:Cochin': 'Kochi' };
 
 let loading = null;
+let loaded = null;
+let loadingBig = null;
 
 /** Lower case, no accents: "Rishīkesh" -> "rishikesh". */
-export const plain = (s) => String(s).normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().trim();
+export const plain = (s) => {
+  s = String(s);
+  // Most names have no accents, and this runs for every town in the list.
+  return (/[^\x00-\x7f]/.test(s) ? s.normalize('NFD').replace(/[\u0300-\u036f]/g, '') : s).toLowerCase().trim();
+};
 
 export function distanceKm(a, b) {
   const r = Math.PI / 180;
@@ -28,13 +35,36 @@ export function distanceKm(a, b) {
 
 /** Builds the lookup from the text of places.csv. */
 export function parsePlaces(text) {
+  const work = parse(text);
+  for (;;) {
+    const { done, value } = work.next();
+    if (done) return value;
+  }
+}
+
+// The same in small steps, with room for taps and typing in between.
+async function parseGently(text) {
+  const work = parse(text);
+  for (;;) {
+    const until = performance.now() + 12;
+    do {
+      const { done, value } = work.next();
+      if (done) return value;
+    } while (performance.now() < until);
+    await new Promise((r) => setTimeout(r));
+  }
+}
+
+function* parse(text) {
   const list = [];
   const grid = new Map(); // one bucket per 1 x 1 degree square
   const names = typeof Intl.DisplayNames === 'function' ? new Intl.DisplayNames(['en'], { type: 'region' }) : null;
   const countries = {};
   let code = '';
   let region = '';
+  let n = 0;
   for (const line of text.split('\n')) {
+    if (++n % 500 === 0) yield;
     if (!line) continue;
     const p = line.split(',');
     if (line[0] === '#') {
@@ -54,16 +84,17 @@ export function parsePlaces(text) {
     const cell = `${Math.floor(place.lat)},${Math.floor(place.lng)}`;
     grid.has(cell) ? grid.get(cell).push(place) : grid.set(cell, [place]);
   }
-  joinCityAreas(list, grid);
+  yield* joinCityAreas(list, grid);
   return { list, grid };
 }
 
 // The town list has parts of big cities as towns of their own, such as Kukatpalli in Hyderabad.
 // Anything much smaller, close by and in the same state belongs to the city.
-function joinCityAreas(list, grid) {
+function* joinCityAreas(list, grid) {
   const cities = list.filter((p) => p.population >= 500000).sort((a, b) => b.population - a.population);
   for (const city of cities) {
     if (city.city) continue;
+    yield;
     const km = 12.5 * (city.population / 1e6) ** 0.4; // 21 km for Hyderabad, 9 km for a city of half a million
     for (const p of near(grid, city.lat, city.lng, km)) {
       if (p !== city && !p.city && p.population < city.population / 2 && p.region === city.region && p.countryCode === city.countryCode) {
@@ -73,16 +104,26 @@ function joinCityAreas(list, grid) {
   }
 }
 
-/** Places within `km` (60 at most), each as it is in the list. */
-function* near(grid, lat, lng, km) {
+/** The grid squares that reach 60 km around a spot. */
+function squares(grid, lat, lng) {
+  const found = [];
   const wide = Math.min(8, Math.ceil(0.6 / Math.max(0.08, Math.cos((lat * Math.PI) / 180))));
   for (let y = Math.floor(lat) - 1; y <= Math.floor(lat) + 1; y++) {
     for (let dx = -wide; dx <= wide; dx++) {
       const x = ((((Math.floor(lng) + dx + 180) % 360) + 360) % 360) - 180;
-      for (const p of grid.get(`${y},${x}`) || []) {
-        if (Math.abs(p.lat - lat) > 0.55) continue; // over 60 km, no need to measure
-        if (distanceKm(p, { lat, lng }) <= km) yield p;
-      }
+      const square = grid.get(`${y},${x}`);
+      if (square) found.push(square);
+    }
+  }
+  return found;
+}
+
+/** Places within `km` (60 at most), each as it is in the list. */
+function* near(grid, lat, lng, km) {
+  for (const square of squares(grid, lat, lng)) {
+    for (const p of square) {
+      if (Math.abs(p.lat - lat) > 0.55) continue; // over 60 km, no need to measure
+      if (distanceKm(p, { lat, lng }) <= km) yield p;
     }
   }
 }
@@ -94,7 +135,8 @@ export function loadPlaces() {
       if (!r.ok) throw new Error(`places.csv: ${r.status}`);
       return r.text();
     })
-    .then(parsePlaces)
+    .then(parseGently)
+    .then((places) => (loaded = places))
     .catch((e) => {
       loading = null; // let the next call try again
       throw e;
@@ -102,8 +144,37 @@ export function loadPlaces() {
   return loading;
 }
 
-/** @returns {Promise<Place[]>} best matches first, [] when nothing matches */
+// Just the bigger towns (about 50 KB zipped), to answer typing while the whole list still loads.
+// Only for typed searches: finding the town at a spot needs the whole list.
+function loadBigTowns() {
+  loadingBig ??= fetch(BIG_TOWNS_URL)
+    .then((r) => (r.ok ? r.text() : ''))
+    .then(parseGently)
+    .catch(() => {
+      loadingBig = null;
+      return { list: [] };
+    });
+  return loadingBig;
+}
+
+/** Gets the town lists before someone types: the small one first, so the big one doesn't slow it down. */
+export async function warmUpTowns() {
+  if (!loaded) await loadBigTowns();
+  await loadPlaces().catch(() => {}); // the search itself reports a problem
+}
+
+/** False while searchPlaces may still answer from the bigger towns only. */
+export const allTownsLoaded = () => loaded !== null;
+
+/**
+ * Before the whole list has loaded, this answers from the bigger towns if it can.
+ * @returns {Promise<Place[]>} best matches first, [] when nothing matches
+ */
 export async function searchPlaces(query, limit = 6) {
+  if (!loaded) {
+    const found = findPlaces(await loadBigTowns(), query, limit);
+    if (found.length && !loaded) return found;
+  }
   return findPlaces(await loadPlaces(), query, limit);
 }
 
@@ -195,9 +266,16 @@ const reach = (p) => 3 * (p.population / 10000) ** 0.35;
 export function townAt(places, lat, lng, { areas = false } = {}) {
   let best = null;
   let bestScore = Infinity;
-  for (const p of near(places.grid, lat, lng, 60)) {
-    const score = distanceKm(p, { lat, lng }) / reach(p);
-    if (score < bestScore) [best, bestScore] = [p, score];
+  const spot = { lat, lng };
+  for (const square of squares(places.grid, lat, lng)) {
+    for (const p of square) {
+      const north = Math.abs(p.lat - lat);
+      if (north > 0.55) continue; // over 60 km
+      const size = reach(p);
+      if (north * 111 >= bestScore * size) continue; // already too far north or south to win
+      const km = distanceKm(p, spot);
+      if (km <= 60 && km / size < bestScore) [best, bestScore] = [p, km / size];
+    }
   }
   if (best?.city && !areas) best = best.city;
   return best && { ...best, distanceKm: distanceKm(best, { lat, lng }) };

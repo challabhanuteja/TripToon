@@ -61,7 +61,9 @@ end of every video. The title, picture and links shown when your page is shared 
 | `js/app.js` | The page: list of places, pop-ups, player |
 | `js/film.js` | The film as a pure function of time: camera, vehicle, scenes |
 | `js/stage.js` | Draws one frame |
-| `js/vehicles.js` | The nine 3D vehicles, built from shapes in code |
+| `js/stage-later.js` | Lets the page work while the map and 3D libraries still load |
+| `js/vehicles.js` | The nine 3D vehicles, built from shapes in code. After changing one, run `tools/make-pictures.mjs` |
+| `js/vehicle-list.js` | Names and button pictures of the vehicles |
 | `js/routes.js` | Roads, flight paths and curves |
 | `js/search.js` | Online place search |
 | `js/mapstyle.js` | Map colours |

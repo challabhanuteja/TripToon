@@ -3,9 +3,10 @@ import * as maplibregl from '../vendor/maplibre-gl.mjs';
 import { MAP_CREDIT, SITE_URL } from '../config.js';
 import { TILE, clamp, projector, smooth, toLngLat } from './geo.js';
 import { mapStyle, useBundledSea } from './mapstyle.js';
-import { keepTiles } from './tiles.js';
+import { keepTiles, keptTile } from './tiles.js';
 import { VehicleRenderer } from './vehicles.js';
 
+maplibregl.addProtocol('kept', keptTile);
 const FONT = '"Baloo 2", "Noto Sans", system-ui, sans-serif', INK = '#17303a', ROUTE = '#ff3d5a', YELLOW = '#ffc61a';
 const VEHICLE = 172;                          // size of the vehicle sprite's box, relative to a 540 wide frame
 const pop = t => { t = clamp(t, 0, 1); return t === 0 ? 0 : 1 + 2.4 * (t - 1) ** 3 + 1.4 * (t - 1) ** 2; };

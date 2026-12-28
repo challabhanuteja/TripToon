@@ -8,7 +8,8 @@
 // importer.open(file) reads a file you already have, importer.reset() goes back to the start.
 
 import { loadPlaces } from './places.js';
-import { readTimeline, TimelineError } from './timeline-read.js';
+import { readTimeline } from './timeline-background.js';
+import { TimelineError } from './timeline-read.js';
 import { buildTrips, dateRange, suggestTrips } from './timeline-trip.js';
 
 const HTML = `
@@ -179,6 +180,7 @@ export function mountImporter(element, { onTrip }) {
     go('file', false);
     say('file', 'Reading your file. Big files can take a minute.');
     await new Promise((r) => setTimeout(r, 30)); // let the message appear first
+    loadPlaces().catch(() => {}); // meanwhile; a problem is reported below
     try {
       const read = await readTimeline(files);
       const towns = await loadPlaces().catch(() => {
@@ -186,6 +188,8 @@ export function mountImporter(element, { onTrip }) {
       });
       if (mine !== turn) return;
       [history, places, shown] = [read, towns, AT_ONCE];
+      await new Promise((r) => setTimeout(r)); // a breath between two bigger jobs
+      if (mine !== turn) return;
       trips = suggestTrips(history, places);
       picked = new Set(trips.length === 1 ? trips : []);
       const range = dateRange(history);

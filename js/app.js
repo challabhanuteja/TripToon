@@ -1,7 +1,6 @@
 // The page: the list of places, the pop-ups and the player.
-import * as maplibregl from '../vendor/maplibre-gl.mjs';
 import { SITE_NAME } from '../config.js';
-import { nearestPlace, plain, searchPlaces, similarPlaces } from '../timeline-importer/places.js';
+import { allTownsLoaded, loadPlaces, nearestPlace, plain, searchPlaces, similarPlaces, warmUpTowns } from '../timeline-importer/places.js';
 import { addStop, emptyTrip, mergeStop, moveStop, removeStop, setVehicle, updateStop } from '../timeline-importer/trip.js';
 import { QUALITIES, TOO_LONG, canSave, guess, saveVideo } from './exporter.js';
 import { SHAPES, buildFilm } from './film.js';
@@ -9,8 +8,8 @@ import { km } from './geo.js';
 import { mapStyle } from './mapstyle.js';
 import { searchOnline } from './search.js';
 import { loadRoad } from './routes.js';
-import { Stage } from './stage.js';
-import { VEHICLES } from './vehicles.js';
+import { StageLater } from './stage-later.js';
+import { PICTURES as pictures, VEHICLES } from './vehicle-list.js';
 
 const $ = id => document.getElementById(id);
 const el = (tag, props = {}, ...children) => {
@@ -42,9 +41,7 @@ function good(t) {
 }
 const save = () => { try { localStorage.setItem(STORE, JSON.stringify({ trip, shape })); } catch { /* private mode */ } };
 
-const stage = new Stage($('film'), $('map'));
-const pictures = stage.vehicles.thumbnails();
-stage.ratio = 0;                                // forces the first resize below
+const stage = new StageLater($('film'), $('map'));      // the page works while the map still loads
 let previewRatio = 1;
 
 function change(next, { keepTime = false } = {}) {
@@ -92,7 +89,7 @@ function show() {
   $('hello').hidden = Boolean(film);
   $('hello-text').textContent = trip.stops.length ? 'Add one more place to see your trip move.' : 'Add the places you went. We turn them into a video.';
   $('example').hidden = trip.stops.length > 0;
-  $('make').disabled = !film;
+  $('make').disabled = !film || !stage.real;
   $('reset').hidden = !trip.stops.length;
   $('reset').textContent = trip.stops.every(s => EXAMPLE.stops.some(e => e.id === s.id)) ? 'Make my own trip' : 'Start again';
   if (busy) return;
@@ -123,6 +120,7 @@ function play() {
 function pause() { playing = false; buttons(); }
 function frame(now) {
   if (!playing) return;
+  if (!stage.real) { last = now; requestAnimationFrame(frame); return; }      // the film starts when the map is there
   time += Math.min(0.1, Math.max(0, (now - last) / 1000)); last = now;       // a slow phone slows down, it never skips
   if (time >= film.duration) { time = film.duration; pause(); }
   stage.draw(film, time); tick();
@@ -235,6 +233,8 @@ function finder(input, list, onPick, last = () => null) {
     on = guesses && !(found[0].edits < 2 && found[0].population >= 50000) ? found.length : 0;
     items = [...found, { name: `Search online for “${text}”`, online: true }];
     draw(note);
+    // The first answers come from the bigger towns. Look again once the whole list is here.
+    if (!allTownsLoaded()) loadPlaces().then(() => { if (mine === run) search(); }, () => {});
   };
   const online = async text => {
     const mine = ++run;
@@ -247,7 +247,7 @@ function finder(input, list, onPick, last = () => null) {
     items = found.filter((p, i) => found.findIndex(q => q.name === p.name && where(q) === where(p)) === i); on = 0; draw(found.length ? '' : note);
   };
   input.oninput = search;
-  input.onfocus = () => { if (input.value.trim().length > 1) search(); };
+  input.onfocus = () => { warmUpTowns(); if (input.value.trim().length > 1) search(); };
   // A short wait, so the page doesn't move under the finger that is tapping something else.
   input.onblur = () => setTimeout(() => { if (document.activeElement !== input) { run++; close(); } }, 250);
   input.onkeydown = e => {
@@ -330,12 +330,12 @@ function editStop(id) {
   ], { closed: keepName });
   place();
 }
-function pickOnMap(stop, done) {
+async function pickOnMap(stop, done) {
   const box = el('div', { className: 'map' }), start = stop || trip.stops[trip.stops.length - 1];
   const pin = icon('M12 1C7 1 3.5 4.700 3.500 9.300 3.500 15 12 23 12 23s8.500-8 8.500-13.700C20.500 4.700 17 1 12 1z');
   pin.setAttribute('class', 'pin'); pin.setAttribute('fill', '#ff3d5a'); pin.setAttribute('stroke', '#fff'); pin.setAttribute('stroke-width', '1.6');
   let map = null;
-  const use = el('button', { className: 'btn main', onclick: async () => {
+  const use = el('button', { className: 'btn main', disabled: true, onclick: async () => {
     const c = map.getCenter().wrap(), spot = { lat: c.lat, lng: c.lng };
     use.disabled = true;
     if (stop) { dialog.close(); done(spot); return; }
@@ -344,6 +344,10 @@ function pickOnMap(stop, done) {
     dialog.close(); done({ name: near && near.distanceKm < 25 ? near.name : 'My place', ...spot });
   } }, 'Use this spot');
   open('Move the map under the pin', [el('div', { className: 'pickmap' }, box, pin), el('div', { className: 'row' }, use)], { wide: true, closed: () => { map?.remove(); map = null; } });
+  try { await stage.loaded; } catch { return; }           // the page already says the map can't load
+  if (!box.isConnected || !dialog.open) return;
+  const { maplibregl } = stage;
+  use.disabled = false;
   map = new maplibregl.Map({ container: box, style: mapStyle(), center: start ? [start.lng, start.lat] : [79, 21], zoom: start ? (stop ? 11 : 6) : 3, dragRotate: false, pitchWithRotate: false, attributionControl: { compact: true, customAttribution: '© OpenStreetMap contributors, © OpenMapTiles' } });
   map.addControl(new maplibregl.NavigationControl({ showCompass: false }));
   map.touchZoomRotate.disableRotation();
@@ -400,7 +404,7 @@ $('options').ontoggle = () => { options(); if ($('options').open) $('options').p
 // ---------- saving the video ----------
 $('make').onclick = () => make(quality);
 async function make(wanted) {
-  if (!film || busy) return;
+  if (!film || busy || !stage.real) return;
   if (!canSave()) return open('This browser can’t save videos', [el('p', {}, 'Open this page in an up-to-date Chrome, Edge or Safari and try again. Your places are kept on this device, so you will need to add them again there.')]);
   const stopper = new AbortController(), fill = el('i'), words = el('p', { aria: { live: 'off' } }, 'Getting the map ready…'), film0 = film;
   let hurry = false;
@@ -409,7 +413,7 @@ async function make(wanted) {
   busy = true; buttons();
   let result = null, problem = null, most = 0;
   try {
-    result = await saveVideo(stage, film0, {
+    result = await saveVideo(stage.real, film0, {
       signal: stopper.signal, quality: wanted,
       onProgress: ({ step, part, left, slow }) => {
         if (slow && warning.hidden) {
@@ -453,6 +457,7 @@ function showVideo(result, fileName) {
 // ---------- go ----------
 $('brand').textContent = SITE_NAME;
 buttons(); shapes(); options(); render();
-stage.ready.then(() => { rebuild(false); fetchRoads(); });
-document.fonts.load('700 20px "Baloo 2"').then(() => document.fonts.load('800 20px "Baloo 2"')).then(() => { if (!playing) stage.onmap(); });
-window.mapAnimator = { setTrip, getTrip: () => structuredClone(trip), stage, get film() { return film; }, seek(t) { pause(); time = t; stage.draw(film, t); tick(); } };
+rebuild(false); fetchRoads();
+stage.ready.then(show, () => toast('The map could not load. Check your internet, then open this page again.'));
+document.fonts.load('700 20px "Baloo 2"').then(() => document.fonts.load('800 20px "Baloo 2"')).then(() => { if (!playing) stage.onmap?.(); });
+window.mapAnimator = { setTrip, getTrip: () => structuredClone(trip), loaded: stage.loaded, get stage() { return stage.real || stage; }, get film() { return film; }, seek(t) { pause(); time = t; stage.draw(film, t); tick(); } };

@@ -11,7 +11,8 @@ Run the tests with `node --test`.
 | `timeline-read.js` | `readTimeline(files)`: reads Android, iPhone and older Takeout files, and Takeout zips |
 | `timeline-trip.js` | `suggestTrips(history, places)` finds trips away from home, `buildTrips(...)` joins the chosen ones into one |
 | `trip.js` | Edits a trip: add, remove, move, rename or merge stops, change vehicles |
-| `places.js`, `places.csv` | Finds towns by name or position, offline |
+| `timeline-background.js`, `timeline-worker.js` | The same `readTimeline`, run in the background so the page never freezes |
+| `places.js`, `places.csv` | Finds towns by name or position, offline. `places-big.csv` has just the bigger towns, to answer typing at once |
 | `samples/` | Made-up files, written by `tools/make-samples.mjs` |
 
 ## Good to know
