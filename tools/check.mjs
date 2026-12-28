@@ -150,6 +150,19 @@ async function editing() {
     must(!bad.length, 'The camera got lost');
     must(await colours() > 5, 'The picture is blank');
   });
+  await step('The distance shows at each place', async () => {
+    const bad = await page.evaluate(() => {
+      const { film, seek } = window.mapAnimator, said = [], own = CanvasRenderingContext2D.prototype.fillText;
+      CanvasRenderingContext2D.prototype.fillText = function (s, ...rest) { said.push(s); return own.call(this, s, ...rest); };
+      try {
+        return film.scenes.filter(s => s.type === 'stop' && s.i).filter(s => {
+          said.length = 0; seek(s.start + s.length / 2);
+          return !said.join('').includes(`+${Math.round(film.legs[s.i - 1].km).toLocaleString('en-IN')} km`);
+        }).map(s => film.trip.stops[s.i].name);
+      } finally { CanvasRenderingContext2D.prototype.fillText = own; }
+    });
+    must(!bad.length, `No distance at ${bad.join(', ')}`);
+  });
   await step('A round trip with its middle place removed', async () => {
     const before = await page.evaluate(() => {
       const { getTrip, setTrip } = window.mapAnimator, was = getTrip(), delhi = { name: 'Delhi', lat: 28.6448, lng: 77.2167 };

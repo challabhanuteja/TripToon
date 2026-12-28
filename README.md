@@ -20,6 +20,9 @@
 one minute. It ends with a card: how many trips, places and kilometres, what you used most, and your
 traveller type, such as "Coast Hopper" or "Rail Rover". Under "Video options" you can let all trips set off together.
 
+**Distance:** each time you reach a place, the video shows how far you came, such as "+126 km". It is the
+road distance where your trip follows roads. In the year recap it adds up for each trip.
+
 **Length:** slide it from 30 seconds to 5 minutes under "Video options". In a longer video the camera
 rides closer to the vehicle. The page shows the length you will really get, because a very short trip
 can't fill 5 minutes. Longer videos take longer to save.

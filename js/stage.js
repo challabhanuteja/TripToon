@@ -1,7 +1,7 @@
 // Draws one frame of the film: map, route, vehicle, names and credits.
 import * as maplibregl from '../vendor/maplibre-gl.mjs';
 import { MAP_CREDIT, SITE_URL } from '../config.js';
-import { TILE, clamp, kmText, lerp, projector, smooth, toLngLat } from './geo.js';
+import { TILE, clamp, kmCount, kmText, lerp, projector, smooth, toLngLat } from './geo.js';
 import { mapStyle, useBundledSea } from './mapstyle.js';
 import { keepTiles, keptTile } from './tiles.js';
 import { VehicleRenderer } from './vehicles.js';
@@ -133,14 +133,24 @@ export class Stage {
     c.globalAlpha = 1;
     c.drawImage(this.vehicles.render(v.kind, look), air[0] - box / 2, air[1] - box / 2, box, box);
   }
-  text(s, x, y, size, { weight = 700, color = INK, align = 'center', halo = 0, max = Infinity } = {}) {
+  text(s, x, y, size, { weight = 700, color = INK, align = 'center', halo = 0, max = Infinity, steady = false } = {}) {
     const c = this.ctx;
     c.font = `${weight} ${size}px ${FONT}`; c.textAlign = align; c.textBaseline = 'middle';
     const w = c.measureText(s).width;
     if (w > max) c.font = `${weight} ${size * max / w}px ${FONT}`;
+    if (steady) return this.steady(s, x, y, { color, halo });
     if (halo) { c.lineWidth = halo; c.strokeStyle = '#fff'; c.strokeText(s, x, y); }
     c.fillStyle = color; c.fillText(s, x, y);
     return Math.min(w, max);
+  }
+  // For numbers that count up: every digit gets the same room, so the words around them don't shake.
+  steady(s, x, y, { color, halo }) {
+    const c = this.ctx, digit = c.measureText('0').width, parts = s.match(/\d|\D+/g).map(p => [p, /\d/.test(p) ? digit : c.measureText(p).width]), w = parts.reduce((sum, p) => sum + p[1], 0);
+    const each = draw => { let at = x - w / 2; for (const [p, wide] of parts) { draw(p, at + wide / 2); at += wide; } };
+    c.textAlign = 'center';
+    if (halo) { c.lineWidth = halo; c.strokeStyle = '#fff'; each((p, at) => c.strokeText(p, at, y)); }
+    c.fillStyle = color; each((p, at) => c.fillText(p, at, y));
+    return w;
   }
   pill(s, x, y, size, { fill = '#fff', color = INK, weight = 700, padX = 0.7, padY = 0.32, max = Infinity } = {}) {
     const c = this.ctx;
@@ -189,6 +199,8 @@ export class Stage {
       c.fillStyle = been ? ROUTE : INK; c.beginPath(); c.arc(q[0], q[1], r, 0, 7); c.fill();
       seen[i] = [q, show];
     });
+    const plus = f.arrived && seen[f.arrived.i] && this.plus(f.arrived, seen[f.arrived.i][0], k);
+    if (plus) taken.push(plus);                                 // other names make room for it
     for (const i of order) {
       if (!seen[i]) continue;
       const [q, show] = seen[i], here = i === f.stop || i === last, name = film.trip.stops[i].name || 'Stop';
@@ -214,6 +226,7 @@ export class Stage {
       if (!here) seeing *= smooth((w / 2 - Math.abs(x - q[0])) / (36 * k)) * smooth((q[1] + 60 * k) / (50 * k));      // fades out as its place leaves the picture
       // Fades as it gets close to a name that matters more, instead of blinking off.
       for (const b of taken) {
+        if (b === plus && Math.hypot(plus[5] - q[0], plus[6] - q[1]) < 30 * k) continue;      // the number belongs to this very place
         const apart = Math.max(Math.abs(b[0] - x) - (b[2] + w) / 2, Math.abs(b[1] - y) - (b[3] + h) / 2);
         seeing *= 1 - b[4] * (1 - smooth(apart / ((far ? 3 : 26) * k)));
       }
@@ -224,6 +237,17 @@ export class Stage {
       this.pill(name, x, y, size, { fill: here ? mix('#ffffff', YELLOW, grow) : '#fff', max: W * 0.62 });
     }
     c.globalAlpha = 1;
+  }
+  // The distance just travelled, under the name of the place. It bounces in while it counts up.
+  plus({ km, since, left }, q, k) {
+    const c = this.ctx, size = 36 * k, y = q[1] + 97 * k, grow = pop(since / 0.35), show = smooth(left / 0.2);
+    if (grow <= 0 || show <= 0) return null;
+    const words = part => `+${kmCount(km * part, km)} km`;
+    c.save();
+    c.globalAlpha = show; c.translate(q[0], y); c.scale(grow, grow);
+    const w = this.text(words(smooth(since / 0.5)), 0, 0, size, { weight: 800, color: ROUTE, halo: 9 * k, steady: true });
+    c.restore();
+    return [q[0], y, w, size * 1.2, show, ...q];
   }
   credit(k) {
     const [W, H] = this.size;

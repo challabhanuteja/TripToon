@@ -1,7 +1,7 @@
 // The last picture of a year recap: a card with the numbers of the year and a traveller type.
 // Everything on it is counted from the trips in the film, so it changes when someone removes a trip
 // or changes a vehicle. It never says anything about home: no name, no distance from it.
-import { clamp, kmText, smooth } from './geo.js';
+import { clamp, kmCount, kmText, smooth } from './geo.js';
 import { byTheSea } from './sea.js';
 import { VEHICLES } from './vehicle-list.js';
 
@@ -88,7 +88,7 @@ export function drawCard(stage, stats, type, t, k) {
   // The numbers count up together.
   const up = 1 - (1 - clamp((t - 0.35) / 1.2, 0, 1)) ** 3, n = v => Math.round(v * up).toLocaleString('en-IN'), some = (v, one, many) => [n(v), v === 1 ? one : many];
   const first = [some(stats.trips, 'trip', 'trips'), some(stats.places, 'place', 'places'), ...(stats.countries > 1 ? [some(stats.countries, 'country', 'countries')] : [])];
-  const second = [[up < 1 ? n(stats.km) : kmText(stats.km), 'km'], [VEHICLES.find(v => v.id === stats.top).label, 'most used']];
+  const second = [[kmCount(stats.km * up, stats.km), 'km'], [VEHICLES.find(v => v.id === stats.top).label, 'most used']];
   const rows = wide ? [[...first, ...second]] : [first, second], top = y + (tall ? 340 : 162) * k, high = (y + h - pad - top - gap * (rows.length - 1)) / rows.length;
   rows.forEach((row, r) => {
     const cell = (w - pad * 2 - gap * (row.length - 1)) / row.length, cy = top + r * (high + gap), big = Math.min(high * 0.42, 50 * k);

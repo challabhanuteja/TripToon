@@ -15,6 +15,8 @@ export function km(a, b) {
 }
 // A distance the way people read it: 1,240 or, for short ones, 4.2
 export const kmText = d => (d >= 10 ? Math.round(d).toLocaleString('en-IN') : d.toFixed(1));
+// The same while it counts up to a total: whole numbers all the way, unless the total itself has a decimal.
+export const kmCount = (now, total) => (total >= 10 ? Math.round(now).toLocaleString('en-IN') : now.toFixed(1));
 
 // The same tilted camera MapLibre uses, so drawings land exactly on the map.
 // cam = { x, y (world), zoom, pitch, bearing }, size = [w, h] in map pixels.
