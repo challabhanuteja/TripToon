@@ -47,3 +47,27 @@ test('taking a trip out leaves no empty ride at home', () => {
   assert.deepEqual(left.stops.map(s => s.name), ['Bengaluru', 'Place 0-0', 'Bengaluru', 'Place 2-0', 'Bengaluru']);
   left.legs.forEach((l, i) => assert.deepEqual([l.from, l.to], [left.stops[i].id, left.stops[i + 1].id]));
 });
+
+test('all trips together: same length, everyone starts and gets home', () => {
+  for (const n of [2, 14, 60]) for (const seconds of [30, 60, 90]) {
+    const film = buildFilm(year(n), 'tall', { seconds, together: true });
+    assert.ok(Math.abs(film.duration - seconds) < 0.01);
+    let last = film.at(0);
+    for (let t = 0; t <= film.duration; t += 1 / 60) {
+      const f = film.at(t);
+      assert.ok(jump(f.cam, last.cam) < 60 && Math.abs(f.cam.zoom - last.cam.zoom) < 0.25, `camera jumps at ${t}`);
+      if (f.still && f.still === last.still) assert.deepEqual(f.cam, last.cam);
+      last = f;
+    }
+    assert.equal(film.at(5).vehicles.length, Math.min(n, 20));
+    const end = film.scenes.at(-1).start;
+    for (const l of film.legs) assert.ok(l.end > l.start && l.end <= end);
+  }
+});
+
+test('a chosen length', () => {
+  for (const seconds of [30, 60, 90]) assert.ok(Math.abs(buildFilm(year(14), 'tall', { seconds }).duration - seconds) < 0.01);
+  const { recap, ...plain } = year(3);
+  for (const seconds of [30, 60, 90]) assert.ok(Math.abs(buildFilm(plain, 'tall', { seconds }).duration - seconds) < 1.5);
+  assert.ok(buildFilm({ ...plain, stops: plain.stops.slice(0, 2), legs: plain.legs.slice(0, 1) }, 'tall', { seconds: 90 }).duration < 30);
+});

@@ -25,8 +25,9 @@ export class Path {
 
 export const bounds = points => points.reduce((b, p) => [Math.min(b[0], p[0]), Math.min(b[1], p[1]), Math.max(b[2], p[0]), Math.max(b[3], p[1])], [Infinity, Infinity, -Infinity, -Infinity]);
 
-export function buildFilm(trip, shape = 'tall') {
-  if (trip.recap) return buildRecap(trip, shape);
+// seconds: how long the film should be, if someone chose that. together: only for a recap.
+export function buildFilm(trip, shape = 'tall', { seconds = 0, together = false } = {}) {
+  if (trip.recap) return buildRecap(trip, shape, { seconds: seconds || 60, together });
   const size = SHAPES[shape], [W, H] = size, { stops } = trip;
   const first = toWorld(stops[0].lng, stops[0].lat), places = [first], legs = [];
   let distance = 0;
@@ -53,7 +54,9 @@ export function buildFilm(trip, shape = 'tall') {
   const stopZoom = stops.map((_, i) => clamp(Math.max(legs[i - 1]?.zoom ?? 0, legs[i]?.zoom ?? 0) + 0.45, 4.6, 13.4));
   let hold = 1.1;
   const travel = legs.reduce((s, l) => s + l.run, 0) + hold * stops.length;
-  if (travel > LONGEST) { const k = LONGEST / travel; hold *= k; for (const l of legs) l.run *= k; }
+  // Even when someone asks for a long film, a short trip may only slow down so much.
+  const k = seconds ? clamp((seconds - 9.4) / travel, 0, 2.2) : Math.min(1, LONGEST / travel);
+  if (k !== 1) { hold *= k; for (const l of legs) l.run *= k; }
 
   // Scenes, one after another.
   const scenes = [], add = (type, length, extra) => { const last = scenes[scenes.length - 1], start = last ? last.start + last.length : 0; scenes.push({ type, start, length, ...extra }); };

@@ -30,6 +30,8 @@ const EXAMPLE = {
 const STORE = 'triptoon-trip';
 
 // ---------- state ----------
+let length = 'auto', together = false;         // choices from "Video options"
+try { const s = localStorage.getItem('triptoon-length'); if (['30', '60', '90'].includes(s)) length = s; together = localStorage.getItem('triptoon-together') === 'yes'; } catch { /* private mode */ }
 let trip = emptyTrip(''), shape = 'tall', film = null, time = 0, playing = false, busy = false, last = 0;
 try {
   const saved = JSON.parse(localStorage.getItem(STORE));
@@ -50,6 +52,7 @@ function change(next, { keepTime = false } = {}) {
   save();
   render();
   rebuild(keepTime);
+  options();
   fetchRoads();
 }
 /** Loads a whole trip, for example from the Timeline importer. */
@@ -60,7 +63,7 @@ export function setTrip(next) {
 
 function rebuild(keepTime) {
   const at = film && keepTime ? time / film.duration : 0;
-  film = trip.stops.length > 1 ? buildFilm(trip, shape) : null;
+  film = trip.stops.length > 1 ? buildFilm(trip, shape, { seconds: +length || 0, together }) : null;
   if (!film) pause();
   time = film ? at * film.duration : 0;
   layout();
@@ -420,9 +423,15 @@ const keep = (key, value) => { try { localStorage.setItem(key, value); } catch {
 function setQuality(q) { quality = q; keep('triptoon-quality', q); }
 function options() {
   const wait = film && speed && quality !== 'auto' ? guess(film, quality, speed) : 0;
-  $('option-rows').replaceChildren(
+  const year = trip.recap, off = film && +length && Math.abs(film.duration - length) > 1.5;
+  const choices = [['30', '30 sec'], ['60', '1 min'], ['90', '1½ min']];
+  $('option-rows').replaceChildren(...[
+    optionRow('Length', year ? choices : [['auto', 'Auto'], ...choices], year && length === 'auto' ? '60' : length, s => { length = s; keep('triptoon-length', s); rebuild(true); },
+      off ? `This trip fits best in ${clock(film.duration)}.` : ''),
+    year?.chapters.length > 1 ? optionRow('Show my trips', [['no', 'One by one'], ['yes', 'All together']], together ? 'yes' : 'no', s => { together = s === 'yes'; keep('triptoon-together', s); rebuild(false); }) : null,
     optionRow('Quality', [['auto', 'Auto'], ...Object.keys(QUALITIES).map(q => [q, `${q}p`])], quality, setQuality,
-      quality === 'auto' ? 'Auto picks the best quality that saves quickly on your device.' : wait > TOO_LONG ? `Saving may take ${minutes(wait)} on this device. Auto is quicker.` : 'A bigger number looks sharper and takes longer to save.'));
+      quality === 'auto' ? 'Auto picks the best quality that saves quickly on your device.' : wait > TOO_LONG ? `Saving may take ${minutes(wait)} on this device. Auto is quicker.` : 'A bigger number looks sharper and takes longer to save.'),
+  ].filter(Boolean));
 }
 $('options').ontoggle = () => { options(); if ($('options').open) $('options').parentElement.scrollIntoView({ block: 'nearest' }); };
 
