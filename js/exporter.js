@@ -160,7 +160,7 @@ async function attempt(mb, stage, film, level, { onProgress, signal, started, pa
       signal?.throwIfAborted();
       const t = i / fps, f = film.at(t), still = f.still !== undefined ? f.still : f.scene === 'stop' ? f.stop : f.scene === 'end' ? -1 : null;
       // The very end doesn't move at all, and a computer that is far too slow repeats some pictures.
-      const same = i > 0 && ((f.scene === 'end' && f.since > 1.2) || i % skip !== 0);
+      const same = i > 0 && ((f.scene === 'end' && f.since > (film.calm || 1.2)) || i % skip !== 0);
       if (!same) {
         const ready = still !== null && still === stage.held;
         if (!ready) {

@@ -21,7 +21,8 @@ get there. iPhone photos (HEIC) work too. In a year recap they show smaller. A s
 shows fewer of them.
 
 **Year recap:** open your whole Timeline file, untick any trip you want to leave out, and get your year in
-one minute. Under "Video options" you can let all trips set off together.
+one minute. It ends with a card: how many trips, places and kilometres, what you used most, and your
+traveller type, such as "Coast Hopper" or "Rail Rover". Under "Video options" you can let all trips set off together.
 
 **Distance:** each time you reach a place, the video shows how far you came, such as "+126 km". It is the
 road distance where your trip follows roads. In the year recap it adds up for each trip.
@@ -76,6 +77,7 @@ end of every video. The title, picture and links shown when your page is shared 
 | `js/app.js` | The page: list of places, pop-ups, player |
 | `js/film.js` | The film as a pure function of time: camera, vehicle, scenes |
 | `js/recap.js` | The film of a whole year, used when a trip has `recap` |
+| `js/year-card.js` | The card at the end of a recap: the numbers of the year, and the rules for the traveller type |
 | `js/stage.js` | Draws one frame |
 | `js/stage-later.js` | Lets the page work while the map and 3D libraries still load |
 | `js/vehicles.js` | The nine 3D vehicles, built from shapes in code. After changing one, run `tools/make-pictures.mjs` |
@@ -85,7 +87,7 @@ end of every video. The title, picture and links shown when your page is shared 
 | `js/search.js` | Online place search |
 | `js/mapstyle.js` | Map colours |
 | `js/photos.js` | Makes photos small, keeps them in the browser and draws them |
-| `js/sound.js` | The sound of each vehicle, for the preview and the video. Most are made in code; the recordings in `sounds/` are public domain |
+| `js/sound.js` | The sound of each vehicle, for the preview and the video. The recordings in `sounds/` are public domain |
 | `js/exporter.js` | Saves the MP4 frame by frame with WebCodecs |
 | `images/` | Icon, share picture and the demo above |
 | `timeline-importer/` | Google Maps Timeline importer, offline town search, trip editing |

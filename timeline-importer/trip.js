@@ -74,7 +74,12 @@ export function moveStop(trip, id, to) {
 /** Changes a stop's name, position or times. */
 export const updateStop = (trip, id, changes) => ({
   ...trip,
-  stops: trip.stops.map((s) => (s.id === id ? { ...s, ...changes, id } : s)),
+  stops: trip.stops.map((s) => {
+    if (s.id !== id) return s;
+    const stop = { ...s, ...changes, id };
+    if (('lat' in changes || 'lng' in changes) && !changes.town) delete stop.town; // it is somewhere else now
+    return stop;
+  }),
 });
 
 /**
@@ -85,7 +90,7 @@ export function mergeStop(trip, id, intoId) {
   const from = trip.stops.find((s) => s.id === id);
   const into = trip.stops.find((s) => s.id === intoId);
   if (!from || !into || from === into) return trip;
-  const { name, lat, lng } = into;
+  const { name, lat, lng, town } = into;
   const isFrom = (s) => s === from || (s.name === from.name && distanceKm(s, from) < 3);
   const isInto = (s) => s === into || (s.name === name && distanceKm(s, into) < 3);
   const stops = [];
@@ -101,7 +106,13 @@ export function mergeStop(trip, id, intoId) {
       return;
     }
     if (last) legs.push({ from: last.id, to: s.id, vehicle: trip.legs[i - 1].vehicle });
-    stops.push(isFrom(s) ? { ...s, name, lat, lng } : { ...s });
+    const stop = { ...s };
+    if (isFrom(s)) {
+      Object.assign(stop, { name, lat, lng });
+      delete stop.town;
+      if (town) stop.town = town;
+    }
+    stops.push(stop);
     joined = here;
   });
   return { ...trip, stops, legs };

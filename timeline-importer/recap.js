@@ -1,7 +1,9 @@
 // Turns a year of trips into one trip with a chapter for each, for a one minute film.
 //
-// { title, stops, legs, recap: { year, chapters: [{ id, name, from, to, quick? }] } }
-// stop.chapter is the id of its chapter. Stops at home have none.
+// { title, stops, legs, recap: { year, chapters: [{ id, name, from, to, quick?, more? }] } }
+// stop.chapter is the id of its chapter. Stops at home have none, and say home: true.
+// stop.town is "name|region|country", so the year card can count places and countries.
+// chapter.more lists towns of that trip that did not fit in the film, written the same way.
 
 import { distanceKm, townAt } from './places.js';
 import { joinTrips, mergeStop } from './trip.js';
@@ -11,6 +13,8 @@ const DAY = 24 * 3600000;
 const LEGS = 45; // what fits in a minute
 const BIG = 20; // more trips than this, and the smaller ones get a quick chapter
 const HOME_KM = 15;
+const AWAY_KM = 60; // the same as for a trip
+const STAY = 5 * 3600000; // shorter stops could be a change of planes
 
 /** Years that have trips, newest first. A trip over New Year counts for both. */
 export function yearsOf(trips) {
@@ -77,10 +81,12 @@ export function buildRecap(history, places, ranges, { year }) {
     const quick = !big.has(p);
     const one = buildTrip(p.days, places, { from: p.from, to: p.to, most: quick ? 3 : most });
     const id = `c${chapters.length + 1}`;
-    const trip = markStops(one.trip, places, p.home, id);
+    const isHome = homeTest(places, p.home);
+    const trip = markStops(one.trip, places, isHome, id);
     if (trip.stops.length < 2 || !trip.stops.some((s) => s.chapter)) continue;
     built.push(trip);
-    chapters.push({ id, name: chapterName(p.names), from: p.from, to: p.to, ...(quick && { quick }) });
+    const more = leftOut(p, trip, places, isHome);
+    chapters.push({ id, name: chapterName(p.names), from: p.from, to: p.to, ...(quick && { quick }), ...(more.length && { more }) });
     namesMissing ||= one.namesMissing;
   }
   const { title, stops, legs } = joinTrips(built, `My ${year}`);
@@ -90,21 +96,44 @@ export function buildRecap(history, places, ranges, { year }) {
   };
 }
 
-// Gives every stop its chapter, except at home. Home is always shown as the same town, so that
-// a trip that starts at the office still begins where the last one ended.
-function markStops(trip, places, home, chapter) {
+const townKey = (t) => t && [t.name, t.region, t.countryCode].join('|');
+
+/** Says whether a spot is in the home town. */
+function homeTest(places, home) {
   const town = home && townAt(places, home.lat, home.lng);
-  const isHome = (s) => {
+  const test = (s) => {
     if (!home) return false;
     if (distanceKm(home, s) < HOME_KM) return true;
     const t = town && townAt(places, s.lat, s.lng);
     return !!t && t.name === town.name && t.region === town.region;
   };
+  return Object.assign(test, { town });
+}
+
+/** Towns where someone stayed on this trip, but that the film has no room for. Only names, never a spot. */
+function leftOut({ days, home }, trip, places, isHome) {
+  const time = new Map();
+  for (const v of days.visits) {
+    if ((home && distanceKm(home, v) < AWAY_KM) || isHome(v)) continue;
+    const key = townKey(townAt(places, v.lat, v.lng));
+    if (key) time.set(key, (time.get(key) || 0) + v.end - v.start);
+  }
+  const shown = new Set(trip.stops.map((s) => s.town));
+  return [...time].filter(([key, t]) => t >= STAY && !shown.has(key)).map(([key]) => key);
+}
+
+// Gives every stop its chapter, except at home. Home is always shown as the same town, so that
+// a trip that starts at the office still begins where the last one ended.
+function markStops(trip, places, isHome, chapter) {
+  const { town } = isHome;
   const homes = [];
   const stops = trip.stops.map((s) => {
-    if (!isHome(s)) return { ...s, chapter };
+    if (!isHome(s)) {
+      const at = townKey(townAt(places, s.lat, s.lng));
+      return { ...s, chapter, ...(at && { town: at }) };
+    }
     homes.push(s.id);
-    return town ? { ...s, name: town.name, lat: town.lat, lng: town.lng } : s;
+    return { ...s, home: true, ...(town && { name: town.name, lat: town.lat, lng: town.lng }) };
   });
   const marked = { ...trip, stops };
   return homes.length > 1 ? mergeStop(marked, homes[1], homes[0]) : marked; // two in a row become one

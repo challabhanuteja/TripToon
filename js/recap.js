@@ -5,6 +5,7 @@ import { Path, SHAPES, bounds } from './film.js';
 import { TILE, clamp, km, kmCount, lerp, projector, smooth, toWorld } from './geo.js';
 import { drawPhotos, showing } from './photos.js';
 import { legPath } from './routes.js';
+import { CARD_CALM, drawCard, travellerType, yearStats } from './year-card.js';
 import { SITE_URL } from '../config.js';
 
 const INK = '#17303a', ROUTE = '#ff3d5a', YELLOW = '#ffc61a', PITCH = 36, VEHICLE = 172;
@@ -23,7 +24,7 @@ const TOGETHER = 90;                           // when all trips share the pictu
 // seconds: 0 is a minute, or less with only a few trips.
 export function buildRecap(trip, shape, { seconds: chosen = 0, together = false } = {}) {
   const seconds = Math.min(chosen || 60, together ? TOGETHER : Infinity), perLeg = chosen ? 7 : 4;     // the most seconds one ride may take
-  const tight = seconds < 45, INTRO = tight ? 2 : 2.6, END = tight ? 3.6 : 4.8, MORE = tight ? 2.4 : 3.2, LEAD = 0.5;
+  const tight = seconds < 45, INTRO = tight ? 2 : 2.6, YEAR = tight || together ? 1 : 2.4, END = tight ? 3.4 : 4.8, MORE = tight ? 2.4 : 3.2, LEAD = 0.5;
   const size = SHAPES[shape], [W, H] = size, { stops } = trip;
   const places = [toWorld(stops[0].lng, stops[0].lat)], legs = [], owner = legChapters(trip);
   let distance = 0;
@@ -89,7 +90,7 @@ export function buildRecap(trip, shape, { seconds: chosen = 0, together = false 
     // While the camera steps back the ground shrinks. This keeps the vehicle's pace on the screen even.
     return smooth((u - 0.03) / 0.94) * 2 ** ((zoomAt(l.end) - zoomAt(t)) * (1 - smooth((u - 0.6) / 0.4)));
   };
-  const room = seconds - INTRO - END - LEAD * 2 - (rest.length && !together ? MORE : 0), heavy = main.reduce((s, c) => s + c.weight, 0);
+  const room = seconds - INTRO - YEAR - END - LEAD * 2 - (rest.length && !together ? MORE : 0), heavy = main.reduce((s, c) => s + c.weight, 0);
   // Every still picture of the film, one after another.
   const views = [], add = (length, view) => { const start = views.length ? views.at(-1).start + views.at(-1).length : 0; views.push({ start, length, ...view }); return views.at(-1); };
   const overview = frame(boxOf(legs), 0, 9);
@@ -150,6 +151,7 @@ export function buildRecap(trip, shape, { seconds: chosen = 0, together = false 
     const list = rest.flatMap(c => c.legs), view = add(MORE, { type: 'more', cam: frame(boxOf(list)), chapter: { id: 'more', name: rest.length === 1 ? 'And 1 more trip' : `And ${rest.length} more trips`, legs: list } });
     rest.forEach((c, n) => c.legs.forEach((l, k) => { l.start = view.start + 0.5 + 1.2 * n / rest.length + 0.4 * k; l.end = l.start + 0.6; }));
   }
+  add(YEAR, { type: 'year', cam: overview });      // the whole year on the map, then the card over the same picture
   add(END, { type: 'end', cam: overview });
   const duration = views.at(-1).start + END, first = new Map(), last = new Map();
   for (const v of views) if (v.chapter) { if (!first.has(v.chapter.id)) first.set(v.chapter.id, v.start); last.set(v.chapter.id, v.start + v.length); }
@@ -303,7 +305,7 @@ export function buildRecap(trip, shape, { seconds: chosen = 0, together = false 
   }
 
   function paint(stage, f, pr, k) {
-    const c = stage.ctx, wide = f.scene === 'intro' || f.scene === 'end', all = f.scene === 'all', mine = new Set(all ? legs : f.chapter?.legs);
+    const c = stage.ctx, over = f.scene === 'year' || f.scene === 'end', wide = f.scene === 'intro' || over, all = f.scene === 'all', mine = new Set(all ? legs : f.chapter?.legs);
     const dot = (q, r, color) => { c.fillStyle = '#fff'; c.beginPath(); c.arc(q[0], q[1], r * 1.45, 0, 7); c.fill(); c.fillStyle = color; c.beginPath(); c.arc(q[0], q[1], r, 0, 7); c.fill(); };
     const lines = (l, part) => {
       const points = part >= 1 ? l.path.points : l.path.before(part * l.path.length), min = 1.2 / pr.scale, out = [];
@@ -311,7 +313,7 @@ export function buildRecap(trip, shape, { seconds: chosen = 0, together = false 
       return pr.path(out);
     };
     const reach = Math.max(W, H) * 1.6 / pr.scale, near = l => l.box[0] < f.cam.x + reach && l.box[2] > f.cam.x - reach && l.box[1] < f.cam.y + reach && l.box[3] > f.cam.y - reach;
-    const done = l => (f.scene === 'intro' ? 0 : f.scene === 'end' ? 1 : progress(l, f.t)), seen = legs.filter(near);
+    const done = l => (f.scene === 'intro' ? 0 : over ? 1 : progress(l, f.t)), seen = legs.filter(near);
 
     // Trips that are over fade back, the one being told stands out.
     for (const l of seen) if (!mine.has(l) && done(l) >= 1) { if (!wide) c.globalAlpha = 0.4; stage.stroke(lines(l, 1), (wide ? 4 : 3) * k, ROUTE); c.globalAlpha = 1; }
@@ -350,17 +352,17 @@ export function buildRecap(trip, shape, { seconds: chosen = 0, together = false 
       taken.push([x, y, w, h]); used.add(s);
       c.globalAlpha = alpha; stage.pill(s, x, y, size, { fill, max: W * 0.55 }); c.globalAlpha = 1;
     };
+    const names = f.scene === 'end' ? 1 - smooth(f.since / 0.3) : 1;      // they make room for the card
     if (together && f.scene !== 'intro') {
       for (const s of signs) {
-        const q = pr.point(s.p[0], s.p[1]), alpha = smooth((f.t - s.from) / 0.4) * smooth((s.till - f.t) / 0.4), size = 17 * k;
+        const q = pr.point(s.p[0], s.p[1]), alpha = smooth((f.t - s.from) / 0.4) * smooth((s.till - f.t) / 0.4) * names, size = 17 * k;
         if (!q || !(alpha > 0)) continue;
         c.font = `700 ${size}px "Baloo 2", "Noto Sans", system-ui, sans-serif`;
         const w = Math.min(c.measureText(s.name).width, W * 0.55) + size * 1.4;
         c.globalAlpha = alpha; stage.pill(s.name, clamp(q[0], w / 2 + 10 * k, W - w / 2 - 10 * k), q[1] + 24 * k, size, { max: W * 0.55 }); c.globalAlpha = 1;
       }
-    } else if (f.scene === 'end') {
-      taken.push([W / 2, H * 0.885, W, H * 0.07]);
-      for (const s of signs) name(s.name, pr.point(s.p[0], s.p[1]), 16 * k, '#fff', smooth((f.since - 0.5) / 0.5), 22);
+    } else if (over) {
+      for (const s of signs) name(s.name, pr.point(s.p[0], s.p[1]), 16 * k, '#fff', f.scene === 'end' ? names : smooth((f.since - 0.2) / 0.4), 22);
     } else if (f.scene === 'trip') {
       const to = f.leg + 1, there = legs[f.leg].path.length - f.done < 1e-12 || done(legs[f.leg]) > 0.97;
       name(stops[to].name, spots[to], 23 * k, there ? YELLOW : '#fff', 1, 36);
@@ -382,12 +384,15 @@ export function buildRecap(trip, shape, { seconds: chosen = 0, together = false 
       if (sum > 0) stage.text(`+${kmCount(sum, total)} km`, W / 2, top + (f.chapter.from ? 70 : 42) * k + (1 - come) * 14 * k, 27 * k * (1 + 0.3 * Math.sin(Math.PI * clamp(since / 0.35, 0, 1))), { weight: 800, color: ROUTE, halo: 7 * k, steady: true });
       if (f.chapter.from) stage.text(chapterDays(f.chapter), W / 2, top + 38 * k + (1 - come) * 14 * k, 24 * k, { weight: 700, halo: 7 * k });
     } else {
-      const show = f.scene === 'intro' ? smooth(f.since / 0.4) * (together ? 1 : smooth((INTRO - f.since) / 0.2)) : all || together ? 1 : smooth((f.since - 0.1) / 0.5);
+      const show = f.scene === 'intro' ? smooth(f.since / 0.4) * (together ? 1 : smooth((INTRO - f.since) / 0.2)) : all || together || f.scene === 'end' ? 1 : smooth((f.since - 0.1) / 0.5);
       const counting = all || (together && f.scene === 'intro');      // everyone's distance adds up on the way
       c.globalAlpha = show;
       if (title) stage.text(title, W / 2, top - (1 - show) * 14 * k, 60 * k, { weight: 800, halo: 12 * k, max: W * 0.86 });
-      stage.text(`${chapters.length} ${chapters.length === 1 ? 'trip' : 'trips'} · ${kmCount(counting ? travelled(legs, f.t).sum : distance, distance)} km`, W / 2, top + 46 * k, 25 * k, { steady: together, weight: 700, halo: 7 * k, max: W * 0.8 });
-      if (f.scene === 'end') {                  // the small sign-off that brings new people to the site
+      c.globalAlpha = show * names;
+      if (names > 0) stage.text(`${chapters.length} ${chapters.length === 1 ? 'trip' : 'trips'} · ${kmCount(counting ? travelled(legs, f.t).sum : distance, distance)} km`, W / 2, top + 46 * k, 25 * k, { steady: together, weight: 700, halo: 7 * k, max: W * 0.8 });
+      if (f.scene === 'end') {
+        drawCard(stage, stats, type, f.since, k);
+        // the small sign-off that brings new people to the site
         const a = smooth((f.since - 0.6) / 0.5), line = `Make your own: ${SITE_URL}`;
         c.globalAlpha = a; c.font = `700 ${18 * k}px "Baloo 2", "Noto Sans", system-ui, sans-serif`;
         stage.pill(line, W / 2, H * (H > W ? 0.885 : 0.88) + (1 - a) * 10 * k, 18 * k * Math.min(1, W * 0.8 / c.measureText(line).width));
@@ -395,8 +400,8 @@ export function buildRecap(trip, shape, { seconds: chosen = 0, together = false 
     }
     c.globalAlpha = 1;
   }
-  const quick = new Set(rest.flatMap(c => c.legs.map(l => l.i)));
-  return { size, shape, trip, places, legs, scenes: views, duration, distance, album, at, paint, wantsRoad: i => !quick.has(i) };
+  const stats = yearStats({ trip, legs, distance }), type = travellerType(stats), quick = new Set(rest.flatMap(c => c.legs.map(l => l.i)));
+  return { size, shape, trip, places, legs, scenes: views, duration, distance, album, stats, type, calm: CARD_CALM, at, paint, wantsRoad: i => !quick.has(i) };
 }
 
 /** After an edit: home twice in a row becomes one, and a trip without places is gone. */
