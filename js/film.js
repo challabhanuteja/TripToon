@@ -141,12 +141,15 @@ export function buildFilm(trip, shape = 'tall', { seconds = 0, together = false 
     const k = Math.abs(a.zoom - b.zoom) < 0.05 ? s : (2 ** -zoom - 2 ** -a.zoom) / (2 ** -b.zoom - 2 ** -a.zoom);
     return { x: lerp(a.x, b.x, k), y: lerp(a.y, b.y, k), zoom, pitch: lerp(a.pitch, b.pitch, s), bearing: 0 };
   };
+  // The "+230 km" under a place's name: it pops as the vehicle gets there. After a very short stop it stays a moment longer.
+  const arrivals = scenes.flatMap(s => (s.type === 'stop' && s.i && legs[s.i - 1].km >= 0.05 ? [{ i: s.i, km: legs[s.i - 1].km, from: s.start, till: s.start + Math.max(s.length, 1.1) }] : []));
+  const arrivedAt = t => { const a = arrivals.findLast(a => t >= a.from && t < a.till); return a ? { i: a.i, km: a.km, since: t - a.from, left: a.till - t } : null; };
   const kmBefore = i => legs.slice(0, i).reduce((s, l) => s + l.km, 0);
 
   function at(t) {
     t = clamp(t, 0, duration);
     const scene = scenes.findLast(s => t >= s.start) || scenes[0], u = clamp((t - scene.start) / scene.length, 0, 1), since = t - scene.start;
-    const f = { t, scene: scene.type, u, since, left: duration - t, vehicle: null, leg: -1, done: 0, stop: -1, reached: -1, km: 0 };
+    const f = { t, scene: scene.type, u, since, left: duration - t, vehicle: null, leg: -1, done: 0, stop: -1, reached: -1, km: 0, arrived: arrivedAt(t) };
     if (scene.type === 'intro') f.cam = { ...overview, zoom: overview.zoom - 0.12 * (1 - smooth(u)) };
     else if (scene.type === 'dive') f.cam = between(overview, stopCam(0), u);
     else if (scene.type === 'rise' || scene.type === 'end') {

@@ -2,7 +2,7 @@
 // The camera stands still while a trip is drawn and glides to the next one,
 // so many trips stay easy to follow, and quick to save.
 import { Path, SHAPES, bounds } from './film.js';
-import { TILE, clamp, km, lerp, projector, smooth, toWorld } from './geo.js';
+import { TILE, clamp, km, kmCount, lerp, projector, smooth, toWorld } from './geo.js';
 import { legPath } from './routes.js';
 import { SITE_URL } from '../config.js';
 
@@ -240,6 +240,13 @@ export function buildRecap(trip, shape, { seconds: chosen = 0, together = false 
     c.globalAlpha = 1; c.drawImage(picture(false), air[0] - box / 2, air[1] - box / 2, box, box);
   }
 
+  // How far the vehicles got on these rides by now, and how long ago one last arrived.
+  function travelled(list, t) {
+    let sum = 0, total = 0, since = Infinity;
+    for (const l of list) { total += l.km; if (t >= l.end) since = Math.min(since, t - l.end); sum += l.km * (t >= l.end ? 1 : progress(l, t)); }
+    return { sum, total, since };
+  }
+
   function paint(stage, f, pr, k) {
     const c = stage.ctx, wide = f.scene === 'intro' || f.scene === 'end', all = f.scene === 'all', mine = new Set(all ? legs : f.chapter?.legs);
     const dot = (q, r, color) => { c.fillStyle = '#fff'; c.beginPath(); c.arc(q[0], q[1], r * 1.45, 0, 7); c.fill(); c.fillStyle = color; c.beginPath(); c.arc(q[0], q[1], r, 0, 7); c.fill(); };
@@ -271,7 +278,7 @@ export function buildRecap(trip, shape, { seconds: chosen = 0, together = false 
     for (const vehicle of f.vehicles || (f.vehicle ? [f.vehicle] : [])) if (vehicle.scale > 0.01) { if (together) small(stage, f, vehicle, pr, k); else stage.vehicle({ ...f, vehicle }, pr, k); }
 
     // Names, the most important first. One that would cover another is left out.
-    const car = f.vehicle && pr.point(f.vehicle.x, f.vehicle.y), taken = [[W / 2, H * 0.12, W, H * 0.17]], used = new Set();
+    const car = f.vehicle && pr.point(f.vehicle.x, f.vehicle.y), taken = [[W / 2, H * 0.12, W, H * 0.17], ...(f.chapter ? [[W / 2, H * (H > W ? 0.115 : 0.11) + 70 * k, 200 * k, 38 * k]] : [])], used = new Set();
     const name = (s, q, size, fill, alpha = 1, gap = 27) => {
       if (used.has(s) || !q || alpha <= 0) return;
       c.font = `700 ${size}px "Baloo 2", "Noto Sans", system-ui, sans-serif`;
@@ -309,12 +316,16 @@ export function buildRecap(trip, shape, { seconds: chosen = 0, together = false 
       const come = smooth((f.t - first.get(f.chapter.id)) / 0.25), go = smooth((last.get(f.chapter.id) - f.t) / 0.15);
       c.globalAlpha = come * go;
       stage.text(f.chapter.name || '', W / 2, top + (1 - come) * 14 * k, 44 * k, { weight: 800, halo: 10 * k, max: W * 0.86 });
+      // Counts along with the vehicle, and bounces each time it gets somewhere.
+      const { sum, total, since } = travelled(f.chapter.legs, f.t);
+      if (sum > 0) stage.text(`+${kmCount(sum, total)} km`, W / 2, top + (f.chapter.from ? 70 : 42) * k + (1 - come) * 14 * k, 27 * k * (1 + 0.3 * Math.sin(Math.PI * clamp(since / 0.35, 0, 1))), { weight: 800, color: ROUTE, halo: 7 * k, steady: true });
       if (f.chapter.from) stage.text(chapterDays(f.chapter), W / 2, top + 38 * k + (1 - come) * 14 * k, 24 * k, { weight: 700, halo: 7 * k });
     } else {
       const show = f.scene === 'intro' ? smooth(f.since / 0.4) * (together ? 1 : smooth((INTRO - f.since) / 0.2)) : all || together ? 1 : smooth((f.since - 0.1) / 0.5);
+      const counting = all || (together && f.scene === 'intro');      // everyone's distance adds up on the way
       c.globalAlpha = show;
       if (title) stage.text(title, W / 2, top - (1 - show) * 14 * k, 60 * k, { weight: 800, halo: 12 * k, max: W * 0.86 });
-      stage.text(`${chapters.length} ${chapters.length === 1 ? 'trip' : 'trips'} · ${Math.round(distance).toLocaleString('en-IN')} km`, W / 2, top + 46 * k, 25 * k, { weight: 700, halo: 7 * k, max: W * 0.8 });
+      stage.text(`${chapters.length} ${chapters.length === 1 ? 'trip' : 'trips'} · ${kmCount(counting ? travelled(legs, f.t).sum : distance, distance)} km`, W / 2, top + 46 * k, 25 * k, { steady: together, weight: 700, halo: 7 * k, max: W * 0.8 });
       if (f.scene === 'end') {                  // the small sign-off that brings new people to the site
         const a = smooth((f.since - 0.6) / 0.5), line = `Make your own: ${SITE_URL}`;
         c.globalAlpha = a; c.font = `700 ${18 * k}px "Baloo 2", "Noto Sans", system-ui, sans-serif`;
