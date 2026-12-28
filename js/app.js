@@ -32,8 +32,10 @@ const EXAMPLE = {
 const STORE = 'triptoon-trip';
 
 // ---------- state ----------
-let length = 'auto', together = false;         // choices from "Video options". A trip always opens "One by one".
-try { const s = localStorage.getItem('triptoon-length'); if (['30', '60', '90'].includes(s)) length = s; } catch { /* private mode */ }
+// Choices from "Video options". length: seconds, or 0 until someone moves the slider. Then a film gets its natural length, up to about a minute.
+const SHORTEST = 30, LONGEST = 300;
+let length = 0, together = false;               // a trip always opens "One by one"
+try { const s = +localStorage.getItem('triptoon-length'); if (s >= SHORTEST && s <= LONGEST) length = s; } catch { /* private mode */ }
 let trip = emptyTrip(''), shape = 'tall', film = null, time = 0, playing = false, busy = false, last = 0;
 let soundOn = true;
 const allAtOnce = () => together && trip.recap?.chapters.length > 1;
@@ -73,9 +75,10 @@ export function setTrip(next) {
 
 function rebuild(keepTime) {
   const at = film && keepTime ? time / film.duration : 0;
-  film = trip.stops.length > 1 ? buildFilm(trip, shape, { seconds: +length || 0, together: allAtOnce() }) : null;
+  film = trip.stops.length > 1 ? buildFilm(trip, shape, { seconds: length, together: allAtOnce() }) : null;
   if (!film) pause();
   time = film ? at * film.duration : 0;
+  showLength();
   layout();
   show();
 }
@@ -447,13 +450,42 @@ let quality = 'auto', speed = 0;
 try { const q = localStorage.getItem('triptoon-quality'); if (QUALITIES[q]) quality = q; speed = +localStorage.getItem('triptoon-speed') || 0; } catch { /* private mode */ }
 const keep = (key, value) => { try { localStorage.setItem(key, value); } catch { /* private mode */ } };
 function setQuality(q) { quality = q; keep('triptoon-quality', q); }
+// The length slider stays the same element all the time, so it can be dragged while the rest is drawn again.
+const slider = el('input', { type: 'range', id: 'length', min: SHORTEST, max: LONGEST, step: 10 }), lengthText = el('output', { htmlFor: 'length' }), lengthNote = el('p');
+const lengthRow = el('div', { className: 'option length' }, el('div', {}, el('label', { htmlFor: 'length' }, 'Length'), lengthText), slider, el('div', { className: 'ends', aria: { hidden: 'true' } }, el('span', {}, '30 sec'), el('span', {}, '5 min')), lengthNote);
+const inWords = s => { s = Math.round(s); const m = Math.floor(s / 60), r = s % 60; return [m ? `${m} min` : '', r || !m ? `${r} sec` : ''].filter(Boolean).join(' '); };
+let sliding = 0;
+// Always says how long the video will really be.
+function showLength() {
+  const real = film ? film.duration : length || 60, wanted = length || real;
+  if (!sliding) slider.value = wanted;
+  lengthText.textContent = inWords(real);
+  slider.setAttribute('aria-valuetext', inWords(real));
+  slider.style.setProperty('--part', `${(slider.value - SHORTEST) / (LONGEST - SHORTEST) * 100}%`);
+  const wait = film && speed ? guess(film, quality, speed) : 0;
+  lengthNote.textContent = film && wanted - real > 1.5 ? (allAtOnce() && real > 85 ? 'All together can be 1 min 30 sec at most. One by one can be longer.' : `${inWords(real)} is the longest for this trip. Add more places for a longer video.`)
+    : quality === 'auto' && wait > TOO_LONG ? `Saving may take ${minutes(wait)} on this device. A shorter video is quicker.`
+    : real > 90 && !speed ? 'Longer videos take longer to save.' : '';
+}
+function setLength(done) {
+  clearTimeout(sliding); sliding = 0;
+  length = +slider.value; keep('triptoon-length', length);
+  rebuild(true);
+  if (done) options();
+}
+slider.oninput = () => {                       // the words follow the finger, the film follows a moment later
+  lengthText.textContent = inWords(slider.value);
+  slider.setAttribute('aria-valuetext', inWords(slider.value));
+  slider.style.setProperty('--part', `${(slider.value - SHORTEST) / (LONGEST - SHORTEST) * 100}%`);
+  clearTimeout(sliding); sliding = setTimeout(setLength, 150);
+};
+slider.onchange = () => setLength(true);
 function options() {
-  const wait = film && speed && quality !== 'auto' ? guess(film, quality, speed) : 0;
-  const year = trip.recap, off = film && +length && Math.abs(film.duration - length) > 1.5;
-  const choices = [['30', '30 sec'], ['60', '1 min'], ['90', '1½ min']];
-  $('option-rows').replaceChildren(...[
-    optionRow('Length', year ? choices : [['auto', 'Auto'], ...choices], year && length === 'auto' ? '60' : length, s => { length = s; keep('triptoon-length', s); rebuild(true); },
-      off ? `This trip fits best in ${clock(film.duration)}.` : ''),
+  const wait = film && speed && quality !== 'auto' ? guess(film, quality, speed) : 0, year = trip.recap;
+  showLength();
+  if (!lengthRow.isConnected) $('option-rows').append(lengthRow);
+  while (lengthRow.nextSibling) lengthRow.nextSibling.remove();
+  $('option-rows').append(...[
     year?.chapters.length > 1 ? optionRow('Show my trips', [['no', 'One by one'], ['yes', 'All together']], together ? 'yes' : 'no', s => { together = s === 'yes'; rebuild(false); soundButton(); if (!audible()) sound.stop(); else if (playing) startSound(); }) : null,
     optionRow('Quality', [['auto', 'Auto'], ...Object.keys(QUALITIES).map(q => [q, `${q}p`])], quality, setQuality,
       quality === 'auto' ? 'Auto picks the best quality that saves quickly on your device.' : wait > TOO_LONG ? `Saving may take ${minutes(wait)} on this device. Auto is quicker.` : 'A bigger number looks sharper and takes longer to save.'),
@@ -490,7 +522,7 @@ async function make(wanted) {
   const cannot = () => open('This browser can’t save videos', [el('p', {}, `${iPhone ? 'Update your iPhone or iPad' : 'Open this page in an up-to-date Chrome, Edge or Safari'} and try again.${iPhone ? '' : ' Your places are kept in this browser, so you will need to add them again there.'}`)]);
   if (!canSave()) return cannot();
   const stopper = new AbortController(), fill = el('i'), words = el('p', { aria: { live: 'off' } }, 'Finding the roads…');
-  let hurry = false;
+  let hurry = '';
   const warning = el('div', { hidden: true, aria: { role: 'status' } });
   open('Making your video', [el('div', { className: 'bar' }, fill), words, warning, el('p', {}, 'Keep this page open until it’s done.'), el('div', { className: 'row' }, el('button', { className: 'btn plain', onclick: () => dialog.close() }, 'Stop'))], { closed: () => stopper.abort() });
   busy = true; buttons();
@@ -503,8 +535,12 @@ async function make(wanted) {
       signal: stopper.signal, quality: wanted, sound: audible(),
       onProgress: ({ step, part, left, slow }) => {
         if (slow && warning.hidden) {
-          warning.replaceChildren(el('p', {}, `${wanted}p will take ${minutes(slow)} on this device.`), el('button', { className: 'btn main', onclick: () => { hurry = true; dialog.close(); } }, 'Use Auto, it’s quicker'));
-          warning.hidden = false;
+          const shorter = wanted === 'auto';
+          if (!shorter || film.duration > 65) {
+            warning.replaceChildren(el('p', {}, `${shorter ? `A video of ${inWords(film.duration)}` : `${wanted}p`} will take ${minutes(slow)} on this device.`),
+              el('button', { className: 'btn main', onclick: () => { hurry = shorter ? 'length' : 'quality'; dialog.close(); } }, shorter ? 'Make it 1 minute, it’s quicker' : 'Use Auto, it’s quicker'));
+            warning.hidden = false;
+          }
         }
         // Fetching the map is the first tenth of the bar.
         most = Math.max(most, step === 'map' ? part * 10 : 10 + part * 90);
@@ -518,6 +554,7 @@ async function make(wanted) {
   onClose = null;
   if (dialog.open) dialog.close();
   layout(); show();
+  if (hurry === 'length') { length = 60; keep('triptoon-length', length); rebuild(true); options(); }
   if (hurry) return make('auto');
   if (stopper.signal.aborted) return;
   if (problem) {

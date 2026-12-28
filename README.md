@@ -17,7 +17,11 @@
    Every vehicle has its own sound, and the speaker button turns sound off.
 
 **Year recap:** open your whole Timeline file, untick any trip you want to leave out, and get your year in
-one minute. Under "Video options" you can pick another length, or let all trips set off together.
+one minute. Under "Video options" you can let all trips set off together.
+
+**Length:** slide it from 30 seconds to 5 minutes under "Video options". In a longer video the camera
+rides closer to the vehicle. The page shows the length you will really get, because a very short trip
+can't fill 5 minutes. Longer videos take longer to save.
 
 Not sure where to start? Press "Show me an example" on the page. You can rename, reorder or remove
 any place at any time. TripToon works best in an up-to-date Chrome or Edge on a computer.
@@ -64,7 +68,7 @@ end of every video. The title, picture and links shown when your page is shared 
 |---|---|
 | `js/app.js` | The page: list of places, pop-ups, player |
 | `js/film.js` | The film as a pure function of time: camera, vehicle, scenes |
-| `js/recap.js` | The one minute film of a whole year, used when a trip has `recap` |
+| `js/recap.js` | The film of a whole year, used when a trip has `recap` |
 | `js/stage.js` | Draws one frame |
 | `js/stage-later.js` | Lets the page work while the map and 3D libraries still load |
 | `js/vehicles.js` | The nine 3D vehicles, built from shapes in code. After changing one, run `tools/make-pictures.mjs` |
