@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="viewport" content="width=device-width, initial-scale=1">
 <title>TripToon: turn your trip into a cartoon map video</title>
 <meta name="description" content="Add the places you went, pick how you travelled, and save an animated map video. Free, no sign-up.">
 <meta name="theme-color" content="#93d3e8">
@@ -45,10 +45,10 @@
     <div class="screen" id="screen">
       <canvas id="film" width="540" height="960"></canvas>
       <button class="bigplay" id="bigplay" aria-label="Play" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.5v13l11-6.5z"/></svg></button>
-      <div class="hello" id="hello" hidden>
-        <p id="hello-text"></p>
-        <button class="btn soft" id="example">Show me an example</button>
-      </div>
+    </div>
+    <div class="hello" id="hello" hidden>
+      <p id="hello-text"></p>
+      <button class="btn soft" id="example">Show me an example</button>
     </div>
     <div class="transport" id="transport" hidden>
       <button class="round" id="play" aria-label="Play"></button>
@@ -60,6 +60,7 @@
 
   <section class="panel" aria-label="Your trip">
     <header class="brand"><span id="brand"></span><button class="text" id="reset" hidden>Start again</button></header>
+    <p class="heads-up" id="heads-up" role="status" hidden></p>
     <label class="title"><span class="sr">Trip name</span><input id="title" maxlength="40" placeholder="Name your trip" autocomplete="off"></label>
     <ol class="stops" id="stops"></ol>
     <div class="add" id="add">

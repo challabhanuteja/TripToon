@@ -2,7 +2,7 @@
 import { SITE_NAME } from '../config.js';
 import { allTownsLoaded, loadPlaces, nearestPlace, plain, searchPlaces, similarPlaces, warmUpTowns } from '../timeline-importer/places.js';
 import { addStop, emptyTrip, mergeStop, moveStop, removeStop, setVehicle, updateStop } from '../timeline-importer/trip.js';
-import { QUALITIES, TOO_LONG, canSave, guess, saveVideo } from './exporter.js';
+import { QUALITIES, TOO_LONG, canEncode, canSave, guess, saveVideo } from './exporter.js';
 import { SHAPES, buildFilm } from './film.js';
 import { km } from './geo.js';
 import { mapStyle } from './mapstyle.js';
@@ -91,8 +91,8 @@ async function fetchRoads() {
 function layout() {
   $('transport').hidden = !film;
   const size = film?.size || SHAPES[shape], box = $('screen').parentElement, css = getComputedStyle(box);
-  const w = box.clientWidth - parseFloat(css.paddingLeft) * 2, h = box.clientHeight - parseFloat(css.paddingTop) * 2 - (film ? $('transport').offsetHeight + 14 : 0), k = Math.min(w / size[0], h / size[1]);
-  Object.assign($('screen').style, { width: `${Math.max(80, size[0] * k)}px`, height: `${Math.max(80, size[1] * k)}px` });
+  const w = box.clientWidth - parseFloat(css.paddingLeft) * 2, h = box.clientHeight - parseFloat(css.paddingTop) * 2 - (film ? $('transport').offsetHeight + 14 : 0), k = Math.max(80 / Math.min(...size), Math.min(w / size[0], h / size[1]));
+  Object.assign($('screen').style, { width: `${size[0] * k}px`, height: `${size[1] * k}px` });
   previewRatio = Math.min(1.5, Math.max(0.75, k * devicePixelRatio));
   if (!busy) stage.resize(size, previewRatio);
 }
@@ -321,7 +321,11 @@ function open(title, content, { wide = false, closed = null, keep = false } = {}
 }
 function shut() { const f = onClose; onClose = null; dialog.close(); f?.(); }
 dialog.onclose = () => { if (dialog.open) return; const f = onClose; onClose = null; f?.(); };
-dialog.onclick = e => { if (e.target === dialog && !busy && !keepOpen) dialog.close(); };
+dialog.onclick = e => {
+  if (e.target !== dialog || busy || keepOpen) return;
+  const b = dialog.getBoundingClientRect();      // the white edge around the content is still the pop-up
+  if (e.clientX < b.left || e.clientX > b.right || e.clientY < b.top || e.clientY > b.bottom) dialog.close();
+};
 
 function chooseVehicle(i) {
   open(`How did you get to ${trip.stops[i + 1].name}?`, [el('div', { className: 'rides', aria: { role: 'group', label: 'Vehicle' } }, ...VEHICLES.map(v =>
@@ -454,6 +458,15 @@ function options() {
 $('options').ontoggle = () => { options(); if ($('options').open) $('options').parentElement.scrollIntoView({ block: 'nearest' }); };
 
 // ---------- saving the video ----------
+const iPhone = /iPhone|iPad|iPod/.test(navigator.userAgent) || (/Macintosh/.test(navigator.userAgent) && navigator.maxTouchPoints > 1);
+// Said at the start, so nobody adds ten places first and then finds out.
+async function headsUp() {
+  const insideApp = /Instagram|FBAN|FBAV|WhatsApp|; wv\)/.test(navigator.userAgent);
+  const text = insideApp ? `To save your video, open this page in ${iPhone ? 'Safari' : 'Chrome'}.`
+    : await canEncode() ? '' : iPhone ? 'To save videos, update your iPhone or iPad first.' : 'This browser can’t save videos. Open this page in an up-to-date Chrome, Edge or Safari.';
+  $('heads-up').textContent = text;
+  $('heads-up').hidden = !text;
+}
 $('make').onclick = () => make(quality);
 // A road that came in while a video was being made goes into the film afterwards.
 function useLateRoads() {
@@ -470,7 +483,8 @@ async function waitForRoads(signal) {
 const ROAD_WAIT = 20000;
 async function make(wanted) {
   if (!film || busy || !stage.real) return;
-  if (!canSave()) return open('This browser can’t save videos', [el('p', {}, 'Open this page in an up-to-date Chrome, Edge or Safari and try again. Your places are kept on this device, so you will need to add them again there.')]);
+  const cannot = () => open('This browser can’t save videos', [el('p', {}, `${iPhone ? 'Update your iPhone or iPad' : 'Open this page in an up-to-date Chrome, Edge or Safari'} and try again.${iPhone ? '' : ' Your places are kept in this browser, so you will need to add them again there.'}`)]);
+  if (!canSave()) return cannot();
   const stopper = new AbortController(), fill = el('i'), words = el('p', { aria: { live: 'off' } }, 'Finding the roads…');
   let hurry = false;
   const warning = el('div', { hidden: true, aria: { role: 'status' } });
@@ -502,7 +516,10 @@ async function make(wanted) {
   layout(); show();
   if (hurry) return make('auto');
   if (stopper.signal.aborted) return;
-  if (problem) { console.error(problem); return open('The video didn’t work this time', [el('p', {}, problem.message === 'no-encoder' ? 'This browser can’t make this kind of video. Try an up-to-date Chrome, Edge or Safari.' : 'Check your internet, close other tabs and try again.')]); }
+  if (problem) {
+    console.error(problem);
+    return problem.message === 'no-encoder' ? cannot() : open('The video didn’t work this time', [el('p', {}, 'Check your internet, close other tabs and try again.')]);
+  }
   const fileName = `${(trip.title || 'my-trip').trim().toLowerCase().replace(/[^\p{L}\p{M}\p{N}]+/gu, '-').replace(/^-|-$/g, '') || 'my-trip'}.mp4`;
   speed = result.speed; keep('triptoon-speed', speed); options();
   showVideo({ ...result, auto: wanted === 'auto' }, fileName);
@@ -512,11 +529,19 @@ function showVideo(result, fileName) {
   const url = URL.createObjectURL(result.blob), file = new File([result.blob], fileName, { type: 'video/mp4' });
   const share = navigator.canShare?.({ files: [file] });
   const video = el('video', { src: url, controls: true, playsInline: true, loop: true });
+  // On an iPhone a download goes to Files. Only sharing can put the video in Photos, so that button leads there.
+  const photos = iPhone && share, said = el('p', { hidden: !photos, aria: { role: 'status' } }, photos ? 'To keep it in your Photos, tap “Save or share”, then “Save Video”.' : '');
+  const shareIt = share && el('button', { className: photos ? 'btn main' : 'btn plain', onclick: () => navigator.share({ files: [file] }).then(() => { saved = true; }, e => {
+    if (e.name === 'AbortError') return;         // they closed the list themselves
+    said.textContent = `This phone can’t share this video from here. Tap “${photos ? 'Save to Files' : 'Save video'}”, then share it from there.`;
+    said.hidden = false;
+  }) }, photos ? 'Save or share' : 'Share');
+  const saveIt = el('button', { className: photos ? 'btn plain' : 'btn main', onclick: e => { el('a', { href: url, download: fileName }).click(); saved = true; e.currentTarget.textContent = photos ? 'Saved in Files' : 'Saved. Look in your downloads'; } }, photos ? 'Save to Files' : 'Save video');
   open('Your video is ready', [
     video,
     el('div', { className: 'row' },
-      share ? el('button', { className: 'btn plain', onclick: () => navigator.share({ files: [file] }).then(() => { saved = true; }, () => {}) }, 'Share') : null,
-      el('button', { className: 'btn main', onclick: e => { el('a', { href: url, download: fileName }).click(); saved = true; e.currentTarget.textContent = 'Saved. Look in your downloads'; } }, 'Save video')),
+      shareIt || null, saveIt),
+    said,
     result.auto && result.side < 1080 ? el('p', {}, `This video is ${result.side}p, so you didn’t have to wait long.`) : null,
     result.silent ? el('p', {}, 'This browser couldn’t add the sound. Try an up-to-date Chrome, Edge or Safari.') : null,
   ].filter(Boolean), { keep: true, closed: () => {
@@ -532,7 +557,7 @@ function showVideo(result, fileName) {
 $('brand').textContent = SITE_NAME;
 // In January and February people look back at the year before.
 $('recap').textContent = `Make my ${new Date().getFullYear() - (new Date().getMonth() < 2 ? 1 : 0)} recap`;
-buttons(); shapes(); options();
+buttons(); shapes(); options(); headsUp();
 try { render(); rebuild(false); } catch (e) {
   console.warn('The saved trip is damaged, so this is a fresh start.', e);
   trip = emptyTrip(''); shape = 'tall';

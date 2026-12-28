@@ -20,7 +20,7 @@ const html = (recap) => `
   <h2 tabindex="-1">${recap ? 'Make my year recap' : 'Use my Google Timeline'}</h2>${recap ? '\n  <p>Pick your Timeline file. We find your trips.</p>' : ''}
   <div class="tli-drop">
     <button type="button" class="tli-main" data-do="choose">Choose Timeline file</button>
-    <input type="file" accept=".json,.zip,application/json,application/zip" multiple hidden>
+    <input type="file" accept=".json,.zip,application/json,application/zip,application/octet-stream" multiple hidden>
     <p>Your file stays on this device. We never upload it.</p>
   </div>
   <p class="tli-says" role="status"></p>

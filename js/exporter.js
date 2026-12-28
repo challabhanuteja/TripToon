@@ -24,6 +24,15 @@ export const TOO_LONG = 120;       // seconds; past this, people are warned
 export const guess = (film, quality, speed) => 10 + film.duration * QUALITIES[quality].fps * QUALITIES[quality].cost * speed;
 
 export const canSave = () => 'VideoEncoder' in window;
+// Some browsers have the encoder but can't make any video with it.
+export async function canEncode() {
+  if (!canSave()) return false;
+  for (const codec of ['avc1.640028', 'avc1.420028', 'hev1.1.6.L120.90', 'vp09.00.40.08', 'av01.0.08M.08']) {
+    const answer = await VideoEncoder.isConfigSupported({ codec, width: 1080, height: 1920, bitrate: 9e6 }).catch(() => null);
+    if (answer?.supported) return true;
+  }
+  return false;
+}
 const now = () => performance.now() / 1000;
 // Lets the page breathe. Unlike setTimeout, this keeps its pace when the tab is in the background.
 const breathe = () => new Promise(r => { const m = new MessageChannel(); m.port1.onmessage = () => { m.port1.close(); r(); }; m.port2.postMessage(0); });
@@ -61,7 +70,15 @@ async function prepareSound(mb, film) {
 export async function saveVideo(stage, film, { onProgress, signal, quality = 'auto', sound = true }) {
   const mb = await import('../vendor/mediabunny.min.mjs');
   const wasRatio = stage.ratio, started = now();
-  const lock = await navigator.wakeLock?.request('screen').catch(() => null);
+  // Keeps the screen on. Switching to another app ends that, so ask again when the page is back.
+  let lock = null, over = false;
+  const stayOn = async () => {
+    if (document.hidden) return;
+    const next = await navigator.wakeLock?.request('screen').catch(() => null);
+    if (over) next?.release(); else if (next) lock = next;
+  };
+  await stayOn();
+  document.addEventListener('visibilitychange', stayOn);
   try {
     onProgress?.({ step: 'map', part: 0 });
     // The sound never holds up the video for longer than the map does.
@@ -83,6 +100,8 @@ export async function saveVideo(stage, film, { onProgress, signal, quality = 'au
       level = r.next;
     }
   } finally {
+    over = true;
+    document.removeEventListener('visibilitychange', stayOn);
     lock?.release?.();
     stage.map.setPixelRatio(wasRatio); stage.held = null;
     stage.resize(film.size, wasRatio);
