@@ -1,5 +1,5 @@
 // The page: the list of places, the pop-ups and the player.
-import { SITE_NAME } from '../config.js';
+import { CODE_URL, SITE_NAME } from '../config.js';
 import { allTownsLoaded, loadPlaces, nearestPlace, plain, searchPlaces, similarPlaces, warmUpTowns } from '../timeline-importer/places.js';
 import { addStop, emptyTrip, mergeStop, moveStop, removeStop, setVehicle, updateStop } from '../timeline-importer/trip.js';
 import { QUALITIES, TOO_LONG, canEncode, canSave, guess, saveVideo } from './exporter.js';
@@ -643,11 +643,13 @@ function welcome() {
     el('div', { id: 'welcome', className: 'welcome' },
       el('p', {}, el('b', {}, 'Your trips stay yours.'), ' Your Timeline file is opened right here in your browser, and your video is made here too. We never upload your file or keep a copy.'),
       el('p', {}, `To draw the map and roads, ${SITE_NAME} asks free map services about the places on your route. They never get your Timeline file.`),
-      el('p', {}, `We made ${SITE_NAME} so anyone can turn their trips into a fun video to share. No editing skills needed!`)),
+      el('p', {}, `We made ${SITE_NAME} so anyone can turn their trips into a fun video to share. No editing skills needed!`),
+      el('p', {}, `${SITE_NAME} is free and fully open source. Curious how it works? `, el('a', { href: CODE_URL, target: '_blank', rel: 'noopener' }, 'See the code on GitHub'), '.')),
     el('div', { className: 'row stay' }, el('button', { className: 'btn main', data: { first: '' }, onclick: () => dialog.close() }, 'Let’s go!')),
   ], { about: 'welcome', keep: true, closed: () => keep(WELCOMED, 'yes') });
 }
 $('privacy').onclick = welcome;
+$('code').href = CODE_URL;
 function welcomeOnce() {
   try { if (localStorage.getItem(WELCOMED)) return; } catch { /* private mode: say it every time */ }
   welcome();
