@@ -79,7 +79,7 @@ export function buildFilm(trip, shape = 'tall', { seconds = 0, together = false 
   const usual = legs.map(l => ({ zoom: l.zoom, run: l.run, closer: Math.min(l.vehicle === 'plane' || l.vehicle === 'boat' ? CLOSER_HIGH : CLOSER, CLOSEST - l.zoom) }));
   let stopZoom = [], hold = 0, perPhoto = 0;
   // Many photos in a short film: every place shows fewer of them, and each one a little shorter.
-  const countPhotos = most => stops.reduce((n, s) => n + Math.min(most, s.photos?.length || 0), 0), photoRoom = seconds ? seconds * 0.5 : PHOTOS_EXTRA;
+  const countPhotos = most => stops.reduce((n, s) => n + Math.min(most, s.photos?.length || 0), 0), photoRoom = seconds ? seconds * 0.25 : PHOTOS_EXTRA;
   let most = MOST;
   while (most > 1 && countPhotos(most) * PHOTO_LEAST > photoRoom) most--;
   const photosAt = i => stops[i].photos?.slice(0, most) || [], photoTime = i => (photosAt(i).length ? photosAt(i).length * perPhoto + 0.3 : 0);

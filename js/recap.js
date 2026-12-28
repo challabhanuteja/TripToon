@@ -60,7 +60,7 @@ export function buildRecap(trip, shape, { seconds: chosen = 0, together = false 
     const at = [...(n ? [] : [c.legs[0].i]), ...c.legs.map(l => l.i + 1)].filter(i => stops[i].photos?.length);
     c.photos = [0, 1, 2].flatMap(j => at.filter(i => stops[i].photos[j]).map(i => ({ id: stops[i].photos[j], stop: i, j })));
   });
-  const extra = chapters.filter(c => c.quick && !c.photos.length), main = chapters.length > extra.length ? chapters.filter(c => !c.quick) : chapters, rest = main === chapters ? [] : extra;
+  const extra = chapters.filter(c => c.quick && !c.photos.length), main = chapters.length > extra.length ? chapters.filter(c => !extra.includes(c)) : chapters, rest = main === chapters ? [] : extra;
 
   // Bigger trips get more time. A year with only a few trips makes a shorter film.
   // Straight distances only, so the film keeps its length when the roads arrive.
