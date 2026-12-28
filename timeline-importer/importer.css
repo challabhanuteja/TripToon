@@ -44,10 +44,11 @@
 .tli-trips[hidden], .tli-go[hidden], .tli-sizes[hidden] { display: none; }
 .tli .tli-trips .tli-all label { background: none; border-color: var(--_line); min-height: 56px; }
 .tli .tli-all input { grid-row: auto; }
-.tli-go { position: sticky; bottom: 0; padding-block: 10px; background: var(--_bg); }
+.tli-go { position: sticky; bottom: 0; display: grid; gap: 10px; padding-block: 12px; background: var(--_bg); border-top: 2px solid var(--_line); box-shadow: 0 24px 0 var(--_bg); } /* the shadow hides the list below the button */
 .tli-go button { width: 100%; }
 .tli-go button:disabled { background: var(--_soft); color: inherit; opacity: 0.7; cursor: default; }
-.tli-days { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 12px; align-items: end; }
+.tli-days { display: grid; grid-template-columns: repeat(auto-fit, minmax(130px, 1fr)); gap: 12px; align-items: end; }
+.tli-days p { grid-column: 1 / -1; font-weight: 600; }
 .tli-days label { display: grid; gap: 4px; min-width: 0; }
 .tli-days input { width: 100%; min-width: 0; border: 2px solid var(--_line); background: var(--_bg); padding: 8px 12px; }
 .tli-days button { background: none; border: 2px solid var(--_ink); font-weight: 700; }

@@ -209,7 +209,10 @@ function readJson(data, out) {
     readRecords(data.locations, out);
     return 'records';
   }
-  if (data.type === 'FeatureCollection') throw fail('savedPlaces');
+  if (data.type === 'FeatureCollection') {
+    const isSaved = data.features?.some((f) => /google/i.test(f?.properties?.google_maps_url || f?.properties?.['Google Maps URL'] || ''));
+    throw fail(isSaved ? 'savedPlaces' : 'unknown');
+  }
   if (data.deviceSettings || data.timelineEdits || data.createdTime) throw fail('settings');
   throw fail('unknown');
 }

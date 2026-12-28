@@ -31,6 +31,12 @@ function relink(trip, stops) {
   return { ...trip, stops, legs };
 }
 
+const withVehicles = (trip, stops, vehicles) => ({
+  ...trip,
+  stops,
+  legs: stops.slice(1).map((s, i) => ({ from: stops[i].id, to: s.id, vehicle: vehicles[i] })),
+});
+
 export const emptyTrip = (title = 'My trip') => ({ title, stops: [], legs: [] });
 
 /** Adds a stop at the end, or before position `at`. An id is made if there is none. */
@@ -41,15 +47,28 @@ export function addStop(trip, { id = newId(), name, lat, lng, ...times }, at = t
   return relink(trip, [...trip.stops.slice(0, at), stop, ...trip.stops.slice(at)]);
 }
 
-export const removeStop = (trip, id) => relink(trip, trip.stops.filter((s) => s.id !== id));
+/** Takes out a stop. The new leg across the gap keeps the vehicle of the longer leg it replaces. */
+export function removeStop(trip, id) {
+  const at = trip.stops.findIndex((s) => s.id === id);
+  if (at < 0) return trip;
+  const stops = trip.stops.filter((s) => s.id !== id);
+  const vehicles = trip.legs.map((l) => l.vehicle);
+  const [before, stop, after] = [trip.stops[at - 1], trip.stops[at], trip.stops[at + 1]];
+  const keepsFirst = before && after && distanceKm(before, stop) >= distanceKm(stop, after);
+  vehicles.splice(keepsFirst || !before ? at : at - 1, 1);
+  return withVehicles(trip, stops, vehicles);
+}
 
-/** Moves a stop to a new position, counted from 0. */
+/**
+ * Moves a stop to a new position, counted from 0. Vehicles stay where they are in the list,
+ * so moving the stop back gives the same trip again.
+ */
 export function moveStop(trip, id, to) {
   const stop = trip.stops.find((s) => s.id === id);
   if (!stop) return trip;
   const rest = trip.stops.filter((s) => s.id !== id);
   rest.splice(Math.max(0, Math.min(rest.length, to)), 0, stop);
-  return relink(trip, rest);
+  return withVehicles(trip, rest, trip.legs.map((l) => l.vehicle));
 }
 
 /** Changes a stop's name, position or times. */
