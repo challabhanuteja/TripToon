@@ -136,7 +136,7 @@ export function buildRecap(trip, shape, { seconds = 60, together = false } = {})
     t = clamp(t, 0, duration);
     const n = Math.max(0, views.findLastIndex(v => t >= v.start)), view = views[n], since = t - view.start, left = view.length - since;
     const f = { t, scene: view.type, u: since / view.length, since, left: duration - t, chapter: view.chapter || null, vehicle: null, still: `view-${n}`, cam: view.cam, leg: -1, done: 0, stop: -1, reached: -1 };
-    if (left < glide[n] / 2) { f.cam = between(view.cam, views[n + 1].cam, 0.5 - left / glide[n]); f.still = null; }
+    if (glide[n] && left < glide[n] / 2) { f.cam = between(view.cam, views[n + 1].cam, 0.5 - left / glide[n]); f.still = null; }
     else if (n && since < glide[n - 1] / 2) { f.cam = between(views[n - 1].cam, view.cam, 0.5 + since / glide[n - 1]); f.still = null; }
     if (view.type !== 'trip' && view.type !== 'all') return f;
     if (together) {

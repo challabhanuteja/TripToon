@@ -71,3 +71,11 @@ test('a chosen length', () => {
   for (const seconds of [30, 60, 90]) assert.ok(Math.abs(buildFilm(plain, 'tall', { seconds }).duration - seconds) < 1.5);
   assert.ok(buildFilm({ ...plain, stops: plain.stops.slice(0, 2), legs: plain.legs.slice(0, 1) }, 'tall', { seconds: 90 }).duration < 30);
 });
+
+test('the very last moment works for every length', () => {
+  for (let n = 1; n <= 25; n++) for (const seconds of [30, 60, 90]) for (const together of [false, true]) {
+    const film = buildFilm(year(n), 'tall', { seconds, together });
+    assert.equal(film.at(film.duration).scene, 'end');
+    assert.equal(film.at(film.duration + 1).scene, 'end');
+  }
+});
