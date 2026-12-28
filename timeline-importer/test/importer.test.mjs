@@ -120,7 +120,8 @@ test('the same file twice does not double the visits', async () => {
 test('friendly errors', async () => {
   const bad = (b, c) => assert.rejects(readTimeline(b), code(c));
   await bad(sample('broken.json'), 'broken');
-  await bad(sample('not-a-timeline.json'), 'savedPlaces');
+  await bad(sample('not-a-timeline.json'), 'unknown');
+  await bad(json({ type: 'FeatureCollection', features: [{ properties: { google_maps_url: 'http://maps.google.com/?cid=1' } }] }), 'savedPlaces');
   await bad(new Blob(['']), 'empty');
   await bad(new Blob(['%PDF-1.7']), 'notJson');
   await bad(json({ hello: 1 }), 'unknown');
@@ -219,7 +220,8 @@ test('editing keeps legs in step and never changes the old trip', () => {
   const before = JSON.stringify(t);
   const moved = T.moveStop(t, a, 2);
   assert.deepEqual(names(moved), ['B', 'C', 'A']);
-  assert.equal(moved.legs[0].vehicle, 'auto');
+  assert.deepEqual(rides(moved), rides(t));
+  assert.deepEqual(T.moveStop(moved, a, 0), t); // moving it back restores everything
   wellFormed(moved);
   wellFormed(T.removeStop(t, b));
   wellFormed(T.addStop(t, { name: 'D', lat: 1, lng: 1 }, 1));
@@ -268,4 +270,13 @@ test('merging a place into another', () => {
   wellFormed(far);
   assert.deepEqual(names(far), ['Kukatpally', 'Warangal', 'Kukatpally']);
   assert.equal(T.mergeStop(t, t.stops[0].id, 'nope'), t);
+});
+
+test('removing a stop keeps the vehicle of the longer leg', () => {
+  let t = T.emptyTrip('x');
+  for (const [name, lat, lng] of [['Delhi', 28.6, 77.2], ['Mumbai', 19, 72.8], ['Pune', 18.5, 73.9], ['Goa', 15.5, 73.8]]) t = T.addStop(t, { name, lat, lng });
+  ['plane', 'auto', 'train'].forEach((v, i) => (t = T.setVehicle(t, i, v)));
+  const without = (i) => { const r = T.removeStop(t, t.stops[i].id); wellFormed(r); return rides(r); };
+  assert.deepEqual([0, 1, 2, 3].map(without), [['auto', 'train'], ['plane', 'train'], ['plane', 'train'], ['plane', 'auto']]);
+  assert.equal(T.removeStop(t, 'nope'), t);
 });

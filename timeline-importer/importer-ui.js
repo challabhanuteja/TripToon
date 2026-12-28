@@ -26,27 +26,29 @@ const HTML = `
     <ol><li>Open your phone's Settings</li><li>Tap Location, then Location services</li><li>Tap Timeline, then Export Timeline data</li><li>Save the file, then choose it here</li></ol>
     <h3>iPhone</h3>
     <ol><li>Open Google Maps and tap your picture</li><li>Tap Your Timeline, then the three dots</li><li>Tap Location and privacy settings</li><li>Tap Export Timeline data and save it to Files</li></ol>
+    <h3>Using a computer?</h3>
+    <p>Send the file from your phone to yourself, for example by email, and download it on the computer.</p>
     <p>Have an old Google Takeout zip? That works too.</p>
   </details>
 </section>
 <section class="tli-step" data-step="pick" hidden>
   <h2 tabindex="-1">Which trips?</h2>
   <p>Pick one, or as many as you like for one video.</p>
-  <ul class="tli-trips"></ul>
-  <button type="button" class="tli-plain" data-do="more">Show more trips</button>
-  <form class="tli-days">
-    <label>First day<input type="date" name="from" required></label>
-    <label>Last day<input type="date" name="to" required></label>
-    <button>Add these days</button>
-  </form>
   <fieldset class="tli-sizes"><legend>How many stops?</legend>
     <label><input type="radio" value="few"><span>A few</span></label>
     <label><input type="radio" value="normal" checked><span>Normal</span></label>
     <label><input type="radio" value="many"><span>Lots</span></label>
   </fieldset>
-  <p class="tli-says" role="status"></p>
-  <div class="tli-go"><button type="button" class="tli-main" data-do="use"></button></div>
+  <ul class="tli-trips"></ul>
+  <button type="button" class="tli-plain" data-do="more">Show more trips</button>
+  <form class="tli-days">
+    <p>Or choose your own days, then press Add these days.</p>
+    <label>First day<input type="date" name="from" required></label>
+    <label>Last day<input type="date" name="to" required></label>
+    <button>Add these days</button>
+  </form>
   <button type="button" class="tli-plain" data-do="back">Choose another file</button>
+  <div class="tli-go"><p class="tli-says" role="status"></p><button type="button" class="tli-main" data-do="use"></button></div>
 </section>`;
 
 const AT_ONCE = 5;
@@ -90,6 +92,7 @@ export function mountImporter(element, { onTrip }) {
   let trips = [];
   let picked = new Set();
   let shown = AT_ONCE;
+  let newDays = false; // days were changed but not added yet
   let turn = 0; // so a slow first file can't replace a newer one
 
   function say(step, text, bad = false) {
@@ -135,6 +138,11 @@ export function mountImporter(element, { onTrip }) {
   }
 
   function use() {
+    if (newDays) {
+      newDays = false; // say it once, then do as asked
+      say('pick', 'You changed the days. Press Add these days to use them, or press the yellow button again to go on without them.');
+      return;
+    }
     const size = sizes.find((r) => r.checked).value;
     const { trip, ...info } = buildTrips(history, places, [...picked], { size });
     if (trip.stops.length < 2) {
@@ -158,6 +166,9 @@ export function mountImporter(element, { onTrip }) {
       trips.unshift(mine);
       shown++;
     }
+    newDays = false;
+    // These days replace any ticked trip they overlap, or they would disappear inside it.
+    for (const t of picked) if (t.from <= to && t.to >= from) picked.delete(t);
     picked.add(mine);
     drawTrips();
     count();
@@ -183,6 +194,7 @@ export function mountImporter(element, { onTrip }) {
         form.elements[key].max = range.to;
         form.elements[key].value = (trips[0] || range)[key];
       }
+      newDays = false;
       drawTrips();
       count();
       say('file', '');
@@ -227,6 +239,7 @@ export function mountImporter(element, { onTrip }) {
     drop.classList.remove('tli-over');
     if (e.dataTransfer.files.length) open([...e.dataTransfer.files]);
   };
+  form.oninput = () => (newDays = true);
   form.onsubmit = (e) => {
     e.preventDefault();
     let [from, to] = [form.elements.from.value, form.elements.to.value];
