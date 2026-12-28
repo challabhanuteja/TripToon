@@ -69,6 +69,7 @@ end of every video. The title, picture and links shown when your page is shared 
 | `js/vehicles.js` | The nine 3D vehicles, built from shapes in code. After changing one, run `tools/make-pictures.mjs` |
 | `js/vehicle-list.js` | Names and button pictures of the vehicles |
 | `js/routes.js` | Roads, flight paths and curves |
+| `js/sea.js` | Finds a way over the sea for boats |
 | `js/search.js` | Online place search |
 | `js/mapstyle.js` | Map colours |
 | `js/exporter.js` | Saves the MP4 frame by frame with WebCodecs |
