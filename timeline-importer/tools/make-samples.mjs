@@ -7,7 +7,13 @@ const H = 3600000;
 const DAY = 24 * H;
 const IST = 5.5 * H;
 const at = (s) => Date.parse(`${s}:00+05:30`);
-const local = (t) => new Date(t + IST).toISOString().replace('Z', '+05:30');
+// A place can have its own minutes from UTC as its fifth value.
+const offset = (p) => p[4] ?? 330;
+const local = (t, p = []) => {
+  const o = offset(p);
+  const two = (n) => String(n).padStart(2, '0');
+  return new Date(t + o * 60000).toISOString().replace('Z', `+${two(Math.floor(o / 60))}:${two(o % 60)}`);
+};
 const utc = (t) => new Date(t).toISOString().replace('.000Z', 'Z');
 const km = (a, b) => 111 * Math.hypot(a[0] - b[0], (a[1] - b[1]) * Math.cos((a[0] * Math.PI) / 180));
 
@@ -67,6 +73,46 @@ const yearly = [
   ...week(P.blrHome, P.blrWork, P.blrCafe, '2026-09-24T00:00', 24),
   ...goa,
 ];
+
+// Fifteen months from one home: two trips in 2025 and fourteen in 2026.
+const bike = 'MOTORCYCLING';
+const car = 'IN_PASSENGER_VEHICLE';
+const night = (p, day, how, hours = 14) => [p, at(`${day}T18:00`), at(`${day}T18:00`) + hours * H, how]; // 18:00 until 8:00
+const Y = {
+  mysuru: [12.3052, 76.6552, 'Mysuru Palace'], coorg: [12.4244, 75.7382, 'Madikeri'], hampi: [15.335, 76.46, 'Hampi'], hospet: [15.2689, 76.3909, 'Hosapete'],
+  chikma: [13.3161, 75.772, 'Chikkamagaluru'], chennai: [13.05, 80.2824, 'Marina Beach'], pondy: [11.9338, 79.8298, 'Puducherry'], ooty: [11.4102, 76.695, 'Ooty'],
+  varanasi: [25.3109, 83.0107, 'Assi Ghat'], delhi: [28.6129, 77.2295, 'India Gate'], manali: [32.2432, 77.1892, 'Manali'], keylong: [32.5711, 77.0324, 'Keylong'],
+  leh: [34.1642, 77.5848, 'Leh'], paris: [48.8584, 2.2945, 'Eiffel Tower', undefined, 120], amsterdam: [52.36, 4.8852, 'Amsterdam', undefined, 120],
+  blair: [11.67, 92.7359, 'Port Blair'], havelock: [11.984, 92.9508, 'Radhanagar Beach'], neil: [11.8329, 93.0525, 'Neil Island'],
+  hyd: [17.3616, 78.4747, 'Charminar'], udaipur: [24.576, 73.6835, 'Udaipur'],
+};
+const home = (day, how) => night(P.blrHome, day, how);
+const travels = [
+  [night(Y.varanasi, '2025-10-18', 'FLYING', 62), home('2025-10-21', 'FLYING')],
+  [night(Y.coorg, '2025-11-15', car), home('2025-11-16', car)],
+  [night(Y.mysuru, '2026-01-10', bike), home('2026-01-11', bike)],
+  [night(Y.hospet, '2026-01-24', 'IN_TRAIN'), stay(Y.hampi, '2026-01-25T09:00', '2026-01-26T09:00', 'IN_BUS'), home('2026-01-26', 'IN_TRAIN')],
+  [night(Y.chikma, '2026-02-14', bike), home('2026-02-15', bike)],
+  [night(Y.chennai, '2026-03-06', 'IN_TRAIN'), night(Y.pondy, '2026-03-07', 'IN_BUS', 38), home('2026-03-09', 'IN_BUS')],
+  [night(Y.mysuru, '2026-03-28', car), home('2026-03-29', car)],
+  [night(P.cochin, '2026-04-10', 'IN_TRAIN'), night(P.alleppey, '2026-04-11', 'IN_FERRY'), night(P.munnar, '2026-04-12', car, 38), home('2026-04-14', car)],
+  [night(Y.delhi, '2026-05-08', 'FLYING'), night(Y.manali, '2026-05-09', 'IN_BUS', 62), night(Y.keylong, '2026-05-12', bike), night(Y.leh, '2026-05-13', bike, 86), home('2026-05-17', 'FLYING')],
+  [night(Y.ooty, '2026-06-13', car), home('2026-06-14', car)],
+  [night(Y.paris, '2026-07-03', 'FLYING', 110), night(Y.amsterdam, '2026-07-08', 'IN_TRAIN', 86), home('2026-07-12', 'FLYING')],
+  [night(P.baga, '2026-08-14', 'IN_TRAIN'), night(P.palolem, '2026-08-15', bike), home('2026-08-16', 'IN_TRAIN')],
+  [night(Y.mysuru, '2026-09-05', bike), home('2026-09-06', bike)],
+  [night(Y.blair, '2026-10-16', 'FLYING'), night(Y.havelock, '2026-10-17', 'IN_FERRY', 38), night(Y.neil, '2026-10-19', 'IN_FERRY'), night(Y.blair, '2026-10-20', 'IN_FERRY'), home('2026-10-21', 'FLYING')],
+  [night(Y.hyd, '2026-11-07', 'FLYING', 38), home('2026-11-09', 'FLYING')],
+  [night(P.jaiHotel, '2026-12-19', 'FLYING', 38), night(Y.udaipur, '2026-12-21', 'IN_TRAIN', 38), home('2026-12-23', 'FLYING')],
+];
+const fullYear = [];
+let day = '2025-10-01';
+for (const trip of [...travels, null]) {
+  const until = trip ? local(trip[0][1]).slice(0, 10) : '2026-12-28';
+  fullYear.push(...week(P.blrHome, P.blrWork, P.blrCafe, `${day}T00:00`, Math.round((at(`${until}T00:00`) - at(`${day}T00:00`)) / DAY)), ...(trip || []));
+  if (trip) day = local(trip.at(-1)[2]).slice(0, 10);
+}
+
 const rajasthan = [
   stay(P.delHome, '2026-12-03T19:00', '2026-12-04T05:10'),
   stay(P.delStn, '2026-12-04T05:35', '2026-12-04T06:00', 'IN_PASSENGER_VEHICLE'),
@@ -98,21 +144,21 @@ const visits = (plan, visit, move) =>
   });
 
 const deg = (p) => ({ latLng: `${p[0].toFixed(7)}°, ${p[1].toFixed(7)}°` });
-const android = {
+const android = (plan) => ({
   semanticSegments: visits(
-    yearly,
+    plan,
     ([p, a, b]) => ({
-      startTime: local(a), endTime: local(b), startTimeTimezoneUtcOffsetMinutes: 330, endTimeTimezoneUtcOffsetMinutes: 330,
+      startTime: local(a, p), endTime: local(b, p), startTimeTimezoneUtcOffsetMinutes: offset(p), endTimeTimezoneUtcOffsetMinutes: offset(p),
       visit: { hierarchyLevel: 0, probability: 0.9, topCandidate: { placeId: 'made-up', semanticType: p[3] || 'UNKNOWN', probability: 0.8, placeLocation: deg(p) } },
     }),
     (a, b, meters) => ({
-      startTime: local(a[2]), endTime: local(b[1]),
+      startTime: local(a[2], a[0]), endTime: local(b[1], b[0]),
       activity: { start: deg(a[0]), end: deg(b[0]), distanceMeters: meters, probability: 0.9, topCandidate: { type: b[3], probability: 0.8 } },
     }),
   ),
   rawSignals: [],
   userLocationProfile: { frequentPlaces: [{ placeId: 'made-up', placeLocation: deg(P.blrHome).latLng, label: 'HOME' }] },
-};
+});
 
 const geo = (p) => `geo:${p[0].toFixed(6)},${p[1].toFixed(6)}`;
 const iphone = visits(
@@ -148,7 +194,8 @@ kerala.forEach(([p, a, b], i) => {
 });
 
 const save = (name, data) => writeFileSync(new URL(name, out), typeof data === 'string' ? data : JSON.stringify(data, null, 1));
-save('android-three-trips.json', android);
+save('android-three-trips.json', android(yearly));
+save('android-full-year.json', JSON.stringify(android(fullYear)));
 save('iphone-rajasthan.json', iphone);
 save('takeout-kerala.json', takeout);
 save('takeout-raw-points.json', JSON.stringify({ locations }));

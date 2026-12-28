@@ -41,6 +41,9 @@
 .tli-trips label:focus-within:has(:focus-visible) { outline: 3px solid var(--_ink); outline-offset: 2px; }
 .tli .tli-trips input { grid-row: span 2; width: 28px; height: 28px; min-height: 0; margin: 0; accent-color: var(--_ink); cursor: pointer; outline: none; }
 .tli-trips b { font-size: 20px; line-height: 1.25; }
+.tli-trips[hidden], .tli-go[hidden], .tli-sizes[hidden] { display: none; }
+.tli .tli-trips .tli-all label { background: none; border-color: var(--_line); min-height: 56px; }
+.tli .tli-all input { grid-row: auto; }
 .tli-go { position: sticky; bottom: 0; padding-block: 10px; background: var(--_bg); }
 .tli-go button { width: 100%; }
 .tli-go button:disabled { background: var(--_soft); color: inherit; opacity: 0.7; cursor: default; }

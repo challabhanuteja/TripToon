@@ -5,15 +5,18 @@
 //
 // onTrip gets one finished trip, even when several were picked, and
 // info = { from, to, size, namesMissing, count }, where count is how many trips are in it.
+// With { recap: true } people get all trips of one year instead, and onTrip gets one trip with
+// chapters (see recap.js) and info = { from, to, count, namesMissing, recap: true }.
 // importer.open(file) reads a file you already have, importer.reset() goes back to the start.
 
 import { loadPlaces } from './places.js';
+import { buildRecap, defaultYear, tripsInYear, yearsOf } from './recap.js';
 import { readTimeline, TimelineError } from './timeline-read.js';
 import { buildTrips, dateRange, suggestTrips } from './timeline-trip.js';
 
-const HTML = `
+const html = (recap) => `
 <section class="tli-step" data-step="file">
-  <h2 tabindex="-1">Use my Google Timeline</h2>
+  <h2 tabindex="-1">${recap ? 'Make my year recap' : 'Use my Google Timeline'}</h2>${recap ? '\n  <p>Pick your Timeline file. We find your trips.</p>' : ''}
   <div class="tli-drop">
     <button type="button" class="tli-main" data-do="choose">Choose Timeline file</button>
     <input type="file" accept=".json,.zip,application/json,application/zip" multiple hidden>
@@ -29,7 +32,13 @@ const HTML = `
     <p>Have an old Google Takeout zip? That works too.</p>
   </details>
 </section>
-<section class="tli-step" data-step="pick" hidden>
+<section class="tli-step" data-step="pick" hidden>${recap ? RECAP_PICK : PICK}
+  <p class="tli-says" role="status"></p>
+  <div class="tli-go"><button type="button" class="tli-main" data-do="use"></button></div>
+  <button type="button" class="tli-plain" data-do="back">Choose another file</button>
+</section>`;
+
+const PICK = `
   <h2 tabindex="-1">Which trips?</h2>
   <p>Pick one, or as many as you like for one video.</p>
   <ul class="tli-trips"></ul>
@@ -43,13 +52,15 @@ const HTML = `
     <label><input type="radio" value="few"><span>A few</span></label>
     <label><input type="radio" value="normal" checked><span>Normal</span></label>
     <label><input type="radio" value="many"><span>Lots</span></label>
-  </fieldset>
-  <p class="tli-says" role="status"></p>
-  <div class="tli-go"><button type="button" class="tli-main" data-do="use"></button></div>
-  <button type="button" class="tli-plain" data-do="back">Choose another file</button>
-</section>`;
+  </fieldset>`;
+
+const RECAP_PICK = `
+  <h2 tabindex="-1"></h2>
+  <fieldset class="tli-sizes tli-years"><legend>Which year?</legend></fieldset>
+  <ul class="tli-trips"></ul>`;
 
 const AT_ONCE = 5;
+const MOST_YEARS = 5;
 let copies = 0;
 
 function addStyles() {
@@ -67,11 +78,11 @@ function showDays(from, to) {
   return from === to ? f.format(a) : f.formatRange ? f.formatRange(a, b) : `${f.format(a)} to ${f.format(b)}`;
 }
 
-export function mountImporter(element, { onTrip }) {
+export function mountImporter(element, { onTrip, recap = false }) {
   addStyles();
   const root = document.createElement('div');
   root.className = 'tli';
-  root.innerHTML = HTML;
+  root.innerHTML = html(recap);
   element.replaceChildren(root);
 
   const $ = (s) => root.querySelector(s);
@@ -81,6 +92,8 @@ export function mountImporter(element, { onTrip }) {
   const list = $('.tli-trips');
   const form = $('form');
   const useButton = $('[data-do=use]');
+  const moreButton = $('[data-do=more]');
+  const years = $('.tli-years');
   const sizes = [...root.querySelectorAll('.tli-sizes input')];
   const group = `tli-size-${copies++}`;
   sizes.forEach((r) => (r.name = group));
@@ -88,7 +101,9 @@ export function mountImporter(element, { onTrip }) {
   let history = null;
   let places = null;
   let trips = [];
+  let found = []; // trips of every year, only for a recap
   let picked = new Set();
+  let year = 0; // only for a recap
   let shown = AT_ONCE;
   let turn = 0; // so a slow first file can't replace a newer one
 
@@ -103,34 +118,106 @@ export function mountImporter(element, { onTrip }) {
     if (focus) steps[step].querySelector('h2').focus({ preventScroll: true });
   }
 
+  function row(text, checked, onchange) {
+    const li = document.createElement('li');
+    const label = document.createElement('label');
+    const box = document.createElement('input');
+    const name = document.createElement('b');
+    box.type = 'checkbox';
+    box.checked = checked;
+    box.onchange = () => onchange(box.checked);
+    name.textContent = text;
+    label.append(box, name);
+    li.append(label);
+    return li;
+  }
+
   function drawTrips() {
     list.replaceChildren(
       ...trips.slice(0, shown).map((t) => {
-        const li = document.createElement('li');
-        const label = document.createElement('label');
-        const box = document.createElement('input');
-        const name = document.createElement('b');
-        const days = document.createElement('span');
-        box.type = 'checkbox';
-        box.checked = picked.has(t);
-        box.onchange = () => {
-          box.checked ? picked.add(t) : picked.delete(t);
+        const li = row(t.name, picked.has(t), (on) => {
+          on ? picked.add(t) : picked.delete(t);
           count();
-        };
-        name.textContent = t.name;
+        });
+        const days = document.createElement('span');
         days.textContent = showDays(t.from, t.to);
-        label.append(box, name, days);
-        li.append(label);
+        li.firstChild.append(days);
         return li;
       }),
     );
-    $('[data-do=more]').hidden = trips.length <= shown;
+    if (recap && trips.length) list.prepend(allRow());
+    if (moreButton) moreButton.hidden = trips.length <= shown;
+  }
+
+  // ---- Only for a recap ----
+
+  function allRow() {
+    const li = row('All trips', true, (on) => {
+      picked = new Set(on ? trips : []);
+      for (const box of list.querySelectorAll('li:not(.tli-all) input')) box.checked = on;
+      count();
+    });
+    li.className = 'tli-all';
+    return li;
+  }
+
+  function drawYears(all) {
+    years.hidden = all.length < 2;
+    years.replaceChildren(
+      years.firstElementChild,
+      ...all.slice(0, MOST_YEARS).map((y) => {
+        const label = document.createElement('label');
+        const dot = document.createElement('input');
+        const text = document.createElement('span');
+        Object.assign(dot, { type: 'radio', name: `${group}-year`, value: y, checked: y === year });
+        dot.onchange = () => showYear(y);
+        text.textContent = y;
+        label.append(dot, text);
+        return label;
+      }),
+    );
+  }
+
+  function showYear(y) {
+    year = y;
+    trips = tripsInYear(found, year);
+    shown = trips.length;
+    picked = new Set(trips);
+    steps.pick.querySelector('h2').textContent = trips.length ? `Your ${year} trips` : 'No trips yet';
+    list.hidden = useButton.parentElement.hidden = !trips.length;
+    drawTrips();
+    count();
+  }
+
+  function startRecap() {
+    found = suggestTrips(history, places);
+    year = defaultYear(found);
+    drawYears(yearsOf(found));
+    showYear(year);
+    say('file', '');
+    say('pick', found.length ? '' : "We didn't find any trips in this file. Try another one.");
+    go('pick');
+  }
+
+  function useRecap() {
+    const { trip, ...info } = buildRecap(history, places, [...picked], { year });
+    if (trip.stops.length < 2) {
+      say('pick', 'These trips are too short for a video. Pick some more.', true);
+      return;
+    }
+    onTrip(trip, { ...info, recap: true });
   }
 
   function count() {
     say('pick', '');
     const n = picked.size;
     useButton.disabled = !n;
+    if (recap) {
+      const all = list.querySelector('.tli-all input');
+      if (all) [all.checked, all.indeterminate] = [n === trips.length, n > 0 && n < trips.length];
+      useButton.textContent = n ? `Make a video of ${n} ${n === 1 ? 'trip' : 'trips'}` : 'Pick a trip first';
+      return;
+    }
     useButton.textContent = n > 1 ? `Use ${n} trips` : n ? 'Use this trip' : 'Pick a trip first';
   }
 
@@ -175,6 +262,7 @@ export function mountImporter(element, { onTrip }) {
       });
       if (mine !== turn) return;
       [history, places, shown] = [read, towns, AT_ONCE];
+      if (recap) return startRecap();
       trips = suggestTrips(history, places);
       picked = new Set(trips.length === 1 ? trips : []);
       const range = dateRange(history);
@@ -199,6 +287,7 @@ export function mountImporter(element, { onTrip }) {
     turn++;
     history = null;
     trips = [];
+    found = [];
     say('file', '');
     say('pick', '');
     go('file');
@@ -206,8 +295,8 @@ export function mountImporter(element, { onTrip }) {
 
   $('[data-do=choose]').onclick = () => input.click();
   $('[data-do=back]').onclick = reset;
-  useButton.onclick = use;
-  $('[data-do=more]').onclick = () => {
+  useButton.onclick = recap ? useRecap : use;
+  if (moreButton) moreButton.onclick = () => {
     const from = shown;
     shown += 10;
     drawTrips();
@@ -227,7 +316,7 @@ export function mountImporter(element, { onTrip }) {
     drop.classList.remove('tli-over');
     if (e.dataTransfer.files.length) open([...e.dataTransfer.files]);
   };
-  form.onsubmit = (e) => {
+  if (form) form.onsubmit = (e) => {
     e.preventDefault();
     let [from, to] = [form.elements.from.value, form.elements.to.value];
     if (from > to) [from, to] = [to, from];

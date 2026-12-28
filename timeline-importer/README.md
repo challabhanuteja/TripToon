@@ -10,6 +10,7 @@ Run the tests with `node --test`.
 | `importer-ui.js`, `importer.css` | `mountImporter(element, { onTrip })`: choose a file, then pick one or more trips, or your own days |
 | `timeline-read.js` | `readTimeline(files)`: reads Android, iPhone and older Takeout files, and Takeout zips |
 | `timeline-trip.js` | `suggestTrips(history, places)` finds trips away from home, `buildTrips(...)` joins the chosen ones into one |
+| `recap.js` | `buildRecap(history, places, ranges, { year })` joins a year of trips into one with chapters. `mountImporter(element, { onTrip, recap: true })` shows it |
 | `trip.js` | Edits a trip: add, remove, move, rename or merge stops, change vehicles |
 | `places.js`, `places.csv` | Finds towns by name or position, offline |
 | `samples/` | Made-up files, written by `tools/make-samples.mjs` |

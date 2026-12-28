@@ -47,7 +47,8 @@ export function dateRange(history) {
 const dwell = (v) => v.end - v.start;
 
 // Where someone lives can change over the years, so look at each quarter on its own.
-function homeFinder(visits) {
+// `sure` on the answer is false when the file never shows a real home, only a longest stay.
+export function homeFinder(visits) {
   const quarters = new Map();
   const quarterOf = (v) => {
     const d = new Date(v.start);
@@ -71,7 +72,7 @@ function homeFinder(visits) {
     // A week or less in one place could be a holiday, so don't call it home.
     if (top.home || top.time > 7 * DAY) homes.set(q, top.best);
   }
-  return (v) => homes.get(quarterOf(v)) || longest.best;
+  return Object.assign((v) => homes.get(quarterOf(v)) || longest.best, { sure: homes.size > 0 });
 }
 
 /**
@@ -294,12 +295,8 @@ export function buildTrip(history, places, { from, to, size = 'normal', title, m
 /** Stops to share out when several trips go in one video. */
 export const TOTALS = { few: 10, normal: 15, many: 20 };
 
-/**
- * Builds one trip out of several date ranges, in date order. Ranges that touch are treated as one.
- * @param {{ from, to, name? }[]} ranges
- * @returns {{ trip, namesMissing: boolean, from, to, count }} count: how many trips went in
- */
-export function buildTrips(history, places, ranges, { size = 'normal' } = {}) {
+/** Puts date ranges in order. Ranges that touch become one: { from, to, names }. */
+export function mergeRanges(ranges) {
   const merged = [];
   for (const r of [...ranges].sort((a, b) => (a.from < b.from ? -1 : 1))) {
     const last = merged.at(-1);
@@ -308,6 +305,16 @@ export function buildTrips(history, places, ranges, { size = 'normal' } = {}) {
       if (r.name && !last.names.includes(r.name)) last.names.push(r.name);
     } else merged.push({ from: r.from, to: r.to, names: r.name ? [r.name] : [] });
   }
+  return merged;
+}
+
+/**
+ * Builds one trip out of several date ranges, in date order. Ranges that touch are treated as one.
+ * @param {{ from, to, name? }[]} ranges
+ * @returns {{ trip, namesMissing: boolean, from, to, count }} count: how many trips went in
+ */
+export function buildTrips(history, places, ranges, { size = 'normal' } = {}) {
+  const merged = mergeRanges(ranges);
   const many = merged.length > 1;
   // Each trip needs 3: home, somewhere, home. The homes in between are shared.
   const most = many ? Math.max(3, Math.min(SIZES[size].max, Math.floor(TOTALS[size] / merged.length) + 1)) : undefined;
