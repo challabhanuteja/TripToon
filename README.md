@@ -82,7 +82,7 @@ end of every video. The title, picture and links shown when your page is shared 
 | `js/sea.js` | Finds a way over the sea for boats |
 | `js/search.js` | Online place search |
 | `js/mapstyle.js` | Map colours |
-| `js/sound.js` | The sound of each vehicle, for the preview and the video. Most are made in code; the recordings in `sounds/` are public domain |
+| `js/sound.js` | The sound of each vehicle, for the preview and the video. The recordings in `sounds/` are public domain |
 | `js/exporter.js` | Saves the MP4 frame by frame with WebCodecs |
 | `images/` | Icon, share picture and the demo above |
 | `timeline-importer/` | Google Maps Timeline importer, offline town search, trip editing |
