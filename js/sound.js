@@ -1,79 +1,143 @@
-// The sound of every vehicle: short public domain recordings, in sounds/ (sounds/README.md
-// says where they come from).
+// The sound of every vehicle. Car, bus and bicycle are made from maths, right here. The others
+// are short public domain recordings, in sounds/ (sounds/README.md says where they come from).
 // The preview and the saved video use the same Mixer, so they sound the same.
 
-/** Lets only the part of a sound above a pitch through. */
-function high(x, freq, rate) {
-  const w = Math.PI * 2 * freq / rate, c = Math.cos(w), a = Math.sin(w) / 1.4, y = new Float32Array(x.length);
+const RATE = 44100, TAU = Math.PI * 2;
+
+// ---------- building blocks ----------
+// Loops must join up without a click. Every wave fits a whole number of times into
+// its loop, and filters run around the loop twice so the end flows into the start.
+const seconds = s => new Float32Array(Math.round(s * RATE));
+function random(seed) {
+  return () => { seed = (seed + 0x6d2b79f5) | 0; let t = Math.imul(seed ^ (seed >>> 15), 1 | seed); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
+}
+const noise = (length, seed = 1) => { const r = random(seed); return seconds(length).map(() => r() * 2 - 1); };
+function filter(type, x, freq, q = 0.7, rate = RATE) {
+  const w = TAU * freq / rate, c = Math.cos(w), a = Math.sin(w) / (2 * q), a0 = 1 + a;
+  const [b0, b1, b2] = type === 'low' ? [(1 - c) / 2, 1 - c, (1 - c) / 2] : type === 'high' ? [(1 + c) / 2, -1 - c, (1 + c) / 2] : [a, 0, -a];
+  const y = new Float32Array(x.length);
   let x1 = 0, x2 = 0, y1 = 0, y2 = 0;
-  for (let i = 0; i < x.length; i++) {
-    const v = ((1 + c) / 2 * (x[i] - 2 * x1 + x2) + 2 * c * y1 - (1 - a) * y2) / (1 + a);
-    x2 = x1; x1 = x[i]; y2 = y1; y1 = v; y[i] = v;
+  for (let pass = 0; pass < 2; pass++) {
+    for (let i = 0; i < x.length; i++) {
+      const v = (b0 * x[i] + b1 * x1 + b2 * x2 + 2 * c * y1 - (1 - a) * y2) / a0;
+      x2 = x1; x1 = x[i]; y2 = y1; y1 = v; y[i] = v;
+    }
   }
   return y;
+}
+const low = (x, f, q) => filter('low', x, f, q), high = (x, f, q) => filter('high', x, f, q), band = (x, f, q) => filter('band', x, f, q);
+/** Adds sounds together: mix([sound, loudness], ...). Each one is first brought to the same loudness. */
+function mix(...parts) {
+  const out = new Float32Array(Math.max(...parts.map(([x]) => x.length)));
+  for (const [x, gain] of parts) {
+    const k = gain / Math.max(1e-6, Math.sqrt(x.reduce((s, v) => s + v * v, 0) / x.length));
+    for (let i = 0; i < x.length; i++) out[i] += x[i] * k;
+  }
+  return out;
+}
+/** Adds a short sound at a moment of a loop, running on past the end into the start. */
+function put(loop, at, length, sound) {
+  const start = Math.round(at * RATE), n = Math.round(length * RATE);
+  for (let i = 0; i < n; i++) loop[(start + i) % loop.length] += sound(i / RATE);
+}
+/** An engine: `beats` little bangs around the loop. `uneven` makes it lumpy, `weak` softens every second bang, `grit` adds hiss to each bang. */
+function engine(length, beats, { fade, grit = 0.3, uneven = 0.15, swing = 0, weak = 1, seed = 7 }) {
+  const x = seconds(length), r = random(seed);
+  for (let b = 0; b < beats; b++) {
+    const loud = (1 + (r() * 2 - 1) * uneven) * (b % 2 ? weak : 1), late = b % 2 ? swing : 0;
+    put(x, (b + late) * length / beats, fade * 6, t => loud * Math.exp(-t / fade) * (1 - Math.exp(-t / 0.0007)) * (1 - grit + grit * (r() * 2 - 1)));
+  }
+  return high(x, 40);
+}
+/** A horn: a few notes together, each with its overtones. */
+function horn(length, notes, { bright = 0.6, beeps = [[0, length]], attack = 0.02, wobble = 0 }) {
+  const x = seconds(length);
+  for (const [from, till] of beeps) {
+    for (let i = Math.round(from * RATE); i < Math.min(x.length, till * RATE); i++) {
+      const t = i / RATE, shape = Math.min(1, (t - from) / attack, (till - t) / (attack * 2.5));
+      for (const f of notes) for (let h = 1; h <= 9; h++) x[i] += shape * bright ** (h - 1) * Math.sin(TAU * f * h * t + wobble * Math.sin(TAU * 5 * t));
+    }
+  }
+  return x;
 }
 
 // ---------- the nine vehicles ----------
 // `loop` plays while it moves. `hello` plays once as it sets off, `bye` as it stops.
+// `files` are recordings that take the place of a made-up loop or hello.
 // `rate` is the loop's speed when it starts and at full speed, so engines rev up.
-// `loud` is for the loop, `call` for the horn or bell.
+// Phone speakers can't play deep sounds, so every engine also has a middle part.
 export const SOUNDS = {
-  car: {                                      // a car driving along, and its horn
-    rate: [0.75, 1.15], loud: 0.9, call: 0.8,
-    loop: () => new URL('../sounds/car.wav', import.meta.url),
-    hello: () => new URL('../sounds/car-horn.wav', import.meta.url),
+  car: {
+    rate: [0.72, 1.1], loud: 0.8,
+    loop: () => { const e = engine(2, 176, { fade: 0.0022, grit: 0.1, uneven: 0.08 }), air = noise(2, 3); return mix([band(e, 210, 0.8), 0.8], [band(e, 760, 1), 0.6], [band(air, 850, 0.6), 0.4]); },
+    hello: () => horn(0.5, [415, 523], { beeps: [[0, 0.13], [0.21, 0.42]], attack: 0.008 }),
   },
   bike: {                                       // a single-cylinder engine ticking over, then revving up
     rate: [0.85, 1.4], loud: 1.1,
-    loop: () => new URL('../sounds/motorbike.wav', import.meta.url),
+    files: { loop: () => new URL('../sounds/motorbike.wav', import.meta.url) },
   },
   auto: {                                       // an auto rickshaw on the street, and its horn
     rate: [0.8, 1.3], loud: 0.9, call: 0.7,
-    loop: () => new URL('../sounds/auto.wav', import.meta.url),
-    hello: () => new URL('../sounds/auto-horn.wav', import.meta.url),
+    files: { loop: () => new URL('../sounds/auto.wav', import.meta.url), hello: () => new URL('../sounds/auto-horn.wav', import.meta.url) },
   },
-  bus: {                                      // a big diesel, an Indian bus's musical horn, and the air brake
-    rate: [0.9, 1.5], loud: 0.9, call: 0.75,
-    loop: () => new URL('../sounds/bus.wav', import.meta.url),
-    hello: () => new URL('../sounds/bus-horn.wav', import.meta.url),
-    bye: () => new URL('../sounds/bus-brake.wav', import.meta.url),
+  bus: {                                        // a big diesel: rumble, clatter and a little whistle
+    rate: [0.66, 1.05], loud: 0.95,
+    loop: () => {
+      const e = engine(2, 74, { fade: 0.005, grit: 0.35, uneven: 0.2, seed: 5 }), whistle = seconds(2).map((_, i) => Math.sin(TAU * 1450 * i / RATE));
+      return mix([band(e, 110, 0.9), 0.6], [band(e, 390, 1), 0.9], [band(e, 1900, 1.4), 0.25], [whistle, 0.1]);
+    },
+    hello: () => horn(0.75, [233, 294], { bright: 0.7, beeps: [[0, 0.22], [0.32, 0.7]], attack: 0.03 }),
+    bye: () => high(noise(0.45, 37), 2200).map((v, i) => { const t = i / RATE; return v * Math.min(1, t / 0.012) * Math.exp(-t / 0.11) * (1 - t / 0.45); }),   // the air brake: pssht
   },
   train: {                                    // clickety-clack over the rail joints, and a horn
     rate: [0.75, 1.15], loud: 1,
-    loop: () => new URL('../sounds/train.wav', import.meta.url),
-    hello: () => new URL('../sounds/train-horn.wav', import.meta.url),
+    files: {
+      loop: () => new URL('../sounds/train.wav', import.meta.url),
+      hello: () => new URL('../sounds/train-horn.wav', import.meta.url),
+    },
   },
   plane: {                                    // the roar of a jet taking off
     rate: [0.7, 1.05], loud: 0.85,
-    loop: () => new URL('../sounds/plane.wav', import.meta.url),
+    files: {
+      loop: () => new URL('../sounds/plane.wav', import.meta.url),
+    },
   },
   boat: {                                     // a motorboat on a river, and a ship's horn
     rate: [0.75, 1.1], loud: 0.95,
-    loop: () => new URL('../sounds/boat.wav', import.meta.url),
-    hello: () => new URL('../sounds/boat-horn.wav', import.meta.url),
+    files: {
+      loop: () => new URL('../sounds/boat.wav', import.meta.url),
+      hello: () => new URL('../sounds/boat-horn.wav', import.meta.url),
+    },
   },
-  bicycle: {                                  // the tick-tick of the back wheel, and a bell
-    rate: [0.65, 1], loud: 0.55, call: 0.6,
-    loop: () => new URL('../sounds/bicycle.wav', import.meta.url),
-    hello: () => new URL('../sounds/bicycle-bell.wav', import.meta.url),
+  bicycle: {                                    // the tick-tick of the back wheel, and a breeze
+    rate: [0.6, 1], loud: 0.45, call: 0.6,
+    loop: () => {
+      const r = random(23), ticks = seconds(2);
+      for (let k = 0; k < 28; k++) { const loud = 0.75 + r() * 0.25; put(ticks, k * 2 / 28, 0.03, t => loud * (Math.sin(TAU * 2900 * t) + 0.7 * Math.sin(TAU * 4700 * t) + 0.5 * (r() * 2 - 1)) * Math.exp(-t / 0.0035)); }
+      return mix([ticks, 1], [band(noise(2, 29), 600, 0.5), 0.3]);
+    },
+    hello: () => {                              // ring-ring
+      const x = seconds(1.3);
+      for (const start of [0, 0.36]) for (let k = 0; k < 7; k++) for (const [f, loud, fade] of [[2130, 1, 0.22], [3480, 0.5, 0.12], [5350, 0.25, 0.07]]) put(x, start + k * 0.034, 0.5, t => loud * Math.sin(TAU * f * t) * Math.exp(-t / fade) * (1 - t / 0.5) * Math.min(1, t / 0.003));
+      return x;
+    },
   },
   walk: {                                       // real shoes on a hard floor
     rate: [0.95, 1], loud: 0.8,
-    loop: () => new URL('../sounds/footsteps.wav', import.meta.url),
+    files: { loop: () => new URL('../sounds/footsteps.wav', import.meta.url) },
   },
 };
 
 // ---------- playing ----------
 const made = new Map(), files = new Map();
-const PARTS = ['loop', 'hello', 'bye'], parts = kind => PARTS.filter(part => SOUNDS[kind]?.[part]);
-const has = kind => parts(kind).every(part => files.has(`${kind} ${part}`));
+const has = kind => Object.keys(SOUNDS[kind].files || {}).every(part => files.has(`${kind} ${part}`));
 /** Fetches the recordings these vehicles need. A vehicle without its recording stays silent, and it is tried again next time. */
 export async function load(kinds) {
-  await Promise.all([...new Set(kinds)].flatMap(kind => parts(kind).map(async part => {
+  await Promise.all([...new Set(kinds)].flatMap(kind => Object.entries(SOUNDS[kind]?.files || {}).map(async ([part, url]) => {
     const key = `${kind} ${part}`;
     if (files.has(key)) return;
     try {
-      const reply = await fetch(SOUNDS[kind][part]());
+      const reply = await fetch(url());
       if (!reply.ok) throw new Error(`${reply.status}`);
       // The files are plain 16-bit, one channel, with the usual 44 bytes in front.
       const bytes = await reply.arrayBuffer();
@@ -81,13 +145,14 @@ export async function load(kinds) {
     } catch (e) { console.warn(`No sound for ${key}`, e); }
   })));
 }
+const PARTS = ['loop', 'hello', 'bye'], owns = (kind, part) => Boolean(SOUNDS[kind][part] || SOUNDS[kind].files?.[part]);
 /** The finished samples of a loop, hello or bye and their rate, made the first time they are needed. */
 export function samples(kind, part) {
   const key = `${kind} ${part}`;
   if (!made.has(key)) {
-    const sound = SOUNDS[kind], { x, rate } = files.get(key), level = 0.085 * (part === 'loop' ? sound.loud : part === 'bye' ? 0.5 : sound.call ?? 1);
+    const sound = SOUNDS[kind], { x, rate } = files.get(key) || { x: sound[part](), rate: RATE }, level = 0.085 * (part === 'loop' ? sound.loud : part === 'bye' ? 0.5 : sound.call ?? 1);
     // Set the loudness by what a phone speaker can play.
-    const heard = high(x, 300, rate), strength = Math.sqrt(heard.reduce((s, v) => s + v * v, 0) / heard.length);
+    const heard = filter('high', x, 300, 0.7, rate), strength = Math.sqrt(heard.reduce((s, v) => s + v * v, 0) / heard.length);
     const all = Math.sqrt(x.reduce((s, v) => s + v * v, 0) / x.length), k = level / (strength * 0.7 + all * 0.3);
     made.set(key, { rate, x: x.map(v => Math.tanh(v * k)) });
   }
@@ -121,10 +186,10 @@ class Mixer {
     if (kind !== this.kind) {
       if (this.kind) {
         this.set(this.voices.get(this.kind), 0, when);
-        if (vehicle && SOUNDS[this.kind].bye) this.once(this.kind, 'bye', when);
+        if (vehicle && owns(this.kind, 'bye')) this.once(this.kind, 'bye', when);
       }
       // Say hello when setting off, but not when someone presses Play halfway.
-      if (kind && vehicle.moving < 0.6 && SOUNDS[kind].hello) this.once(kind, 'hello', when);
+      if (kind && vehicle.moving < 0.6 && owns(kind, 'hello')) this.once(kind, 'hello', when);
       this.kind = kind;
     }
     if (!kind) return;
@@ -159,7 +224,7 @@ export class LiveSound {
       try { this.mixer = new Mixer(new AudioContext()); } catch { return; }         // no sound on this device: play the picture
     }
     this.mixer.ctx.resume().catch(() => {});
-    load(kinds).then(() => [...new Set(kinds)].filter(k => SOUNDS[k] && has(k)).forEach((k, i) => setTimeout(() => parts(k).forEach(part => samples(k, part)), 60 * (i + 1))));
+    load(kinds).then(() => [...new Set(kinds)].filter(k => SOUNDS[k] && has(k)).forEach((k, i) => setTimeout(() => PARTS.filter(part => owns(k, part)).forEach(part => samples(k, part)), 60 * (i + 1))));
   }
   follow(vehicle) { if (this.mixer?.ctx.state === 'running') this.mixer.follow(vehicle, this.mixer.ctx.currentTime); }
   stop() { this.mixer?.stop(this.mixer.ctx.currentTime); }
