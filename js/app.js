@@ -3,7 +3,7 @@ import * as maplibregl from '../vendor/maplibre-gl.mjs';
 import { SITE_NAME } from '../config.js';
 import { nearestPlace, plain, searchPlaces, similarPlaces } from '../timeline-importer/places.js';
 import { addStop, emptyTrip, mergeStop, moveStop, removeStop, setVehicle, updateStop } from '../timeline-importer/trip.js';
-import { canSave, saveVideo } from './exporter.js';
+import { QUALITIES, TOO_LONG, canSave, guess, saveVideo } from './exporter.js';
 import { SHAPES, buildFilm } from './film.js';
 import { km } from './geo.js';
 import { mapStyle } from './mapstyle.js';
@@ -401,18 +401,46 @@ function shapes() {
   }));
 }
 
+// ---------- video options ----------
+// One line of choices: a label, some buttons and, if useful, a short note.
+function optionRow(label, choices, current, onPick, note = '') {
+  return el('div', { className: 'option' }, el('b', {}, label),
+    el('div', { className: 'shapes', aria: { role: 'group', label } }, ...choices.map(([id, text]) =>
+      el('button', { data: { key: `${label}-${id}` }, aria: { pressed: String(id === current) }, onclick: () => { onPick(id); options(); focusOn(`${label}-${id}`); } }, text))),
+    note ? el('p', {}, note) : null);
+}
+const minutes = s => { const m = Math.max(2, Math.round(s / 60)); return `about ${m} minutes`; };
+let quality = 'auto', speed = 0;
+try { const q = localStorage.getItem('triptoon-quality'); if (QUALITIES[q]) quality = q; speed = +localStorage.getItem('triptoon-speed') || 0; } catch { /* private mode */ }
+const keep = (key, value) => { try { localStorage.setItem(key, value); } catch { /* private mode */ } };
+function setQuality(q) { quality = q; keep('triptoon-quality', q); }
+function options() {
+  const wait = film && speed && quality !== 'auto' ? guess(film, quality, speed) : 0;
+  $('option-rows').replaceChildren(
+    optionRow('Quality', [['auto', 'Auto'], ...Object.keys(QUALITIES).map(q => [q, `${q}p`])], quality, setQuality,
+      quality === 'auto' ? 'Auto picks the best quality that saves quickly on your device.' : wait > TOO_LONG ? `Saving may take ${minutes(wait)} on this device. Auto is quicker.` : 'A bigger number looks sharper and takes longer to save.'));
+}
+$('options').ontoggle = () => { options(); if ($('options').open) $('options').parentElement.scrollIntoView({ block: 'nearest' }); };
+
 // ---------- saving the video ----------
-$('make').onclick = async () => {
+$('make').onclick = () => make(quality);
+async function make(wanted) {
   if (!film || busy) return;
   if (!canSave()) return open('This browser can’t save videos', [el('p', {}, 'Open this page in an up-to-date Chrome, Edge or Safari and try again. Your places are kept on this device, so you will need to add them again there.')]);
   const stopper = new AbortController(), fill = el('i'), words = el('p', { aria: { live: 'off' } }, 'Getting the map ready…'), film0 = film;
-  open('Making your video', [el('div', { className: 'bar' }, fill), words, el('p', {}, 'Keep this page open until it’s done.'), el('div', { className: 'row' }, el('button', { className: 'btn plain', onclick: () => dialog.close() }, 'Stop'))], { closed: () => stopper.abort() });
+  let hurry = false;
+  const warning = el('div', { hidden: true, aria: { role: 'status' } });
+  open('Making your video', [el('div', { className: 'bar' }, fill), words, warning, el('p', {}, 'Keep this page open until it’s done.'), el('div', { className: 'row' }, el('button', { className: 'btn plain', onclick: () => dialog.close() }, 'Stop'))], { closed: () => stopper.abort() });
   busy = true; buttons();
   let result = null, problem = null, most = 0;
   try {
     result = await saveVideo(stage, film0, {
-      signal: stopper.signal,
-      onProgress: ({ step, part, left }) => {
+      signal: stopper.signal, quality: wanted,
+      onProgress: ({ step, part, left, slow }) => {
+        if (slow && warning.hidden) {
+          warning.replaceChildren(el('p', {}, `${wanted}p will take ${minutes(slow)} on this device.`), el('button', { className: 'btn main', onclick: () => { hurry = true; dialog.close(); } }, 'Use Auto, it’s quicker'));
+          warning.hidden = false;
+        }
         // Fetching the map is the first tenth of the bar.
         most = Math.max(most, step === 'map' ? part * 10 : 10 + part * 90);
         fill.style.width = `${most}%`;
@@ -424,11 +452,13 @@ $('make').onclick = async () => {
   onClose = null;
   if (dialog.open) dialog.close();
   layout(); show();
+  if (hurry) return make('auto');
   if (stopper.signal.aborted) return;
   if (problem) { console.error(problem); return open('The video didn’t work this time', [el('p', {}, problem.message === 'no-encoder' ? 'This browser can’t make this kind of video. Try an up-to-date Chrome, Edge or Safari.' : 'Check your internet, close other tabs and try again.')]); }
   const fileName = `${(trip.title || 'my-trip').trim().toLowerCase().replace(/[^\p{L}\p{M}\p{N}]+/gu, '-').replace(/^-|-$/g, '') || 'my-trip'}.mp4`;
-  showVideo(result, fileName);
-};
+  speed = result.speed; keep('triptoon-speed', speed); options();
+  showVideo({ ...result, auto: wanted === 'auto' }, fileName);
+}
 function showVideo(result, fileName) {
   let saved = false;
   const url = URL.createObjectURL(result.blob), file = new File([result.blob], fileName, { type: 'video/mp4' });
@@ -438,7 +468,7 @@ function showVideo(result, fileName) {
     el('div', { className: 'row' },
       share ? el('button', { className: 'btn plain', onclick: () => navigator.share({ files: [file] }).then(() => { saved = true; }, () => {}) }, 'Share') : null,
       el('button', { className: 'btn main', onclick: e => { el('a', { href: url, download: fileName }).click(); saved = true; e.currentTarget.textContent = 'Saved. Look in your downloads'; } }, 'Save video')),
-    result.side < 1080 ? el('p', {}, `This video is ${result.side}p, so you didn’t have to wait long.`) : null,
+    result.auto && result.side < 1080 ? el('p', {}, `This video is ${result.side}p, so you didn’t have to wait long.`) : null,
   ].filter(Boolean), { keep: true, closed: () => {
     setTimeout(() => URL.revokeObjectURL(url), 60000);
     if (!saved) toast('Your video isn’t saved yet', 'Open it again', () => showVideo(result, fileName));
@@ -449,7 +479,7 @@ function showVideo(result, fileName) {
 $('brand').textContent = SITE_NAME;
 // In January and February people look back at the year before.
 $('recap').textContent = `Make my ${new Date().getFullYear() - (new Date().getMonth() < 2 ? 1 : 0)} recap`;
-buttons(); shapes(); render();
+buttons(); shapes(); options(); render();
 stage.ready.then(() => { rebuild(false); fetchRoads(); });
 document.fonts.load('700 20px "Baloo 2"').then(() => document.fonts.load('800 20px "Baloo 2"')).then(() => { if (!playing) stage.onmap(); });
 window.mapAnimator = { setTrip, getTrip: () => structuredClone(trip), stage, get film() { return film; }, seek(t) { pause(); time = t; stage.draw(film, t); tick(); } };

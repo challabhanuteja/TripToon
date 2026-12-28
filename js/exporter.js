@@ -10,10 +10,17 @@ const LEVELS = [
   { side: 540, fps: 24, cost: 0.24 },
   { side: 540, fps: 15, cost: 0.1, map: 0.7 },     // only for computers without a working graphics card
 ];
+// What people can pick themselves. These never change size on their own.
+export const QUALITIES = { 540: { side: 540, fps: 30, cost: 0.28 }, 720: LEVELS[1], 1080: LEVELS[0] };
 const GOAL = 80;                 // seconds for the whole save
 const LIMIT = 108;               // the slowest computers may use this much
 const MAP_WAIT = 25;             // of which at most this long fetching the map
 const LATE = 10;                 // and at most this long waiting for late pieces while drawing
+
+export const TOO_LONG = 120;       // seconds; past this, people are warned
+
+// How long a save would take, from how fast this computer drew the last one (see `speed` below).
+export const guess = (film, quality, speed) => 10 + film.duration * QUALITIES[quality].fps * QUALITIES[quality].cost * speed;
 
 export const canSave = () => 'VideoEncoder' in window;
 const now = () => performance.now() / 1000;
@@ -39,18 +46,19 @@ async function fetchMap(stage, film, { onProgress, signal }) {
   } finally { stage.map.setPixelRatio(stage.ratio); }
 }
 
-export async function saveVideo(stage, film, { onProgress, signal }) {
+// quality: 'auto', or one of QUALITIES.
+export async function saveVideo(stage, film, { onProgress, signal, quality = 'auto' }) {
   const mb = await import('../vendor/mediabunny.min.mjs');
   const wasRatio = stage.ratio, started = now();
   const lock = await navigator.wakeLock?.request('screen').catch(() => null);
   try {
     onProgress?.({ step: 'map', part: 0 });
     await fetchMap(stage, film, { onProgress, signal });
-    let level = 0;
+    let level = QUALITIES[quality] || LEVELS[0];
     const patience = { left: LATE };
     for (;;) {
-      const r = await attempt(mb, stage, film, level, { onProgress, signal, started, patience });
-      if (r.blob) return { ...r, side: LEVELS[level].side, seconds: now() - started };
+      const r = await attempt(mb, stage, film, level, { onProgress, signal, started, patience, fixed: Boolean(QUALITIES[quality]) });
+      if (r.blob) return { ...r, side: level.side, seconds: now() - started };
       level = r.next;
     }
   } finally {
@@ -60,13 +68,13 @@ export async function saveVideo(stage, film, { onProgress, signal }) {
   }
 }
 
-async function attempt(mb, stage, film, level, { onProgress, signal, started, patience }) {
-  const { side, fps } = LEVELS[level];
+async function attempt(mb, stage, film, level, { onProgress, signal, started, patience, fixed }) {
+  const { side, fps } = level, place = LEVELS.indexOf(level);
   let output = null;
   try {
     stage.resize(film.size, side / Math.min(...film.size));
     stage.held = null;
-    if (LEVELS[level].map) stage.map.setPixelRatio(stage.ratio * LEVELS[level].map);
+    if (level.map) stage.map.setPixelRatio(stage.ratio * level.map);
     const { width, height } = stage.canvas, bitrate = Math.round(9e6 * (side / 1080) ** 1.5);
     const codec = await mb.getFirstEncodableVideoCodec(['avc', 'hevc', 'vp9', 'av1'], { width, height, bitrate });
     if (!codec) throw new Error('no-encoder');
@@ -75,8 +83,8 @@ async function attempt(mb, stage, film, level, { onProgress, signal, started, pa
     output.addVideoTrack(source, { frameRate: fps });
     await output.start();
     const total = Math.round(film.duration * fps), t0 = now();
-    const last = level === LEVELS.length - 1;
-    let waited = 0, check = 3, skip = 1;
+    const last = place === LEVELS.length - 1;
+    let waited = 0, check = 3, skip = 1, slow = null;
     for (let i = 0; i < total; i++) {
       signal?.throwIfAborted();
       const t = i / fps, f = film.at(t), still = f.still !== undefined ? f.still : f.scene === 'stop' ? f.stop : f.scene === 'end' ? -1 : null;
@@ -100,20 +108,23 @@ async function attempt(mb, stage, film, level, { onProgress, signal, started, pa
       if (spent - waited > check) {
         check += 7;
         const room = Math.max(15, (last ? LIMIT : GOAL) - (now() - started));
-        if (left > room * 1.1) {
+        if (fixed) slow = now() - started + left > TOO_LONG ? now() - started + left : null;
+        else if (left > room * 1.1) {
           if (last) skip = Math.min(3, skip + 1);
           else {
-            let to = LEVELS.findIndex((l, n) => n > level && l.cost / LEVELS[level].cost * left * total / (total - i) < room);
+            let to = LEVELS.findIndex((l, n) => n > place && l.cost / level.cost * left * total / (total - i) < room);
             if (to < 0) to = LEVELS.length - 1;
             // Starting over only pays off early on.
-            if (i < total * 0.35) { await output.cancel(); return { next: to }; }
+            if (i < total * 0.35) { await output.cancel(); return { next: LEVELS[to] }; }
           }
         }
       }
-      if (i % 5 === 0) onProgress?.({ step: 'draw', part: (i + 1) / total, left: spent > 4 ? left : null });
+      if (i % 5 === 0) onProgress?.({ step: 'draw', part: (i + 1) / total, left: spent > 4 ? left : null, slow });
     }
     await output.finalize();
-    return { blob: new Blob([output.target.buffer], { type: 'video/mp4' }), codec };
+    // Seconds this computer needs for one full-size frame.
+    const speed = (now() - t0 - waited) / total / level.cost;
+    return { blob: new Blob([output.target.buffer], { type: 'video/mp4' }), codec, speed };
   } catch (e) {
     if (output && !['finalized', 'canceled'].includes(output.state)) await output.cancel().catch(() => {});
     throw e;
