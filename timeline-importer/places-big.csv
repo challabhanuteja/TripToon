@@ -811,6 +811,7 @@ Wuwei,37.927,102.632,493
 Lanzhou,36.057,103.840,2628
 Jinchang,38.501,102.194,144
 Baiyin,36.547,104.170,189
+Dunhuang,40.167,94.683,186
 #CN,Guangdong
 Zhaoqing,23.049,112.461,362
 Zhanjiang,21.281,110.343,638
@@ -2237,6 +2238,7 @@ Bhimavaram,16.541,81.523,143
 Anantapur,14.678,77.608,240,anantapuramu
 Adoni,15.628,77.275,164
 Gajuwaka,17.700,83.217,259
+Amaravati,16.514,80.516,103
 #IN,Assam
 Silchar,24.827,92.798,152
 Guwahati,26.184,91.746,899,gauhati|gowhati
@@ -2263,6 +2265,7 @@ Bettiah,26.802,84.503,127
 Begusarai,25.419,86.134,103
 Bagaha,27.099,84.090,104
 Arrah,25.556,84.663,224
+Sasaram,24.949,84.016,147
 #IN,Chandigarh
 Chandigarh,30.736,76.788,961
 #IN,Chhattisgarh
@@ -2273,6 +2276,7 @@ Korba,22.346,82.696,419
 Durg,21.191,81.276,255
 Bilaspur,22.080,82.155,283
 Bhilai,21.209,81.428,625
+Chirmiri,23.191,82.353,101
 #IN,Delhi
 New Delhi,28.636,77.224,318,nai dilli
 Narela,28.853,77.093,800
@@ -2343,6 +2347,7 @@ Hazaribagh,23.992,85.362,140
 Dhanbad,23.802,86.443,220
 Chas,23.636,86.167,112
 Bokaro,23.787,85.956,419,bokaro steel city
+Deoghar,24.490,86.699,203,baidyanath dham
 #IN,Karnataka
 Yelahanka,13.101,77.596,116
 Udupi,13.335,74.746,165,udipi
@@ -2370,6 +2375,7 @@ Bellary,15.142,76.924,337,ballari
 Belgaum,15.852,74.504,429,belagaum|belagavi|belgavi
 Bengaluru,12.972,77.594,5104,bangalore|bangaluru|banglore|bengalooru
 Gadag-Betageri,15.417,75.617,173
+Dharwad,15.459,75.008,380,dharwar
 #IN,Kerala
 Thiruvananthapuram,8.486,76.949,784,thiruvanandapuram|tiruvananthapuram|trivandrum|tvm
 Thrissur,10.517,76.217,325,thrissoor|trichur|trissur
@@ -2451,6 +2457,9 @@ Akola,20.710,76.998,429
 Ahmadnagar,19.095,74.738,367,ahilya nagar|ahilyanagar|ahmednagar
 Achalpur,21.257,77.510,111
 Airoli,19.151,72.996,100
+Navi Mumbai,19.037,73.016,1120,new mumbai|vashi
+Beed,18.989,75.756,147,bid
+Vasai,19.366,72.816,200,vasai|vasai fort|bassein
 #IN,Manipur
 Imphal,24.808,93.944,224
 #IN,Meghalaya
@@ -2467,6 +2476,7 @@ Cuttack,20.465,85.879,580,katak|kataka
 Brahmapur,19.312,84.793,325,berhampur
 Bhubaneshwar,20.272,85.834,762,bhubaneswar|bhubneshwar|bhuvaneshwar|bhuvaneswar
 Balasore,21.493,86.933,114,baleshwar|baleswar
+Baripada,21.935,86.729,117
 #IN,Puducherry
 Puducherry,11.934,79.830,227,pondicherry|pondichery|pondy
 #IN,Punjab
@@ -2537,6 +2547,8 @@ Avadi,13.115,80.110,250
 Ambur,12.792,78.716,110
 Ambattur,13.098,80.162,341
 Thoothukudi,8.767,78.134,411,thoothukkudi|tuticorin|tuticorn
+Neyveli,11.609,79.499,179
+Srirangam,10.862,78.690,180
 #IN,Telangana
 Warangal,18.000,79.583,558,hanamkonda|hanumakonda
 Uppal Kalan,17.406,78.559,118
@@ -2619,6 +2631,7 @@ Kashipur,29.214,78.957,103
 Haridwar,29.948,78.160,186,hardwar|hari dwar
 Haldwani,29.223,79.529,139,kathgodam
 Dehra Dun,30.324,78.034,522,dehra doon|dehradoon|dehradun
+Rudrapur,28.980,79.400,155
 #IN,West Bengal
 Titagarh,22.743,88.373,128
 Shyamnagar,22.833,88.367,442
@@ -2672,6 +2685,7 @@ Nangi,22.508,88.215,441
 Jaigaon,26.848,89.376,159
 Ashoknagar Kalyangarh,22.864,88.637,111
 Kultali,21.900,88.400,188
+Bidhannagar,22.586,88.417,218,salt lake kolkata|salt lake
 #IQ,Al-Qadisiyah
 Ad Dīwānīyah,31.993,44.926,319
 #IQ,Anbar

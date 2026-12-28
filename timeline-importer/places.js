@@ -5,7 +5,12 @@ const DATA_URL = new URL('./places.csv', import.meta.url);
 const BIG_TOWNS_URL = new URL('./places-big.csv', import.meta.url); // the towns of 100,000 people or more, made by tools/build-big-places.mjs
 
 // Better known names to show.
-const SHOW_AS = { 'IN:Cochin': 'Kochi', 'IN:Kukatpalli': 'Kukatpally', 'IN:Srisailain': 'Srisailam' };
+const SHOW_AS = {
+  'IN:Cochin': 'Kochi', 'IN:Kukatpalli': 'Kukatpally', 'IN:Srisailain': 'Srisailam',
+  'IN:Seven Pagodas': 'Mahabalipuram', 'IN:Abu': 'Mount Abu', 'IN:Buddh Gaya': 'Bodh Gaya', 'IN:Naini Tal': 'Nainital', 'IN:Darjiling': 'Darjeeling', 'IN:Ajodhya': 'Ayodhya',
+  'IN:Pahlgam': 'Pahalgam', 'IN:Karsiyang': 'Kurseong', 'IN:Khajuraho Group of Monuments': 'Khajuraho', 'IN:Sravana Belgola': 'Shravanabelagola', 'IN:Kanniyakumari': 'Kanyakumari',
+  'IN:Lonavla': 'Lonavala', 'IN:Konarka': 'Konark', 'IN:Kyelang': 'Keylong', 'IN:Padam': 'Padum', 'IN:Bhim Tal': 'Bhimtal',
+};
 
 let loading = null;
 let loaded = null;
@@ -208,7 +213,7 @@ export function findPlaces(places, query, limit = 6) {
   const found = [];
   for (const p of places.list) {
     let score;
-    if (p.others?.includes(first)) score = 4;
+    if (p.others?.includes(first)) score = 5;
     else if (p.key === first || p.key === saint) score = 3;
     else if (p.key.startsWith(first) || (saint && p.key.startsWith(saint))) score = 1;
     else if (first.length > 2 && p.others?.some((o) => o.startsWith(first))) score = 1;

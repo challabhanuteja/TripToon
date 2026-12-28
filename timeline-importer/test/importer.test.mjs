@@ -300,7 +300,7 @@ test('towns however they are typed', () => {
     Lodz: /^Łódź/, Tromso: /^Tromsø/, Bialystok: /^Białystok/, "Xi'an": /^Xi/, "Cox's Bazar": /^Cox’s Bazar/, 'coxs bazar': /^Cox’s Bazar/, 'Cox’s Bazar': /^Cox’s Bazar/,
     'Winston Salem': /^Winston-Salem/, 'winston-salem': /^Winston-Salem/, 'new  york': /^New York City/, 'New York, USA': /^New York City/, 'new york, ny': /^New York City/, 'New York, U.S.A.': /^New York City/,
     'London, UK': /^London, England/, 'Dubai, UAE': /^Dubai/, 'Dallas, TX': /^Dallas, Texas/, 'London, Canada': /^London, Ontario/, 'St Petersburg': /^Saint Petersburg/, 'St. Petersburg, Florida': /Florida/,
-    Kanyakumari: /^Kanniyakumari/, 'Hyderabad, India': /Telangana/, Bengaluru: /^Bengaluru/,
+    Kanyakumari: /^Kanyakumari/, 'Hyderabad, India': /Telangana/, Bengaluru: /^Bengaluru/,
   })) assert.match(String(first(typed)), found, typed);
   assert.equal(first("'"), undefined);
   assert.equal(first('Dallas, UK'), undefined);
@@ -384,6 +384,14 @@ test('well-known other names of towns', () => {
   }
   for (const [typed, found] of Object.entries({ Goa: /^Panaji/, Simla: /^Shimla/, Ooty: /Tamil Nadu/, Manali: /Himachal/, Una: /Himachal/, Kullu: /Himachal/, calicu: /^Kozhikode/ })) assert.match(String(first(places, typed)), found, typed);
   assert.equal(findSimilar(places, 'callicut')[0].name, 'Kozhikode');
+  // Famous small places, and the famous one of several.
+  for (const line of text('tools/famous-places.csv').trim().split('\n').slice(1)) {
+    const [name, lat, , , country] = line.split(',');
+    const p = findPlaces(places, name)[0];
+    assert.deepEqual([p?.name, p?.countryCode, p?.lat], [name, country, +lat], name);
+  }
+  assert.ok(text('places.csv').trim().split('\n').every((l) => l[0] === '#' || /^[^,]+,-?\d+\.\d{3},-?\d+\.\d{3},\d+(,[^,]+)?$/.test(l)));
+  assert.equal(first(places, 'Mahabalipuram'), 'Mahabalipuram, Tamil Nadu');
   // Every name in the list leads to its town.
   for (const line of text('tools/other-names.csv').trim().split('\n').slice(1)) {
     const [typed, , country, region] = line.split(',');

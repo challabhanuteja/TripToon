@@ -1504,6 +1504,7 @@ El Calafate,-50.341,-72.277,8
 Comandante Luis Piedra Buena,-49.985,-68.915,4
 Caleta Olivia,-46.439,-67.528,36
 Río Turbio,-51.536,-72.337,7
+El Chaltén,-49.331,-72.886,2
 #AR,Santa Fe
 Villa Ocampo,-28.488,-59.355,19
 Tacuarendí,-28.413,-59.260,3
@@ -2142,6 +2143,7 @@ Altheim,48.252,13.234,4
 Attnang-Puchheim,48.008,13.717,9
 Wolfern,48.083,14.372,2
 Dürnau,47.997,13.645,3
+Hallstatt,47.562,13.649,1
 #AT,Vienna
 Vienna,48.208,16.372,1691,viena|wien
 #AT,Vorarlberg
@@ -7072,9 +7074,10 @@ Wainwright,52.835,-110.853,5
 Westlock,54.150,-113.869,5
 Wetaskiwin,52.967,-113.369,11
 Whitecourt,54.150,-115.685,9
-Jasper,52.879,-118.080,4
+Jasper,52.879,-118.080,4,jasper
 Grand Centre,54.416,-110.213,7
 Heritage Pointe,50.842,-114.005,2
+Lake Louise,51.425,-116.177,1
 #CA,British Columbia
 Abbotsford,49.058,-122.253,152
 Agassiz,49.233,-121.769,5
@@ -8113,7 +8116,7 @@ Kirchlindach,47.000,7.417,3
 Kirchberg,47.085,7.583,5
 Kehrsatz,46.910,7.471,4
 Jegenstorf,47.048,7.508,4
-Interlaken,46.684,7.866,5
+Interlaken,46.684,7.866,5,interlaken
 Ins,47.006,7.106,3
 Huttwil,47.115,7.862,5
 Hilterfingen,46.735,7.662,4
@@ -8140,6 +8143,7 @@ Aeschi b. Spiez,46.658,7.697,2
 Adelboden,46.491,7.560,4
 Aarwangen,47.238,7.769,4
 Aarberg,47.044,7.276,4
+Jungfraujoch,46.547,7.985,1
 #CH,Fribourg
 Villars-sur-Glâne,46.791,7.117,10
 Ueberstorf,46.866,7.310,2
@@ -8873,6 +8877,7 @@ Punta Arenas,-53.155,-70.911,117
 Puerto Williams,-54.934,-67.610,1
 Puerto Natales,-51.730,-72.506,20
 Porvenir,-53.296,-70.366,1
+Torres del Paine,-51.000,-73.000,1
 #CL,Santiago Metropolitan
 Talagante,-33.664,-70.927,52
 Santiago,-33.457,-70.648,4837
@@ -9212,6 +9217,7 @@ Dingxi,35.571,104.623,1
 Beidao,34.569,105.893,75
 Baiyin,36.547,104.170,189
 Longnan,33.398,104.917,1
+Dunhuang,40.167,94.683,186
 #CN,Guangdong
 Zhaoqing,23.049,112.461,362
 Zhanjiang,21.281,110.343,638
@@ -9957,6 +9963,7 @@ Chengdu,30.667,104.067,7416,chengtu
 Langzhong,31.550,105.994,61
 Jiangyou,31.767,104.717,127
 Bazhong,31.869,106.744,1
+Jiuzhaigou,33.263,104.237,5
 #CN,Tianjin
 Zhuangtou,39.658,117.292,2
 Zhongdeng,39.591,117.353,2
@@ -18187,7 +18194,7 @@ Esmeraldas,0.959,-79.654,165
 #EC,Galápagos
 Puerto Villamil,-0.955,-90.967,2
 Puerto Baquerizo Moreno,-0.902,-89.610,4
-Puerto Ayora,-0.740,-90.314,9
+Puerto Ayora,-0.740,-90.314,9,galapagos|galapagos islands
 #EC,Guayas
 Yaguachi Nuevo,-2.097,-79.695,28
 Velasco Ibarra,-1.044,-79.638,49
@@ -24290,6 +24297,7 @@ Alençon,48.435,0.093,31
 Agon-Coutainville,49.042,-1.575,3
 Agneaux,49.119,-1.106,5
 Val-de-Reuil,49.274,1.210,14
+Mont Saint Michel,48.636,-1.511,1
 #FR,Occitanie
 Vinassan,43.204,3.075,2
 Villeveyrac,43.501,3.607,2
@@ -27941,6 +27949,7 @@ Bradwell,52.574,1.700,10
 Rastrick,53.692,-1.788,11
 Saint Andrews Quay,53.727,-0.376,1
 Basford Stoke-on-Trent,53.016,-2.212,7
+Stonehenge,51.179,-1.826,1
 #GB,Northern Ireland
 Whitehead,54.754,-5.709,4
 Warrenpoint,54.101,-6.257,8
@@ -28357,6 +28366,7 @@ Westhill,57.473,-4.149,5
 Torrance,55.940,-4.210,2
 Shieldhill,55.973,-3.768,2
 Sauchen,57.187,-2.499,1
+Loch Ness,57.323,-4.424,1
 #GB,Wales
 Ystrad Mynach,51.643,-3.236,1
 Ystalyfera,51.767,-3.781,10
@@ -30410,6 +30420,7 @@ Gospić,44.546,15.375,6
 Donji Lapac,44.553,15.962,1
 Brinje,45.002,15.134,2
 Popovača,44.639,15.179,4
+Plitvice Lakes,44.881,15.616,1,plitvice
 #HR,Međimurje
 Vratišinec,46.478,16.458,2
 Sveti Martin na Muri,46.527,16.375,1
@@ -31654,6 +31665,11 @@ Legian,-8.704,115.170,10
 Lovina,-8.149,115.040,10
 Mangupura,-8.544,115.170,1
 Amlapura city,-8.449,115.606,32
+Sanur,-8.675,115.261,15,sanur
+Seminyak,-8.691,115.168,6
+Canggu,-8.648,115.138,7
+Uluwatu,-8.829,115.085,2
+Nusa Penida,-8.730,115.540,45
 #ID,Bangka–Belitung Islands
 Tanjung Pandan,-2.734,107.635,62
 Sungailiat,-1.854,106.122,75
@@ -31879,6 +31895,7 @@ Bangil,-7.599,112.819,120
 Balung,-7.733,113.917,48
 Babat,-7.113,112.164,27
 Ngasem,-7.806,112.041,1
+Mount Bromo,-7.942,112.953,1,bromo
 #ID,East Kalimantan
 Ujoh Bilang,0.550,115.250,1
 Tana Paser,-1.905,116.191,1
@@ -32274,6 +32291,7 @@ Gerung,-8.683,116.125,1
 Dompu,-8.537,118.463,49
 Bima,-8.460,118.727,67
 Senggigi,-8.492,116.042,5
+Gili Trawangan,-8.349,116.037,2,gili islands
 #ID,West Papua
 Waisai,-0.238,130.507,1
 Teminabuan,-1.442,132.014,1
@@ -32527,6 +32545,7 @@ Nenagh Bridge,52.882,-8.196,7
 Shannon,52.704,-8.864,10
 Moyross,52.682,-8.640,4
 Courtbrack,51.967,-8.646,1
+Cliffs of Moher,52.972,-9.427,1
 #IE,Ulster
 Buncrana,55.133,-7.450,6
 Virginia,53.834,-7.076,2
@@ -32745,6 +32764,9 @@ Amli,20.283,73.017,33
 #IN,Andaman and Nicobar
 Port Blair,11.666,92.746,112,andaman|andaman and nicobar|andamans|sri vijaya puram|sri vijayapuram|vijaya puram
 Bamboo Flat,11.700,92.717,7
+Havelock Island,12.017,92.987,6,havelock|swaraj dweep
+Neil Island,11.832,93.047,3,shaheed dweep
+Diglipur,13.267,92.975,4
 #IN,Andhra Pradesh
 Yarada,17.659,83.274,3
 Yanam,16.733,82.214,37
@@ -32909,6 +32931,17 @@ Yanamalakuduru,16.485,80.667,30
 Pavuluru,15.853,80.165,11
 pedda nakkalapalem,15.867,80.162,3
 Govindapuram Chilakaluripet Guntur,16.155,80.103,3
+Srikalahasti,13.755,79.701,80,kalahasti
+Amaravati,16.514,80.516,103
+Araku Valley,18.327,82.880,10,araku
+Lepakshi,13.804,77.606,9
+Horsley Hills,13.660,78.399,1
+Ahobilam,15.134,78.674,3
+Lambasingi,17.818,82.493,1
+Borra Caves,18.281,83.039,1
+Gandikota,14.814,78.284,1
+Mantralayam,15.943,77.424,8
+Annavaram,17.281,82.399,10
 #IN,Arunachal Pradesh
 Ziro,27.595,93.839,14
 Tezu,27.913,96.129,15
@@ -32924,6 +32957,8 @@ Naharlagun,27.105,93.695,27
 Hawai,27.887,96.802,1
 Namsai,27.669,95.864,1
 Pangin,28.210,94.989,1
+Dirang,27.333,92.267,4
+Mechuka,28.602,94.127,2,menchuka
 #IN,Assam
 Udalguri,26.754,92.102,16
 Titabar,26.601,94.204,8
@@ -33007,6 +33042,7 @@ Hatsingimari,25.710,89.901,1
 Garamur,26.949,94.172,1,majuli
 Hamren,25.934,92.617,1
 Sonari,27.073,95.028,1
+Kaziranga,26.583,93.410,1,kaziranga national park
 #IN,Bihar
 Waris Aliganj,25.017,85.640,35,warisaliganj
 Thakurganj,26.427,88.131,16
@@ -33127,6 +33163,9 @@ Amarpur,25.040,86.902,23
 Bhawanipur,26.454,87.027,27
 Shahbazpur,26.305,87.289,38
 Bhagirathpur,26.270,86.063,4
+Sasaram,24.949,84.016,147
+Nalanda,25.136,85.444,5
+Vaishali,25.990,85.128,5
 #IN,Chandigarh
 Chandigarh,30.736,76.788,961
 #IN,Chhattisgarh
@@ -33202,6 +33241,9 @@ Ambagarh Chauki,20.776,80.746,9
 Akaltara,22.025,82.426,21
 Kirandul,18.636,81.258,19
 Balrampur,23.612,83.611,1
+Chirmiri,23.191,82.353,101
+Dantewada,18.900,81.350,13
+Nava Raipur,21.161,81.787,10,naya raipur|atal nagar
 #IN,Delhi
 New Delhi,28.636,77.224,318,nai dilli
 Narela,28.853,77.093,800
@@ -33260,8 +33302,14 @@ Bandora,15.408,73.981,13
 Bambolim,15.464,73.853,5
 Arambol,15.687,73.704,10
 Aldona,15.593,73.875,7
-Baga,15.565,73.755,2
+Baga,15.565,73.755,2,baga
 Vagator,15.598,73.745,15
+Anjuna,15.580,73.745,10
+Morjim,15.631,73.739,7
+Old Goa,15.503,73.912,2,velha goa
+Palolem,15.010,74.023,1
+Agonda,15.042,73.989,4
+Porvorim,15.533,73.829,20
 #IN,Gujarat
 Wankaner,22.612,70.944,48
 Waghai,20.770,73.501,6
@@ -33453,6 +33501,13 @@ Jhulasan,23.329,72.473,8
 Dayapar,23.634,68.902,12
 Abrama,20.859,72.906,21
 Savarkundla,21.337,71.303,74
+Ambaji,24.332,72.846,18
+Saputara,20.578,73.751,3
+Kevadia,21.882,73.693,7,statue of unity|kevadiya|ekta nagar
+Sasan Gir,21.169,70.597,2,gir|gir national park
+Dhordo,23.758,69.511,1,rann of kutch|white rann|rann of kachchh
+Modhera,23.584,72.133,6
+Dholavira,23.887,70.214,1
 #IN,Haryana
 Yamunanagar,30.128,77.284,209,yamuna nagar
 Uklana,29.511,75.878,12
@@ -33533,6 +33588,7 @@ Ambala,30.361,76.798,147,ambala cantonment|ambala cantt|ambala city|umballa
 Kheri Sampla,28.778,76.776,11
 Panchkula,30.695,76.850,200
 Inda Chhoi,29.640,75.790,7
+Manesar,28.353,76.940,23
 #IN,Himachal Pradesh
 Yol,32.164,76.196,11
 Una,31.465,76.269,18,una
@@ -33569,7 +33625,7 @@ Jawala Mukhi,31.875,76.320,5,jawalamukhi|jwala mukhi|jwalamukhi
 Hamirpur,31.684,76.525,19
 Ghumarwin,31.442,76.715,7
 Gagret,31.658,76.061,3
-Dharamsala,32.220,76.320,20,dharamshala|dharmsala|dharmshala|mc leod ganj|mcleod ganj|mcleodganj
+Dharamsala,32.220,76.320,20,dharamshala|dharmsala|dharmshala
 Dera Gopipur,31.879,76.219,5
 Daulatpur,32.056,76.261,4
 Daulatpur,31.789,75.992,5
@@ -33582,6 +33638,26 @@ Arki,31.152,76.967,3
 Chowari,32.432,76.012,3
 Baddi,30.958,76.791,23
 Parwanoo,30.837,76.961,9,parwanu
+Kasol,32.010,77.315,1
+Kaza,32.226,78.071,2,kaza|spiti|spiti valley
+Reckong Peo,31.538,78.271,3
+Kalpa,31.537,78.254,2,kalpa
+Sangla,31.424,78.264,2,sangla
+Bir,32.041,76.722,3,bir|bir billing
+Chail,30.970,77.197,1,chail
+Kufri,31.098,77.268,1,kufri
+Manikaran,32.027,77.348,1
+McLeod Ganj,32.243,76.321,11,mcleod ganj|mcleodganj|mc leod ganj|mcleod
+Triund,32.260,76.355,1
+Jibhi,31.594,77.350,1
+Narkanda,31.257,77.460,1
+Khajjiar,32.556,76.058,1
+Rohtang Pass,32.371,77.247,1,rohtang
+Solang Valley,32.316,77.157,1,solang
+Chandratal,32.482,77.616,1,chandra taal|chandratal lake
+Chitkul,31.352,78.437,1
+Tabo,32.094,78.384,1,tabo
+Tosh,32.013,77.451,1,tosh
 #IN,Jammu and Kashmir
 Punch,33.770,74.093,28,poonch
 Uri,34.081,74.051,7
@@ -33631,6 +33707,10 @@ Soyibug,34.077,74.706,104
 Jaurian,32.833,74.576,4
 Gho Brahmanan de,32.556,74.954,4
 Kupwara,34.031,74.264,15
+Gulmarg,34.054,74.382,2
+Sonamarg,34.303,75.293,1,sonmarg
+Patnitop,33.088,75.331,1
+Amarnath Cave,34.215,75.501,1,amarnath
 #IN,Jharkhand
 Topchanchi,23.904,86.198,6
 Sini,22.793,85.945,6
@@ -33704,6 +33784,8 @@ Barki Saria,24.176,85.889,24
 Barka Kana,23.621,85.467,18,barkakana
 patamda,24.300,85.417,11
 Bagra,23.733,86.317,11
+Deoghar,24.490,86.699,203,baidyanath dham
+Netarhat,23.483,84.267,3
 #IN,Karnataka
 Yellapur,14.964,74.709,19
 Yelbarga,15.615,76.012,12
@@ -33936,6 +34018,20 @@ Vadigenhalli,13.297,77.802,32
 Canacona,14.996,74.051,12
 Murudeshwara,14.094,74.484,18,murdeshwar|murdeshwara
 Gadag-Betageri,15.417,75.617,173
+Manipal,13.350,74.783,34
+Dharwad,15.459,75.008,380,dharwar
+Halebidu,13.213,75.994,9,halebid
+Dharmasthala,12.948,75.380,10
+Subramanya,12.664,75.615,5,kukke subramanya|kukke
+Pattadakal,15.949,75.816,2
+Aihole,16.020,75.882,3
+Agumbe,13.503,75.090,1
+Jog Falls,14.229,74.812,1
+Nandi Hills,13.370,77.683,1,nandi hills
+Bandipur,11.667,76.630,1,bandipur
+Kollur,13.864,74.814,3
+Horanadu,13.271,75.342,1
+Bylakuppe,12.433,75.963,10
 #IN,Kerala
 Vettur,8.717,76.726,37
 Vayalar,9.712,76.339,25
@@ -34037,12 +34133,28 @@ Kalavoor,9.570,76.328,30
 Cherthala,9.684,76.336,46
 Kunnumma,9.357,76.413,15
 Azhiyur,11.693,75.560,29
+Thekkady,9.603,77.162,2,periyar
+Kumily,9.606,77.169,30,kumili
+Vagamon,9.686,76.905,2
+Sabarimala,9.434,77.081,1,sabrimala
+Kumarakom,9.617,76.430,24
+Sulthan Bathery,11.663,76.257,45,sultan bathery|sulthan batheri|sultans battery
+Mananthavady,11.802,76.003,47
+Bekal,12.392,75.033,5,bekal
+Athirappilly,10.285,76.569,2,athirapally|athirappally
 #IN,Ladakh
 Padam,33.467,76.885,25,padum|zanskar
 Leh,34.165,77.584,37,ladakh|leh ladakh
 Kargil,34.558,76.126,14
+Diskit,34.543,77.561,2,nubra|nubra valley
+Hunder,34.582,77.476,1,hunder
+Dras,34.430,75.762,1,drass
+Hanle,32.781,78.977,1,hanle
+Pangong Lake,33.900,78.440,1,pangong|pangong tso
+Tso Moriri,32.900,78.310,1
 #IN,Lakshadweep
 Kavaratti,10.567,72.642,11,lakshadweep
+Agatti,10.835,72.182,8
 #IN,Madhya Pradesh
 Waraseoni,21.762,80.043,24
 Vidisha,23.526,77.811,140,bhilsa
@@ -34317,6 +34429,14 @@ Agar,23.712,76.016,35
 Pithampur,22.602,75.696,68
 Mandideep,23.082,77.533,40
 Singrauli,24.200,82.675,186,waidhan
+Mhow,22.559,75.765,82
+Omkareshwar,22.242,76.150,10
+Mandu,22.341,75.401,11,mandu
+Chitrakoot,25.180,80.865,23,chitrakut
+Bandhavgarh,23.722,81.024,1,tala bandhavgarh
+Kanha,22.283,80.612,1,kanha national park
+Bhedaghat,23.131,79.801,7
+Bhimbetka,22.938,77.613,1
 #IN,Maharashtra
 Yeola,20.042,74.489,47
 Yavatmal,20.393,78.132,128,yeotmal
@@ -34608,6 +34728,21 @@ Airoli,19.151,72.996,100
 Artist Village,19.032,73.043,6
 Shiraguppi,16.619,74.709,25
 Malkapur,17.262,74.176,32
+Navi Mumbai,19.037,73.016,1120,new mumbai|vashi
+Beed,18.989,75.756,147,bid
+Gadchiroli,20.181,80.005,54
+Ellora,20.023,75.163,1,ellora caves
+Vasai,19.366,72.816,200,vasai|vasai fort|bassein
+Khandala,18.758,73.372,5
+Ajanta Caves,20.552,75.703,1,ajanta|ajintha caves
+Ganpatipule,17.146,73.267,1
+Shani Shingnapur,19.383,74.856,3
+Lavasa,18.406,73.506,1
+Tarkarli,16.036,73.492,2
+Bhimashankar,19.072,73.536,1
+Diveagar,18.172,72.990,2
+Kolad,18.411,73.216,3
+Bhandardara,19.538,73.752,1
 #IN,Manipur
 Yairipok,24.678,94.048,9
 Wangjing,24.589,94.064,8
@@ -34637,6 +34772,9 @@ Williamnagar,25.495,90.617,1
 Resubelpara,25.904,90.607,1
 Ampati,25.462,89.933,1
 Khliehriat,25.358,92.366,1
+Jowai,25.436,92.191,28
+Mawlynnong,25.202,91.916,1
+Dawki,25.187,92.018,2
 #IN,Mizoram
 Thenzawl,23.317,92.750,6
 Serchhip,23.293,92.847,20
@@ -34659,6 +34797,7 @@ Mokokchung,26.325,94.518,34
 Kohima,25.675,94.111,92
 Dimapur,25.912,93.722,136
 Longleng,26.490,94.818,1
+Dzukou Valley,25.558,94.071,1,dzukou
 #IN,Odisha
 Udayagiri,20.124,84.369,11
 Titlagarh,20.290,83.152,28
@@ -34753,6 +34892,10 @@ Athagarh,20.520,85.630,17
 Asika,19.611,84.660,21,aska
 Angul,20.841,85.102,44,anugul
 Barbil,22.102,85.378,53
+Baripada,21.935,86.729,117
+Keonjhar,21.632,85.597,61,kendujhar
+Rayagada,19.171,83.414,71
+Chilika Lake,19.720,85.320,1,chilika|chilka
 #IN,Puducherry
 Puducherry,11.934,79.830,227,pondicherry|pondichery|pondy
 Karaikal,10.917,79.833,80,karikal
@@ -34865,6 +35008,8 @@ Adampur,31.432,75.715,17
 Mohali,30.680,76.722,123,ajitgarh|s a s nagar|sahibzada ajit singh nagar|sas nagar
 Kotkapura,30.582,74.833,81,kot kapura
 Zira,30.969,74.991,31
+Gurdaspur,32.039,75.403,78
+Zirakpur,30.656,76.821,96
 #IN,Rajasthan
 Wer,27.019,77.176,18
 Uniara,26.153,75.215,11
@@ -35058,12 +35203,29 @@ Abu,24.594,72.718,25,mount abu|mt abu
 Borkhera,25.521,75.640,3
 Bhiwadi,28.210,76.861,34
 Neemuch,24.476,74.862,1,nimach
+Mandawa,28.055,75.148,23,mandawa
+Neemrana,27.992,76.385,7
+Khatu,27.364,75.402,15,khatu|khatu shyam|khatushyam|khatu shyam ji
+Salasar,27.722,74.718,7,salasar balaji
+Ranakpur,25.116,73.472,1
+Kumbhalgarh,25.148,73.587,1
+Mehandipur Balaji,26.946,76.795,2,mehandipur
+Sariska,27.323,76.436,1
 #IN,Sikkim
 Singtam,27.235,88.502,6
 Rangpo,27.177,88.534,4
 Gyalshing,27.290,88.258,4,geyzing|gyalsing
 Gangtok,27.326,88.612,31,sikkim
 Jorethang,27.107,88.323,4
+Namchi,27.165,88.364,12
+Pelling,27.300,88.234,5
+Lachung,27.690,88.743,2
+Lachen,27.717,88.558,1,lachen
+Ravangla,27.306,88.364,3,rabongla|rabangla
+Gurudongmar Lake,28.025,88.709,1,gurudongmar
+Nathula,27.387,88.831,1,nathu la
+Yumthang,27.827,88.696,1,yumthang valley
+Zuluk,27.251,88.777,1
 #IN,Tamil Nadu
 Keelakarai,9.232,78.785,30
 Wellington,11.366,76.784,20
@@ -35408,6 +35570,13 @@ Thoothukudi,8.767,78.134,411,thoothukkudi|tuticorin|tuticorn
 V.S.K.Valasai (Dindigul-Dist.),10.315,78.151,18
 Neelankarai,12.950,80.259,16
 Injambakkam,12.916,80.249,23
+Theni,10.011,77.478,94,theni
+Neyveli,11.609,79.499,179
+Coonoor,11.350,76.794,45
+Yercaud,11.776,78.209,12
+Yelagiri,12.580,78.640,4
+Dhanushkodi,9.178,79.416,1
+Srirangam,10.862,78.690,180
 #IN,Telangana
 Zahirabad,17.681,77.607,47
 Yellandu,17.591,80.321,44,illandu
@@ -35490,6 +35659,10 @@ Sathupalli,17.250,80.869,40
 Serilingampalle,17.493,78.302,151,serilingampally|serlingampally
 Ramagundam,18.755,79.474,235
 Bhupalpally,18.213,79.927,1
+Yadagirigutta,17.589,78.943,15,yadadri
+Ramoji Film City,17.254,78.681,1
+Nagarjuna Sagar,16.574,79.312,10
+Vemulawada,18.468,78.869,33
 #IN,Tripura
 Udaipur,23.533,91.483,23
 Sonamura,23.475,91.266,11
@@ -35505,6 +35678,7 @@ Ambasa,23.936,91.854,6
 Amarpur,23.526,91.659,12
 Agartala,23.836,91.279,203
 Bishramganj,23.606,91.344,1
+Unakoti,24.317,92.065,1
 #IN,Uttar Pradesh
 Zamania,25.420,83.558,32
 Zaidpur,26.831,81.329,33
@@ -35984,6 +36158,10 @@ Greater Noida,28.496,77.536,294,gr noida
 Banbasa,28.991,80.076,7
 Noida,28.580,77.330,294,gautam buddha nagar|gautam budh nagar
 Sector,28.571,77.326,2
+Kushinagar,26.741,83.887,22
+Sarnath,25.376,83.023,10
+Shravasti,27.509,82.040,1,sravasti
+Vindhyachal,25.164,82.503,10
 #IN,Uttarakhand
 Uttarkashi,30.730,78.443,17
 Tehri,30.391,78.480,28,new tehri|tehri garhwal
@@ -36006,7 +36184,7 @@ Naini Tal,29.397,79.447,42,nainital|nainithal
 Mussoorie,30.455,78.071,26,masuri|musoorie|mussorie
 Manglaur,29.791,77.878,46
 Lohaghat,29.404,80.090,7
-Lansdowne,29.842,78.680,8
+Lansdowne,29.842,78.680,8,lansdowne
 Laksar,29.759,78.041,19
 Kotdwara,29.746,78.522,27,kotdwaar
 Kichha,28.912,79.520,35
@@ -36036,6 +36214,25 @@ Bazpur,29.153,79.108,24
 Barkot,30.809,78.206,8
 Bageshwar,29.837,79.772,9
 Almora,29.597,79.659,32
+Rudrapur,28.980,79.400,155
+Kedarnath,30.720,79.068,1
+Gangotri,30.996,78.943,1
+Badrinath,30.744,79.493,2,badrinath temple
+Yamunotri,31.014,78.460,1
+Auli,30.529,79.567,1,auli
+Chopta,30.487,79.200,1
+Tungnath,30.489,79.216,1
+Mukteshwar,29.472,79.648,1
+Kausani,29.843,79.603,4
+Karnaprayag,30.259,79.218,8
+Gopeshwar,30.410,79.320,21
+Guptkashi,30.523,79.078,1
+Dhanaulti,30.427,78.240,1
+Sonprayag,30.632,78.997,1
+Binsar,29.705,79.755,1
+Jim Corbett National Park,29.530,78.775,1,jim corbett|corbett
+Hemkund Sahib,30.699,79.615,1,hemkund
+Valley of Flowers,30.728,79.605,1
 #IN,West Bengal
 Tufanganj,26.317,89.665,20
 Titagarh,22.743,88.373,128
@@ -36229,6 +36426,9 @@ Kalimpong Крукети,27.056,88.462,1
 Gangadharpur,22.760,88.220,8
 Kultali,21.900,88.400,188
 Nagarukhra,22.941,88.637,14
+Mandarmani,21.663,87.704,1
+Bidhannagar,22.586,88.417,218,salt lake kolkata|salt lake
+Gangasagar,21.637,88.078,5,ganga sagar|sagar island
 #IQ,Al-Qadisiyah
 Nāḩiyat ash Shināfīyah,31.584,44.647,23
 Ash Shāmīyah,31.963,44.601,58
@@ -36847,6 +37047,7 @@ Hveragerði,64.000,-21.186,2
 Keflavík,64.005,-22.562,1
 Grindavík,63.838,-22.439,3
 Reykjanesbær,63.998,-22.561,2
+Blue Lagoon,63.880,-22.450,1
 #IS,West
 Borgarnes,64.538,-21.921,2
 Akranes,64.322,-22.075,7
@@ -37660,7 +37861,7 @@ Ariano Irpino-Martiri,41.160,15.106,10
 Angri,40.738,14.571,32
 Anacapri,40.552,14.212,6
 Amorosi,41.203,14.466,2
-Amalfi,40.635,14.602,5
+Amalfi,40.635,14.602,5,amalfi
 Alvignano,41.244,14.337,3
 Altavilla Irpina,41.006,14.781,3
 Alife,41.326,14.334,3
@@ -38439,6 +38640,10 @@ Valleggia,44.281,8.430,3
 Stazione-Fornola,44.130,9.892,3
 Romito Magra,44.098,9.932,3
 Manesseno,44.478,8.928,2
+Riomaggiore,44.100,9.739,1
+Vernazza,44.135,9.683,1
+Monterosso al Mare,44.147,9.655,1
+Manarola,44.107,9.728,1,cinque terre
 #IT,Lombardy
 Zogno,45.794,9.660,6
 Zibido San Giacomo,45.360,9.111,4
@@ -41122,6 +41327,7 @@ Al ‘Abdallī,31.965,35.908,1
 #JO,Aqaba
 Aqaba,29.527,35.008,95
 Tala Bay,29.408,34.979,2
+Wadi Rum,29.577,35.420,1
 #JO,Balqa
 Yarqā,31.976,35.696,5
 Ash Shūnah al Janūbīyah,31.892,35.618,1
@@ -42334,6 +42540,7 @@ Kai,35.685,138.510,1
 Chūō,35.595,138.503,1
 Fuefuki,35.635,138.639,1
 Kōshū,35.724,138.771,1
+Mount Fuji,35.361,138.728,1,mt fuji|fuji mountain
 #KE,Baringo
 Kabarnet,0.492,35.743,25
 Eldama Ravine,0.052,35.727,13
@@ -42452,6 +42659,7 @@ Nandi Hills,0.104,35.184,4
 Kapsabet,0.204,35.105,4
 #KE,Narok County
 Narok,-1.081,35.871,36
+Maasai Mara,-1.490,35.144,1,masai mara
 #KE,Nyamira county
 Nyamira,-0.563,34.936,10
 Keroka,-0.776,34.947,4
@@ -43515,6 +43723,7 @@ Kandy,7.291,80.634,112
 Hatton,6.892,80.596,15
 Gampola,7.164,80.570,25
 Dambulla,7.860,80.652,67
+Sigiriya,7.949,80.750,1
 #LK,Eastern Province
 Vakarai,8.133,81.433,21
 Trincomalee,8.578,81.229,108
@@ -43522,6 +43731,7 @@ Kalmunai,7.409,81.835,100
 Eravur Town,7.778,81.604,23
 Batticaloa,7.710,81.692,87
 Ampara,7.298,81.682,18
+Arugam Bay,6.840,81.836,1
 #LK,North Central Province
 Polonnaruwa,7.940,81.003,14
 Mihintale,8.359,80.510,5
@@ -43552,6 +43762,8 @@ Devinuwara,5.928,80.589,45,dondra
 Bentota,6.426,79.996,37
 Ambalangoda,6.236,80.054,20
 Mirissa city,5.947,80.458,5
+Hikkaduwa,6.141,80.101,1
+Tissamaharama,6.281,81.288,20,yala
 #LK,Uva Province
 Wattegama,6.799,81.481,8
 Monaragala,6.871,81.349,10
@@ -44060,6 +44272,7 @@ Arfoud,31.435,-4.233,24,erfoud
 Kelaat Mgouna,31.246,-6.133,14
 Mhamid,29.820,-5.720,10
 Errachidia,31.931,-4.427,92
+Merzouga,31.099,-4.012,2
 #MA,Fes-Meknes
 Taza,34.210,-4.010,142
 Taounate,34.537,-4.640,33
@@ -44831,6 +45044,8 @@ Meiktila,20.878,95.858,177
 Pyin Oo Lwin,22.035,96.457,117,maymyo
 Mandalay,21.975,96.084,1208
 Kyaukse,21.606,96.135,50
+Bagan,21.201,94.908,49,bagan|nyaung u
+Nyaungshwe,20.661,96.934,1,inle lake
 #MM,Mon
 Thaton,16.919,97.370,124
 Mudon,16.256,97.725,89
@@ -50552,6 +50767,8 @@ Kampung Bukit Tinggi Bentong,3.349,101.826,12
 Kuantan,3.808,103.326,366
 Tanah Rata,4.464,101.376,7
 Bentong Town,3.522,101.909,49
+Genting Highlands,3.424,101.794,1,genting
+Cameron Highlands,4.471,101.377,38,tanah rata
 #MY,Penang
 Batu Feringgi,5.471,100.245,20
 Butterworth,5.399,100.364,108
@@ -53010,6 +53227,7 @@ Bruhagen,63.053,7.634,1
 Surnadal,62.974,8.725,1
 Ulsteinvik weather pws station,62.343,5.844,5
 Nordstranda,62.514,6.132,4
+Geiranger,62.101,7.206,1
 #NO,Nordland
 Vik,65.313,12.167,1
 Vevelstad,65.698,12.437,1
@@ -53216,6 +53434,7 @@ Straume,60.361,5.122,1
 Aurlandsvangen,60.906,7.187,1
 Gaupne,61.405,7.295,1
 Askvoll,61.347,5.062,1
+Flåm,60.863,7.113,1,flam
 #NP,Bagmati Province
 Patan,27.677,85.314,183
 Panauti,27.585,85.515,28
@@ -53230,6 +53449,8 @@ Panauti,27.585,85.521,47
 kankrabari Dovan,27.629,85.459,10
 Madhyapur Thimi,27.681,85.388,83
 Hari Bdr Tamang House,27.629,85.459,10
+Bhaktapur,27.673,85.430,80
+Sauraha,27.580,84.493,2,chitwan
 #NP,Gandaki Pradesh
 Walin,27.984,83.759,22
 Pokhara,28.267,83.969,200
@@ -53237,6 +53458,7 @@ Baglung,28.272,83.590,23
 Chitre,28.427,83.691,3
 Bhattarai Danda,27.883,83.933,6
 Dihi,27.876,83.928,2
+Jomsom,28.784,83.735,1
 #NP,Karnali Pradesh
 Jumla,29.275,82.184,9
 Dailekh,28.844,81.710,21
@@ -53255,6 +53477,8 @@ Bhojpur,27.172,87.046,3
 Bhadrapur,26.544,88.094,20
 Inaruwa,26.607,87.148,70
 Triyuga,26.792,86.699,71
+Lukla,27.688,86.731,1
+Everest Base Camp,28.004,86.857,1,ebc
 #NP,Lumbini Province
 Tulsipur,28.131,82.297,39
 Tansen,27.867,83.547,24,palpa
@@ -53263,6 +53487,7 @@ Butwal,27.701,83.448,92
 Bhojpur,27.936,81.776,3
 Siddharthanagar,27.500,83.450,63,bhairahawa|bhairawa
 Nepalgunj,28.050,81.617,64,nepalganj
+Lumbini,27.484,83.276,10
 #NP,Madhesh
 Siraha,26.654,86.208,25
 Rajbiraj,26.540,86.748,33
@@ -53357,7 +53582,7 @@ Kingston,-45.333,168.715,2
 Dunedin,-45.874,170.504,114
 Milton,-46.121,169.969,2
 Balclutha,-46.234,169.750,4
-Queenstown,-45.030,168.663,10
+Queenstown,-45.030,168.663,10,queenstown
 Arrowtown,-44.938,168.810,2
 Cromwell,-45.038,169.200,5
 Oamaru,-45.098,170.971,13
@@ -53366,6 +53591,7 @@ Te Anau,-45.417,167.717,2
 Invercargill,-46.400,168.350,47
 Winton,-46.150,168.333,2
 Gore,-46.103,168.944,12
+Milford Sound,-44.671,167.926,1
 #NZ,Taranaki Region
 New Plymouth,-39.067,174.083,49
 Eltham,-39.429,174.300,2
@@ -53701,6 +53927,7 @@ Qquea,-14.054,-71.386,3
 Conchopata,-14.470,-71.198,4
 Mosoc Cancha,-14.285,-71.088,4
 Huayna Alcalde,-14.270,-71.096,4
+Aguas Calientes,-13.155,-72.525,4,aguas calientes
 #PE,Huancavelica
 Pampas,-12.395,-74.867,6
 Huancavelica,-12.783,-74.973,42
@@ -58243,6 +58470,7 @@ Chilas,35.413,74.104,1
 Aliabad,36.307,74.615,1
 Eidgah,35.347,74.856,1
 Barishal,36.322,74.695,2
+Karimabad,36.327,74.661,16,hunza
 #PK,Islamabad
 Islamabad,33.721,73.043,602
 #PK,Khyber Pakhtunkhwa
@@ -71596,6 +71824,8 @@ Khao Phanom,8.265,99.051,1
 Nuea Khlong,8.071,98.999,12
 Ao Luek,8.378,98.721,10
 Saladan,7.613,99.037,8
+Ko Phi Phi,7.741,98.778,3,koh phi phi|phi phi|phi phi island
+Railay Beach,8.012,98.838,1,railay
 #TH,Lampang
 Wang Nuea,19.147,99.619,1
 Thoen,17.613,99.216,18
@@ -72200,6 +72430,7 @@ Ko Pha Ngan,9.719,99.995,1
 Ko Pha Ngan,9.758,100.029,12,ko phangan|koh pha ngan|koh phangan|koh phangnan
 Ban Takhun,8.904,98.885,1
 Takuk Nuea,9.239,98.979,1
+Ko Tao,10.096,99.840,2,koh tao
 #TH,Surin
 Tha Tum,15.319,103.675,1
 Surin,14.882,103.494,47
@@ -74137,6 +74368,7 @@ Issenye,-2.000,34.333,8
 Butiama,-1.767,33.967,16
 Bunda,-2.050,33.867,51
 Bukonyo,-1.950,32.933,4
+Serengeti,-2.333,34.833,1
 #TZ,Mbeya
 Ulenje,-8.933,33.683,12
 Tukuyu,-9.250,33.650,28
@@ -74980,6 +75212,7 @@ Motovylivka,50.158,30.074,3
 Kriukivschina,50.372,30.369,4
 Horenka,50.557,30.332,5
 Chabany,50.341,30.424,8
+Pripyat,51.405,30.056,1,prypiat
 #UA,Luhansk
 Zoryns’k,48.412,38.624,8
 Zymohiria,48.585,38.938,10
@@ -76168,6 +76401,7 @@ Whetstone,31.701,-110.340,3
 San Tan Valley,33.191,-111.528,81
 Avenue B and C,32.719,-114.660,4
 Golden Shores,34.782,-114.478,2
+Grand Canyon Village,36.054,-112.140,2,grand canyon
 #US,Arkansas
 Alexander,34.630,-92.441,3
 Alma,35.478,-94.222,6
@@ -77186,6 +77420,7 @@ Phoenix Lake,38.006,-120.307,4
 Buckhorn,38.452,-120.529,2
 Silver Lakes,34.746,-117.341,6
 Spring Valley Lake,34.494,-117.268,8
+Yosemite Valley,37.745,-119.593,1,yosemite|yosemite national park
 #US,Colorado
 Acres Green,39.557,-104.896,3
 Alamosa,37.469,-105.870,10
@@ -86091,6 +86326,7 @@ Sturgis,44.410,-103.509,7
 Timber Lake,45.429,-101.074,1
 White River,43.568,-100.745,1
 Summerset,44.190,-103.344,2
+Mount Rushmore,43.879,-103.459,1
 #US,Tennessee
 Adamsville,35.236,-88.391,2
 Alamo,35.785,-89.117,2
@@ -88347,6 +88583,7 @@ Torrington,42.062,-104.184,7
 Wheatland,42.054,-104.953,4
 Worland,44.017,-107.955,5
 Fox Farm-College,41.112,-104.785,4
+Yellowstone,44.460,-110.828,1,yellowstone national park|old faithful
 #UY,Artigas
 Tomás Gomensoro,-30.429,-57.436,3
 Bella Unión,-30.260,-57.599,13
@@ -90309,6 +90546,7 @@ Bethal,-26.458,29.466,102
 Belfast,-25.690,30.035,12
 Barberton,-25.788,31.053,68
 Balfour,-26.663,28.590,46
+Kruger National Park,-24.995,31.592,1,kruger|skukuza
 #ZA,North West
 Zeerust,-25.537,26.075,18
 Wolmaransstad,-27.197,25.983,49

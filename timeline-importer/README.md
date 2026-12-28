@@ -15,7 +15,7 @@ Run the tests with `node --test`.
 | `trip.js` | Edits a trip: add, remove, move, rename or merge stops, change vehicles |
 | `timeline-background.js`, `timeline-worker.js` | The same `readTimeline`, run in the background so the page never freezes |
 | `places.js`, `places.csv` | Finds towns by name or position, offline. `places-big.csv` has just the bigger towns, to answer typing at once |
-| `tools/other-names.csv` | Other names people type, such as Calicut for Kozhikode. After a change, run `tools/add-other-names.mjs` and `tools/build-big-places.mjs` |
+| `tools/other-names.csv` | Other names people type, such as Calicut for Kozhikode. `tools/famous-places.csv` has famous small places, such as Kedarnath. After a change, run `tools/add-names.mjs` and `tools/build-big-places.mjs` |
 | `samples/` | Made-up files, written by `tools/make-samples.mjs` |
 
 ## Good to know

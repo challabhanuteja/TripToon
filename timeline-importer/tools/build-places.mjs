@@ -2,7 +2,7 @@
 // Usage, from an empty folder:
 //   npm i all-the-cities@3.1.0 cities.json@1.1.67
 //   node /path/to/tools/build-places.mjs . /path/to/places.csv
-// Then run add-other-names.mjs and build-big-places.mjs.
+// Then run add-names.mjs and build-big-places.mjs.
 import { createRequire } from 'node:module';
 import { writeFileSync } from 'node:fs';
 import { resolve } from 'node:path';

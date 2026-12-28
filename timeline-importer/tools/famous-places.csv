@@ -1,0 +1,239 @@
+# name,lat,lng,people in thousands,country,region,other names
+Navi Mumbai,19.037,73.016,1120,IN,Maharashtra,new mumbai|vashi
+Beed,18.989,75.756,147,IN,Maharashtra,bid
+Gadchiroli,20.181,80.005,54,IN,Maharashtra,
+Theni,10.011,77.478,94,IN,Tamil Nadu,theni
+Neyveli,11.609,79.499,179,IN,Tamil Nadu,
+Coonoor,11.350,76.794,45,IN,Tamil Nadu,
+Baripada,21.935,86.729,117,IN,Odisha,
+Keonjhar,21.632,85.597,61,IN,Odisha,kendujhar
+Rayagada,19.171,83.414,71,IN,Odisha,
+Deoghar,24.490,86.699,203,IN,Jharkhand,baidyanath dham
+Sasaram,24.949,84.016,147,IN,Bihar,
+Rudrapur,28.980,79.400,155,IN,Uttarakhand,
+Mhow,22.559,75.765,82,IN,Madhya Pradesh,
+Chirmiri,23.191,82.353,101,IN,Chhattisgarh,
+Gurdaspur,32.039,75.403,78,IN,Punjab,
+Zirakpur,30.656,76.821,96,IN,Punjab,
+Manesar,28.353,76.940,23,IN,Haryana,
+Srikalahasti,13.755,79.701,80,IN,Andhra Pradesh,kalahasti
+Amaravati,16.514,80.516,103,IN,Andhra Pradesh,
+Manipal,13.350,74.783,34,IN,Karnataka,
+Yercaud,11.776,78.209,12,IN,Tamil Nadu,
+Yelagiri,12.580,78.640,4,IN,Tamil Nadu,
+Yadagirigutta,17.589,78.943,15,IN,Telangana,yadadri
+Anjuna,15.580,73.745,10,IN,Goa,
+Morjim,15.631,73.739,7,IN,Goa,
+Ellora,20.023,75.163,1,IN,Maharashtra,ellora caves
+Ambaji,24.332,72.846,18,IN,Gujarat,
+Saputara,20.578,73.751,3,IN,Gujarat,
+Mandawa,28.055,75.148,23,IN,Rajasthan,mandawa
+Neemrana,27.992,76.385,7,IN,Rajasthan,
+Omkareshwar,22.242,76.150,10,IN,Madhya Pradesh,
+Mandu,22.341,75.401,11,IN,Madhya Pradesh,mandu
+Kushinagar,26.741,83.887,22,IN,Uttar Pradesh,
+Kedarnath,30.720,79.068,1,IN,Uttarakhand,
+Gangotri,30.996,78.943,1,IN,Uttarakhand,
+Gulmarg,34.054,74.382,2,IN,Jammu and Kashmir,
+Namchi,27.165,88.364,12,IN,Sikkim,
+Jowai,25.436,92.191,28,IN,Meghalaya,
+Dirang,27.333,92.267,4,IN,Arunachal Pradesh,
+Agatti,10.835,72.182,8,IN,Lakshadweep,
+Bhaktapur,27.673,85.430,80,NP,Bagmati Province,
+Jomsom,28.784,83.735,1,NP,Gandaki Pradesh,
+Sigiriya,7.949,80.750,1,LK,Central Province,
+Hikkaduwa,6.141,80.101,1,LK,Southern Province,
+Sanur,-8.675,115.261,15,ID,Bali,sanur
+Gili Trawangan,-8.349,116.037,2,ID,West Nusa Tenggara,gili islands
+Bagan,21.201,94.908,49,MM,Mandalay Region,bagan|nyaung u
+Nyaungshwe,20.661,96.934,1,MM,Mandalay Region,inle lake
+Dunhuang,40.167,94.683,186,CN,Gansu,
+Hallstatt,47.562,13.649,1,AT,Upper Austria,
+Riomaggiore,44.100,9.739,1,IT,Liguria,
+Vernazza,44.135,9.683,1,IT,Liguria,
+Monterosso al Mare,44.147,9.655,1,IT,Liguria,
+Karimabad,36.327,74.661,16,PK,Gilgit-Baltistan,hunza
+Dharwad,15.459,75.008,380,IN,Karnataka,dharwar
+Halebidu,13.213,75.994,9,IN,Karnataka,halebid
+Dharmasthala,12.948,75.380,10,IN,Karnataka,
+Subramanya,12.664,75.615,5,IN,Karnataka,kukke subramanya|kukke
+Pattadakal,15.949,75.816,2,IN,Karnataka,
+Aihole,16.020,75.882,3,IN,Karnataka,
+Agumbe,13.503,75.090,1,IN,Karnataka,
+Jog Falls,14.229,74.812,1,IN,Karnataka,
+Nandi Hills,13.370,77.683,1,IN,Karnataka,nandi hills
+Bandipur,11.667,76.630,1,IN,Karnataka,bandipur
+Kollur,13.864,74.814,3,IN,Karnataka,
+Horanadu,13.271,75.342,1,IN,Karnataka,
+Bylakuppe,12.433,75.963,10,IN,Karnataka,
+Vasai,19.366,72.816,200,IN,Maharashtra,vasai|vasai fort|bassein
+Khandala,18.758,73.372,5,IN,Maharashtra,
+Ajanta Caves,20.552,75.703,1,IN,Maharashtra,ajanta|ajintha caves
+Ganpatipule,17.146,73.267,1,IN,Maharashtra,
+Shani Shingnapur,19.383,74.856,3,IN,Maharashtra,
+Lavasa,18.406,73.506,1,IN,Maharashtra,
+Tarkarli,16.036,73.492,2,IN,Maharashtra,
+Bhimashankar,19.072,73.536,1,IN,Maharashtra,
+Diveagar,18.172,72.990,2,IN,Maharashtra,
+Kolad,18.411,73.216,3,IN,Maharashtra,
+Bhandardara,19.538,73.752,1,IN,Maharashtra,
+Dantewada,18.900,81.350,13,IN,Chhattisgarh,
+Nava Raipur,21.161,81.787,10,IN,Chhattisgarh,naya raipur|atal nagar
+Thekkady,9.603,77.162,2,IN,Kerala,periyar
+Kumily,9.606,77.169,30,IN,Kerala,kumili
+Vagamon,9.686,76.905,2,IN,Kerala,
+Sabarimala,9.434,77.081,1,IN,Kerala,sabrimala
+Kumarakom,9.617,76.430,24,IN,Kerala,
+Sulthan Bathery,11.663,76.257,45,IN,Kerala,sultan bathery|sulthan batheri|sultans battery
+Mananthavady,11.802,76.003,47,IN,Kerala,
+Bekal,12.392,75.033,5,IN,Kerala,bekal
+Athirappilly,10.285,76.569,2,IN,Kerala,athirapally|athirappally
+Dhanushkodi,9.178,79.416,1,IN,Tamil Nadu,
+Srirangam,10.862,78.690,180,IN,Tamil Nadu,
+Araku Valley,18.327,82.880,10,IN,Andhra Pradesh,araku
+Lepakshi,13.804,77.606,9,IN,Andhra Pradesh,
+Horsley Hills,13.660,78.399,1,IN,Andhra Pradesh,
+Ahobilam,15.134,78.674,3,IN,Andhra Pradesh,
+Lambasingi,17.818,82.493,1,IN,Andhra Pradesh,
+Borra Caves,18.281,83.039,1,IN,Andhra Pradesh,
+Gandikota,14.814,78.284,1,IN,Andhra Pradesh,
+Mantralayam,15.943,77.424,8,IN,Andhra Pradesh,
+Annavaram,17.281,82.399,10,IN,Andhra Pradesh,
+Ramoji Film City,17.254,78.681,1,IN,Telangana,
+Nagarjuna Sagar,16.574,79.312,10,IN,Telangana,
+Vemulawada,18.468,78.869,33,IN,Telangana,
+Old Goa,15.503,73.912,2,IN,Goa,velha goa
+Palolem,15.010,74.023,1,IN,Goa,
+Agonda,15.042,73.989,4,IN,Goa,
+Porvorim,15.533,73.829,20,IN,Goa,
+Kevadia,21.882,73.693,7,IN,Gujarat,statue of unity|kevadiya|ekta nagar
+Sasan Gir,21.169,70.597,2,IN,Gujarat,gir|gir national park
+Dhordo,23.758,69.511,1,IN,Gujarat,rann of kutch|white rann|rann of kachchh
+Modhera,23.584,72.133,6,IN,Gujarat,
+Dholavira,23.887,70.214,1,IN,Gujarat,
+Khatu,27.364,75.402,15,IN,Rajasthan,khatu|khatu shyam|khatushyam|khatu shyam ji
+Salasar,27.722,74.718,7,IN,Rajasthan,salasar balaji
+Ranakpur,25.116,73.472,1,IN,Rajasthan,
+Kumbhalgarh,25.148,73.587,1,IN,Rajasthan,
+Mehandipur Balaji,26.946,76.795,2,IN,Rajasthan,mehandipur
+Sariska,27.323,76.436,1,IN,Rajasthan,
+Chitrakoot,25.180,80.865,23,IN,Madhya Pradesh,chitrakut
+Bandhavgarh,23.722,81.024,1,IN,Madhya Pradesh,tala bandhavgarh
+Kanha,22.283,80.612,1,IN,Madhya Pradesh,kanha national park
+Bhedaghat,23.131,79.801,7,IN,Madhya Pradesh,
+Bhimbetka,22.938,77.613,1,IN,Madhya Pradesh,
+Sarnath,25.376,83.023,10,IN,Uttar Pradesh,
+Shravasti,27.509,82.040,1,IN,Uttar Pradesh,sravasti
+Vindhyachal,25.164,82.503,10,IN,Uttar Pradesh,
+Badrinath,30.744,79.493,2,IN,Uttarakhand,badrinath temple
+Yamunotri,31.014,78.460,1,IN,Uttarakhand,
+Auli,30.529,79.567,1,IN,Uttarakhand,auli
+Chopta,30.487,79.200,1,IN,Uttarakhand,
+Tungnath,30.489,79.216,1,IN,Uttarakhand,
+Mukteshwar,29.472,79.648,1,IN,Uttarakhand,
+Kausani,29.843,79.603,4,IN,Uttarakhand,
+Karnaprayag,30.259,79.218,8,IN,Uttarakhand,
+Gopeshwar,30.410,79.320,21,IN,Uttarakhand,
+Guptkashi,30.523,79.078,1,IN,Uttarakhand,
+Dhanaulti,30.427,78.240,1,IN,Uttarakhand,
+Sonprayag,30.632,78.997,1,IN,Uttarakhand,
+Binsar,29.705,79.755,1,IN,Uttarakhand,
+Jim Corbett National Park,29.530,78.775,1,IN,Uttarakhand,jim corbett|corbett
+Hemkund Sahib,30.699,79.615,1,IN,Uttarakhand,hemkund
+Valley of Flowers,30.728,79.605,1,IN,Uttarakhand,
+Kasol,32.010,77.315,1,IN,Himachal Pradesh,
+Kaza,32.226,78.071,2,IN,Himachal Pradesh,kaza|spiti|spiti valley
+Reckong Peo,31.538,78.271,3,IN,Himachal Pradesh,
+Kalpa,31.537,78.254,2,IN,Himachal Pradesh,kalpa
+Sangla,31.424,78.264,2,IN,Himachal Pradesh,sangla
+Bir,32.041,76.722,3,IN,Himachal Pradesh,bir|bir billing
+Chail,30.970,77.197,1,IN,Himachal Pradesh,chail
+Kufri,31.098,77.268,1,IN,Himachal Pradesh,kufri
+Manikaran,32.027,77.348,1,IN,Himachal Pradesh,
+McLeod Ganj,32.243,76.321,11,IN,Himachal Pradesh,mcleod ganj|mcleodganj|mc leod ganj|mcleod
+Triund,32.260,76.355,1,IN,Himachal Pradesh,
+Jibhi,31.594,77.350,1,IN,Himachal Pradesh,
+Narkanda,31.257,77.460,1,IN,Himachal Pradesh,
+Khajjiar,32.556,76.058,1,IN,Himachal Pradesh,
+Rohtang Pass,32.371,77.247,1,IN,Himachal Pradesh,rohtang
+Solang Valley,32.316,77.157,1,IN,Himachal Pradesh,solang
+Chandratal,32.482,77.616,1,IN,Himachal Pradesh,chandra taal|chandratal lake
+Chitkul,31.352,78.437,1,IN,Himachal Pradesh,
+Tabo,32.094,78.384,1,IN,Himachal Pradesh,tabo
+Tosh,32.013,77.451,1,IN,Himachal Pradesh,tosh
+Sonamarg,34.303,75.293,1,IN,Jammu and Kashmir,sonmarg
+Patnitop,33.088,75.331,1,IN,Jammu and Kashmir,
+Amarnath Cave,34.215,75.501,1,IN,Jammu and Kashmir,amarnath
+Diskit,34.543,77.561,2,IN,Ladakh,nubra|nubra valley
+Hunder,34.582,77.476,1,IN,Ladakh,hunder
+Dras,34.430,75.762,1,IN,Ladakh,drass
+Hanle,32.781,78.977,1,IN,Ladakh,hanle
+Pangong Lake,33.900,78.440,1,IN,Ladakh,pangong|pangong tso
+Tso Moriri,32.900,78.310,1,IN,Ladakh,
+Pelling,27.300,88.234,5,IN,Sikkim,
+Lachung,27.690,88.743,2,IN,Sikkim,
+Lachen,27.717,88.558,1,IN,Sikkim,lachen
+Ravangla,27.306,88.364,3,IN,Sikkim,rabongla|rabangla
+Gurudongmar Lake,28.025,88.709,1,IN,Sikkim,gurudongmar
+Nathula,27.387,88.831,1,IN,Sikkim,nathu la
+Yumthang,27.827,88.696,1,IN,Sikkim,yumthang valley
+Zuluk,27.251,88.777,1,IN,Sikkim,
+Mandarmani,21.663,87.704,1,IN,West Bengal,
+Bidhannagar,22.586,88.417,218,IN,West Bengal,salt lake kolkata|salt lake
+Gangasagar,21.637,88.078,5,IN,West Bengal,ganga sagar|sagar island
+Mawlynnong,25.202,91.916,1,IN,Meghalaya,
+Dawki,25.187,92.018,2,IN,Meghalaya,
+Kaziranga,26.583,93.410,1,IN,Assam,kaziranga national park
+Mechuka,28.602,94.127,2,IN,Arunachal Pradesh,menchuka
+Dzukou Valley,25.558,94.071,1,IN,Nagaland,dzukou
+Unakoti,24.317,92.065,1,IN,Tripura,
+Nalanda,25.136,85.444,5,IN,Bihar,
+Vaishali,25.990,85.128,5,IN,Bihar,
+Netarhat,23.483,84.267,3,IN,Jharkhand,
+Havelock Island,12.017,92.987,6,IN,Andaman and Nicobar,havelock|swaraj dweep
+Neil Island,11.832,93.047,3,IN,Andaman and Nicobar,shaheed dweep
+Diglipur,13.267,92.975,4,IN,Andaman and Nicobar,
+Chilika Lake,19.720,85.320,1,IN,Odisha,chilika|chilka
+Lumbini,27.484,83.276,10,NP,Lumbini Province,
+Sauraha,27.580,84.493,2,NP,Bagmati Province,chitwan
+Lukla,27.688,86.731,1,NP,Koshi,
+Everest Base Camp,28.004,86.857,1,NP,Koshi,ebc
+Tissamaharama,6.281,81.288,20,LK,Southern Province,yala
+Arugam Bay,6.840,81.836,1,LK,Eastern Province,
+Ko Phi Phi,7.741,98.778,3,TH,Krabi,koh phi phi|phi phi|phi phi island
+Ko Tao,10.096,99.840,2,TH,Surat Thani,koh tao
+Railay Beach,8.012,98.838,1,TH,Krabi,railay
+Seminyak,-8.691,115.168,6,ID,Bali,
+Canggu,-8.648,115.138,7,ID,Bali,
+Uluwatu,-8.829,115.085,2,ID,Bali,
+Nusa Penida,-8.730,115.540,45,ID,Bali,
+Mount Bromo,-7.942,112.953,1,ID,East Java,bromo
+Genting Highlands,3.424,101.794,1,MY,Pahang,genting
+Cameron Highlands,4.471,101.377,38,MY,Pahang,tanah rata
+Jiuzhaigou,33.263,104.237,5,CN,Sichuan,
+Mount Fuji,35.361,138.728,1,JP,Yamanashi,mt fuji|fuji mountain
+Manarola,44.107,9.728,1,IT,Liguria,cinque terre
+Jungfraujoch,46.547,7.985,1,CH,Bern,
+Mont Saint Michel,48.636,-1.511,1,FR,Normandy,
+Pripyat,51.405,30.056,1,UA,Kyiv Oblast,prypiat
+Plitvice Lakes,44.881,15.616,1,HR,Lika-Senj,plitvice
+Stonehenge,51.179,-1.826,1,GB,England,
+Loch Ness,57.323,-4.424,1,GB,Scotland,
+Cliffs of Moher,52.972,-9.427,1,IE,Munster,
+Blue Lagoon,63.880,-22.450,1,IS,Southern Peninsula,
+Geiranger,62.101,7.206,1,NO,Møre og Romsdal,
+Flåm,60.863,7.113,1,NO,Vestland,flam
+Aguas Calientes,-13.155,-72.525,4,PE,Cuzco Department,aguas calientes
+El Chaltén,-49.331,-72.886,2,AR,Santa Cruz,
+Torres del Paine,-51.000,-73.000,1,CL,Region of Magallanes,
+Merzouga,31.099,-4.012,2,MA,Drâa-Tafilalet,
+Maasai Mara,-1.490,35.144,1,KE,Narok County,masai mara
+Serengeti,-2.333,34.833,1,TZ,Mara,
+Wadi Rum,29.577,35.420,1,JO,Aqaba,
+Lake Louise,51.425,-116.177,1,CA,Alberta,
+Grand Canyon Village,36.054,-112.140,2,US,Arizona,grand canyon
+Yellowstone,44.460,-110.828,1,US,Wyoming,yellowstone national park|old faithful
+Mount Rushmore,43.879,-103.459,1,US,South Dakota,
+Yosemite Valley,37.745,-119.593,1,US,California,yosemite|yosemite national park
+Milford Sound,-44.671,167.926,1,NZ,Southland,
+Kruger National Park,-24.995,31.592,1,ZA,Mpumalanga,kruger|skukuza
