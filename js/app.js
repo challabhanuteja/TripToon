@@ -284,8 +284,8 @@ function showPhotos(id) {
       return el('div', {}, img, el('button', { className: 'icon', aria: { label: `Remove photo ${i + 1}` }, title: 'Remove', onclick: () => {
         const before = trip;
         setPhotos(id, photosOf(id).filter(o => o !== p));
-        if (photosOf(id).length) showPhotos(id); else dialog.close();
-        toast('Photo removed', 'Undo', () => { if (dialog.open) dialog.close(); change(before, { keepTime: true }); });
+        dialog.close();                          // "Undo" can't be reached behind a pop-up
+        toast('Photo removed', 'Undo', () => change(before, { keepTime: true }));
       } }, icon(X)));
     })),
     photos.length < MOST ? el('div', { className: 'row' }, el('button', { className: 'btn plain', onclick: () => pickPhotos(id) }, 'Add more photos')) : null,
