@@ -5,7 +5,7 @@ import { readFileSync } from 'node:fs';
 import { deflateRawSync } from 'node:zlib';
 import { readTimeline, readPoint, TimelineError } from '../timeline-read.js';
 import { buildTrip, buildTrips, suggestTrips, dateRange } from '../timeline-trip.js';
-import { parsePlaces, findPlaces, townAt } from '../places.js';
+import { parsePlaces, findPlaces, findSimilar, townAt } from '../places.js';
 import * as T from '../trip.js';
 
 const text = (f) => readFileSync(new URL(`../${f}`, import.meta.url), 'utf8');
@@ -279,4 +279,17 @@ test('removing a stop keeps the vehicle of the longer leg', () => {
   const without = (i) => { const r = T.removeStop(t, t.stops[i].id); wellFormed(r); return rides(r); };
   assert.deepEqual([0, 1, 2, 3].map(without), [['auto', 'train'], ['plane', 'train'], ['plane', 'train'], ['plane', 'auto']]);
   assert.equal(T.removeStop(t, 'nope'), t);
+});
+
+test('misspelled towns', () => {
+  const first = (q) => findSimilar(places, q)[0]?.name;
+  for (const [typed, name] of Object.entries({
+    hydrabad: 'Hyderabad', hyderbad: 'Hyderabad', mumbay: 'Mumbai', banglore: 'Bengaluru', chenai: 'Chennai', kolkatta: 'Kolkata', newdelhi: 'New Delhi',
+    jaipor: 'Jaipur', varansi: 'Varanasi', ahmdabad: 'Ahmedabad', udiapur: 'Udaipur', kochin: 'Kochi', hydrab: 'Hyderabad', bangkock: 'Bangkok', landon: 'London',
+  })) assert.equal(first(typed), name, typed);
+  assert.equal(findSimilar(places, 'hydrabad')[0].edits, 1);
+  const hyderabad = { lat: 17.38, lng: 78.46 };
+  assert.equal(findSimilar(places, 'hampy', 3, hyderabad)[0].name, 'Hampi');
+  assert.equal(findSimilar(places, 'mannali', 3, { lat: 30.7, lng: 76.8 })[0].region, 'Himachal Pradesh');
+  for (const q of ['', 'goa', 'xqzvbnm', '12345678']) assert.deepEqual(findSimilar(places, q), [], q);
 });

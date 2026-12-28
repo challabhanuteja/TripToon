@@ -132,6 +132,62 @@ export function findPlaces(places, query, limit = 6) {
   return found.sort((a, b) => b[0] - a[0]).slice(0, limit).map((f) => f[1]);
 }
 
+/** Towns whose name is close to a misspelled one. Use it when searchPlaces finds nothing.
+ *  With `from`, a place on the trip, towns near it come first.
+ *  @returns {Promise<(Place & {edits:number})[]>} edits is how many letters differ */
+export async function similarPlaces(query, limit = 3, from = null) {
+  return findSimilar(await loadPlaces(), query, limit, from);
+}
+
+export function findSimilar(places, query, limit = 3, from = null) {
+  const typed = letters(plain(String(query).split(',')[0]));
+  if (typed.length < 4) return [];
+  const most = typed.length < 6 ? 1 : 2;
+  const starts = SOUNDS.find((s) => s.includes(typed[0])) || typed[0];
+  const measure = (key) => (starts.includes(key[0]) ? edits(typed, letters(key), most) : null);
+  const other = new Map(); // well known other names, such as Bangalore for Bengaluru
+  for (const [name, key] of Object.entries(ALIASES)) {
+    const m = measure(name);
+    if (m) other.set(key, m);
+  }
+  const found = [];
+  for (const p of places.list) {
+    const m = other.get(p.key) || measure(p.key);
+    if (!m) continue;
+    const away = from ? Math.log10(1 + distanceKm(from, p) / 100) : 0;
+    found.push([Math.log10(p.population) - 2 * m.edits - (m.whole ? 0 : 1.5) - away, m.edits, p]);
+  }
+  return found.sort((a, b) => b[0] - a[0]).slice(0, limit).map(([, n, p]) => ({ ...p, edits: n }));
+}
+
+const letters = (s) => s.replace(/[^\p{L}\p{N}]/gu, '');
+// First letters people mix up. Any other first letter is taken as typed, which keeps this quick.
+const SOUNDS = ['ckq', 'vw', 'jz', 'iey', 'ou'];
+
+// How many letters must change, be added, left out or swapped to get from `a` to `b`, or to the
+// start of `b` when someone is still typing. Null when it is more than `most`.
+function edits(a, b, most) {
+  if (b.length < a.length - most) return null;
+  const wide = Math.min(b.length, a.length + most);
+  let before = [];
+  let last = Array.from({ length: wide + 1 }, (_, j) => j);
+  for (let i = 1; i <= a.length; i++) {
+    const row = [i];
+    let least = i;
+    for (let j = 1; j <= wide; j++) {
+      let n = Math.min(last[j] + 1, row[j - 1] + 1, last[j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1));
+      if (i > 1 && j > 1 && a[i - 1] === b[j - 2] && a[i - 2] === b[j - 1]) n = Math.min(n, before[j - 2] + 1);
+      row.push(n);
+      if (n < least) least = n;
+    }
+    if (least > most) return null;
+    [before, last] = [last, row];
+  }
+  if (wide === b.length && last[wide] <= most) return { edits: last[wide], whole: true };
+  const start = Math.min(...last);
+  return start <= most ? { edits: start, whole: false } : null;
+}
+
 // A big city "owns" more ground than a village, so a spot in its suburbs gets the city's name.
 const reach = (p) => 3 * (p.population / 10000) ** 0.35;
 
