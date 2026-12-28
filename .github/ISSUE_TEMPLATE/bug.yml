@@ -1,0 +1,38 @@
+name: Something is broken
+description: Tell us what went wrong. No tech words needed.
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for helping! **Everything you write or attach here is public.**
+        Please never attach your real Google Timeline file. It shows where you live and everywhere you have been.
+        Check that your screenshots don't show private places either.
+  - type: textarea
+    id: what
+    attributes:
+      label: What went wrong?
+      description: What did you do, what did you expect, and what happened instead? You can drop a screenshot here.
+      placeholder: I added Goa and Hampi, pressed "Make my video", and it stopped at 40%.
+    validations:
+      required: true
+  - type: input
+    id: device
+    attributes:
+      label: Which device and browser?
+      placeholder: Android phone, Chrome
+    validations:
+      required: true
+  - type: textarea
+    id: trip
+    attributes:
+      label: Can you make it happen again with a made-up trip?
+      description: If you can, list the places and vehicles. Use made-up ones, not your own trip.
+      placeholder: Mumbai to Goa by boat, then Hampi by motorbike
+  - type: checkboxes
+    id: private
+    attributes:
+      label: Before you send
+      options:
+        - label: I have not attached my real Timeline file or shown private places.
+          required: true

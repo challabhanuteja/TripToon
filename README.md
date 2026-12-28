@@ -37,8 +37,17 @@ can't fill 5 minutes. Longer videos take longer to save.
 Not sure where to start? Press "Show me an example" on the page. You can rename, reorder or remove
 any place at any time. TripToon works best in an up-to-date Chrome or Edge on a computer.
 
-If you like it, a star helps other people find it. Found a problem or have an idea?
-[Open an issue](https://github.com/challabhanuteja/TripToon/issues).
+If you like it, a star helps other people find it.
+
+## Want to help?
+
+Everyone is welcome, with or without code.
+
+- [Report something broken](https://github.com/challabhanuteja/TripToon/issues/new?template=bug.yml)
+- [Suggest an idea](https://github.com/challabhanuteja/TripToon/issues/new?template=idea.yml)
+- [Change something yourself](CONTRIBUTING.md): the guide takes you through it step by step
+
+Issues are public, so please never attach your real Timeline file.
 
 ## Run it
 

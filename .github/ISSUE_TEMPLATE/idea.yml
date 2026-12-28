@@ -1,0 +1,27 @@
+name: I have an idea
+description: Suggest something that would make TripToon better.
+labels: [enhancement]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for thinking along! TripToon stays simple enough for a child to use, so small ideas fit best.
+        **Everything here is public.** Please never attach your real Google Timeline file, because it shows where you live.
+  - type: textarea
+    id: idea
+    attributes:
+      label: What is your idea?
+      placeholder: A camel to ride through the desert
+    validations:
+      required: true
+  - type: textarea
+    id: why
+    attributes:
+      label: When would you use it?
+      placeholder: For my trip to Jaisalmer
+  - type: checkboxes
+    id: help
+    attributes:
+      label: Would you like to help?
+      options:
+        - label: I would like to try building this myself.

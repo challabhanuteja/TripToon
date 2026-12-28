@@ -1,0 +1,8 @@
+blank_issues_enabled: false
+contact_links:
+  - name: Try TripToon
+    url: https://challabhanuteja.github.io/TripToon/
+    about: Open the website and make a video.
+  - name: Fix it or build it yourself
+    url: https://github.com/challabhanuteja/TripToon/blob/main/CONTRIBUTING.md
+    about: How to send a change, in a few steps.
