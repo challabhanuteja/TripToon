@@ -293,3 +293,81 @@ test('misspelled towns', () => {
   assert.equal(findSimilar(places, 'mannali', 3, { lat: 30.7, lng: 76.8 })[0].region, 'Himachal Pradesh');
   for (const q of ['', 'goa', 'xqzvbnm', '12345678']) assert.deepEqual(findSimilar(places, q), [], q);
 });
+
+test('towns however they are typed', () => {
+  const first = (q) => { const p = findPlaces(places, q)[0]; return p && `${p.name}, ${p.region || p.country}`; };
+  for (const [typed, found] of Object.entries({
+    Lodz: /^Łódź/, Tromso: /^Tromsø/, Bialystok: /^Białystok/, "Xi'an": /^Xi/, "Cox's Bazar": /^Cox’s Bazar/, 'coxs bazar': /^Cox’s Bazar/, 'Cox’s Bazar': /^Cox’s Bazar/,
+    'Winston Salem': /^Winston-Salem/, 'winston-salem': /^Winston-Salem/, 'new  york': /^New York City/, 'New York, USA': /^New York City/, 'new york, ny': /^New York City/, 'New York, U.S.A.': /^New York City/,
+    'London, UK': /^London, England/, 'Dubai, UAE': /^Dubai/, 'Dallas, TX': /^Dallas, Texas/, 'London, Canada': /^London, Ontario/, 'St Petersburg': /^Saint Petersburg/, 'St. Petersburg, Florida': /Florida/,
+    Kanyakumari: /^Kanniyakumari/, 'Hyderabad, India': /Telangana/, Bengaluru: /^Bengaluru/,
+  })) assert.match(String(first(typed)), found, typed);
+  assert.equal(first("'"), undefined);
+  assert.equal(first('Dallas, UK'), undefined);
+});
+
+const stay = (lat, from, to, more = {}) => ({ placeVisit: { location: { latitudeE7: lat * 1e7, longitudeE7: 77e7, ...more }, duration: { startTimestamp: from, endTimestamp: to } } });
+const month = (m) => JSON.stringify({ timelineObjects: [stay(10 + m, `2022-0${m}-01T08:00:00Z`, `2022-0${m}-01T10:00:00Z`), stay(10.5 + m, `2022-0${m}-02T08:00:00Z`, `2022-0${m}-02T10:00:00Z`)] });
+const raw = text('samples/takeout-raw-points.json');
+
+test('Takeout zip: a damaged month, a photo and an empty month', async () => {
+  const [a, bad, c] = ['T/2022/2022_JANUARY.json', 'T/2022/2022_FEBRUARY.json', 'T/2022/2022_MÄRZ.json'];
+  const file = Buffer.from(await zip({ [a]: month(1), [bad]: month(2), [c]: month(3) }).arrayBuffer());
+  file.fill(0xff, file.indexOf(bad) + bad.length, file.indexOf(bad) + bad.length + 20);
+  assert.equal((await readTimeline(new Blob([file]))).visits.length, 4);
+
+  const photo = await readTimeline(zip({ 'T/Photos/IMG_20200101_1234.json': '{"title":"x"}', 'T/Location History/Records.json': raw }));
+  assert.deepEqual(photo.formats, ['records']);
+  const empty = await readTimeline(zip({ [a]: '{"timelineObjects":[]}', 'T/Location History/Records.json': raw }));
+  assert.equal(empty.visits.length, photo.visits.length);
+});
+
+test('a zip with a wrong name length is called damaged, not too big', async () => {
+  const file = Buffer.from(await zip({ 'Timeline.json': month(1) }).arrayBuffer());
+  file.writeUInt16LE(60000, file.indexOf(Buffer.from([0x50, 0x4b, 1, 2])) + 28);
+  await assert.rejects(readTimeline(new Blob([file])), code('badZip'));
+});
+
+test('old raw points and a newer file are used together', async () => {
+  const old = await readTimeline(new Blob([raw]));
+  const both = await readTimeline([new Blob([raw]), sample('iphone-rajasthan.json')]);
+  assert.equal(both.visits.length, old.visits.length + 11);
+  assert.deepEqual(both.visits.map((v) => v.start), both.visits.map((v) => v.start).sort((a, b) => a - b));
+  // Not for days that the visits already cover.
+  const same = await readTimeline([new Blob([raw]), sample('takeout-kerala.json')]);
+  assert.equal(same.visits.length, dateRange(old).from.startsWith('2023-05') ? 7 : 7 + old.visits.length);
+});
+
+test('small oddities do not spoil the whole file', async () => {
+  const good = JSON.parse(text('samples/android-three-trips.json'));
+  const count = (await readTimeline(json(good))).visits.length;
+  const odd = { semanticSegments: [...good.semanticSegments, { startTime: 1e20, endTime: 1e20, visit: good.semanticSegments.find((s) => s.visit).visit }], rawSignals: {}, userLocationProfile: { frequentPlaces: {} } };
+  assert.equal((await readTimeline(json(odd))).visits.length, count);
+
+  const at = ['2022-03-01T08:00:00Z', '2022-03-01T10:00:00Z'];
+  const h = await readTimeline(json({ timelineObjects: [stay(10, ...at), stay(12, ...at), stay(13, at[1], at[0]), stay(14, '2022-03-02T08:00:00Z', at[1], { otherCandidateLocations: {} })] }));
+  assert.equal(h.visits.length, 4);
+  assert.ok(h.visits.every((v) => v.end >= v.start));
+  assert.ok(buildTrip(h, places).trip.stops.length >= 2);
+});
+
+test('a stay on the date line', async () => {
+  const points = (lat, lng, day) => Array.from({ length: 9 }, (_, i) => ({ latitudeE7: lat * 1e7, longitudeE7: (i % 2 ? lng : -lng) * 1e7, timestamp: `2022-01-0${day}T0${i}:00:00Z` }));
+  const { visits } = await readTimeline(json({ locations: [...points(-16.8, 179.9998, 1), ...points(-17, 179.9998, 2)] }));
+  assert.equal(visits.length, 2);
+  for (const v of visits) assert.ok(Math.abs(v.lng) > 179.99 && Math.abs(v.lng) <= 180);
+});
+
+test('all days of a very long history are quick', () => {
+  const visits = [];
+  const moves = [];
+  for (let i = 0; i < 130000; i++) {
+    const [start, lat] = [1.4e12 + i * 3600000, 12 + Math.sin(i * 12.9)];
+    visits.push({ lat, lng: 77 + Math.cos(i * 7.7), start, end: start + 1800000, offset: 330, name: null, kind: null });
+    moves.push({ start: start + 1800000, end: start + 3600000, vehicle: 'bus', meters: 200000, from: null, to: null });
+  }
+  const begin = Date.now();
+  const { trip } = buildTrip({ visits, moves, formats: [] }, places);
+  wellFormed(trip);
+  assert.ok(Date.now() - begin < 10000, `${Date.now() - begin} ms`);
+});

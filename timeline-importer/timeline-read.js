@@ -91,8 +91,9 @@ export function readPoint(v) {
 
 const time = (v) => {
   const t = typeof v === 'number' ? v : /^\d{10,}$/.test(v || '') ? +v : Date.parse(v);
-  return Number.isFinite(t) ? t : null;
+  return t > 0 && t < 4e12 ? t : null; // 1970 to 2096
 };
+const listOf = (v) => (Array.isArray(v) ? v : []);
 
 function offsetOf(text, minutes) {
   if (Number.isFinite(minutes)) return minutes;
@@ -116,7 +117,7 @@ function nameOf(name, address) {
 // ---- The formats -------------------------------------------------------------------------
 
 function readPhone(items, frequentPlaces, out) {
-  for (const p of frequentPlaces || []) {
+  for (const p of listOf(frequentPlaces)) {
     const point = readPoint(p?.placeLocation);
     const kind = kindOf(p?.label);
     if (point && kind) out.known.push({ ...point, kind });
@@ -124,8 +125,8 @@ function readPhone(items, frequentPlaces, out) {
   for (const s of items) {
     if (!s || typeof s !== 'object') continue;
     const start = time(s.startTime);
-    const end = time(s.endTime) ?? start;
     if (start == null) continue;
+    const end = Math.max(start, time(s.endTime) ?? start);
     if (s.visit) {
       // Level 1 is a shop inside a mall, or similar. The mall itself is enough.
       if (+s.visit.hierarchyLevel > 0) continue;
@@ -158,7 +159,7 @@ function readPhone(items, frequentPlaces, out) {
 }
 
 function readRawSignals(items, out) {
-  for (const s of items || []) {
+  for (const s of listOf(items)) {
     const p = s?.position;
     const point = p && readPoint(p.LatLng || p.latLng);
     const t = p && time(p.timestamp);
@@ -172,10 +173,10 @@ function readTakeout(items, out) {
     const a = o?.activitySegment;
     const d = (v || a)?.duration || {};
     const start = time(d.startTimestamp ?? d.startTimestampMs);
-    const end = time(d.endTimestamp ?? d.endTimestampMs) ?? start;
     if (start == null) continue;
+    const end = Math.max(start, time(d.endTimestamp ?? d.endTimestampMs) ?? start);
     if (v) {
-      const loc = readPoint(v.location) ? v.location : v.otherCandidateLocations?.find(readPoint);
+      const loc = readPoint(v.location) ? v.location : listOf(v.otherCandidateLocations).find(readPoint);
       const point = readPoint(loc);
       if (point) {
         out.visits.push({ ...point, start, end, offset: null, name: nameOf(loc.name, loc.address), kind: kindOf(loc.semanticType) });
@@ -247,7 +248,8 @@ function visitsFromPoints(points) {
     if (group && distanceKm(group, p) < 0.2) {
       group.n++;
       group.lat += (p.lat - group.lat) / group.n;
-      group.lng += (p.lng - group.lng) / group.n;
+      const east = ((p.lng - group.lng + 540) % 360) - 180; // the short way, also across the date line
+      group.lng = ((group.lng + east / group.n + 540) % 360) - 180;
       group.end = p.t;
     } else {
       close();
@@ -270,11 +272,13 @@ function visitsFromMoves(moves) {
   return visits;
 }
 
+const DAY = 24 * 3600000;
 const byStart = (a, b) => a.start - b.start;
 function unique(list) {
   const seen = new Set();
   return list.filter((x) => {
-    const key = `${x.start}|${x.end}`;
+    const at = x.from || x.to || x;
+    const key = `${x.start}|${x.end}|${at.lat?.toFixed(3)}|${at.lng?.toFixed(3)}`;
     return !seen.has(key) && seen.add(key);
   });
 }
@@ -284,10 +288,16 @@ function finish(out, formats) {
   let visits = unique(out.visits.sort(byStart));
   // Before the visits may be replaced below: these labels say which places are private.
   const known = [...out.known, ...visits.filter((v) => v.kind)].map(({ lat, lng, kind }) => ({ lat, lng, kind }));
+  const found = visitsFromPoints(out.points.sort((a, b) => a.t - b.t));
   if (visits.length < 2) {
-    const found = visitsFromPoints(out.points.sort((a, b) => a.t - b.t));
     if (found.length > visits.length) visits = found;
     if (visits.length < 2 && moves.length) visits = visitsFromMoves(moves);
+  } else if (found.length) {
+    // Raw points say less than visits, so only use them for the days that have no visits.
+    const busy = new Set();
+    for (const v of visits) for (let d = Math.floor(v.start / DAY) - 1; d <= Math.floor(v.end / DAY) + 1; d++) busy.add(d);
+    const extra = found.filter((v) => !busy.has(Math.floor(v.start / DAY)) && !busy.has(Math.floor(v.end / DAY)));
+    if (extra.length) visits = [...visits, ...extra].sort(byStart);
   }
   if (!visits.length) throw fail('noTravel');
   // Years of visits to one home are one place.
@@ -325,6 +335,7 @@ async function listZip(file) {
   const entries = [];
   for (let p = 0; p + 46 <= dir.byteLength && dir.getUint32(p, true) === 0x02014b50; ) {
     const nameLength = dir.getUint16(p + 28, true);
+    if (p + 46 + nameLength > dir.byteLength) throw fail('badZip');
     entries.push({
       name: new TextDecoder().decode(new Uint8Array(dir.buffer, p + 46, nameLength)),
       method: dir.getUint16(p + 10, true),
@@ -352,21 +363,24 @@ async function unzip(file, entry) {
   }
 }
 
-async function* textsIn(file) {
+/** Gives the text of each useful file, or the error it had. `isEmpty` says if nothing was found so far. */
+async function* textsIn(file, isEmpty) {
   const start = new Uint8Array(await file.slice(0, 4).arrayBuffer());
   if (start[0] !== 0x50 || start[1] !== 0x4b) {
     if (file.size > MAX_TEXT) throw fail('tooBig');
-    yield await file.text();
+    yield { text: await file.text() };
     return;
   }
   const json = (await listZip(file)).filter((e) => /\.json$/i.test(e.name) && e.size > 2);
   const isRaw = (e) => /(^|\/)Records\.json$/i.test(e.name) || e.size > 100 * MB;
-  const monthly = json.filter((e) => /\d{4}_\w+\.json$/i.test(e.name));
+  const monthly = json.filter((e) => /(^|\/)\d{4}_\p{L}+\.json$/iu.test(e.name));
   const phone = json.filter((e) => /timeline\.json$|location-history\.json$/i.test(e.name));
   // The monthly files say much more than the raw points, so use those when they are there.
   const wanted = monthly.length || phone.length ? [...monthly, ...phone] : json.some(isRaw) ? json.filter(isRaw) : json.slice(0, 200);
   if (!wanted.length) throw fail('unknown');
-  for (const e of wanted) yield await unzip(file, e);
+  const read = (e) => unzip(file, e).then((text) => ({ text }), (error) => ({ error }));
+  for (const e of wanted) yield await read(e);
+  if (isEmpty()) for (const e of json) if (isRaw(e) && !wanted.includes(e)) yield await read(e);
 }
 
 /**
@@ -380,8 +394,10 @@ export async function readTimeline(files) {
   let problem = null;
   for (const file of files instanceof Blob ? [files] : files) {
     try {
-      for await (const text of textsIn(file)) {
+      const had = out.visits.length + out.moves.length;
+      for await (const { text, error } of textsIn(file, () => out.visits.length + out.moves.length === had)) {
         try {
+          if (error) throw error;
           formats.push(readJson(parseText(text), out));
         } catch (e) {
           problem ??= e; // one bad file among good ones is fine

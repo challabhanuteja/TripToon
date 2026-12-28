@@ -161,12 +161,25 @@ function joinIf(groups, same) {
 }
 const join = (groups, km) => joinIf(groups, (a, b) => distanceKm(a, b) < km);
 
+/** The moves around some days, in the order of their middle, so that travel() can find them quickly. */
+function sortMoves(moves, from, to) {
+  return moves
+    .filter((m) => m.end >= from && m.start <= to)
+    .map((m) => ({ ...m, middle: (m.start + m.end) / 2 }))
+    .sort((a, b) => a.middle - b.middle);
+}
+
 function travel(a, b, moves) {
   const totals = {};
   const hours = Math.max(0, b.start - a.end) / HOUR;
-  for (const m of moves) {
-    const middle = (m.start + m.end) / 2;
-    if (middle < a.end || middle > b.start) continue;
+  let low = 0;
+  for (let high = moves.length; low < high; ) {
+    const half = (low + high) >> 1;
+    if (moves[half].middle < a.end) low = half + 1;
+    else high = half;
+  }
+  for (let i = low; i < moves.length && moves[i].middle <= b.start; i++) {
+    const m = moves[i];
     const km = m.meters / 1000 || (m.from && m.to ? distanceKm(m.from, m.to) : 0);
     const vehicle = m.vehicle || guessVehicle(m.from || a, m.to || b, (m.end - m.start) / HOUR);
     totals[vehicle] = (totals[vehicle] || 0) + km;
@@ -214,7 +227,9 @@ export function buildTrip(history, places, { from, to, size = 'normal', title, m
 
   const { share, cap } = SIZES[size];
   const max = most ?? SIZES[size].max;
-  const wide = Math.max(...inside.map((v) => distanceKm(inside[0], v)));
+  const wide = inside.reduce((most, v) => Math.max(most, distanceKm(inside[0], v)), 0);
+  const lastEnd = inside.reduce((end, v) => Math.max(end, v.end), 0);
+  const moves = sortMoves(history.moves, inside[0].start - DAY, lastEnd + DAY);
   // On a longer trip, places we can only name by their town are one stop per town.
   const townOf = new Map();
   const label = (g, km) => {
@@ -228,7 +243,7 @@ export function buildTrip(history, places, { from, to, size = 'normal', title, m
       const [a, b] = [label(g, km), label(h, km)];
       return wide > 30 && a.town && !a.own && !b.own && b.town?.name === a.town.name && b.town.region === a.town.region;
     });
-  const single = foldAirports(join(inside.map(makeGroup), 0.2), history.moves);
+  const single = foldAirports(join(inside.map(makeGroup), 0.2), moves);
   const startKm = Math.max(0.3, Math.min(cap, wide * share));
   let km = startKm;
   let groups;
@@ -289,7 +304,7 @@ export function buildTrip(history, places, { from, to, size = 'normal', title, m
     if (n > 0 && !(wide > 30 && s.isTown)) s.name += ` ${n + 1}`;
     delete s.isTown;
   }
-  const legs = groups.slice(1).map((g, i) => ({ from: stops[i].id, to: stops[i + 1].id, vehicle: travel(groups[i], g, history.moves) }));
+  const legs = groups.slice(1).map((g, i) => ({ from: stops[i].id, to: stops[i + 1].id, vehicle: travel(groups[i], g, moves) }));
   return { trip: { title: name, stops, legs }, namesMissing };
 }
 

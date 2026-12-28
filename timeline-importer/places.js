@@ -9,7 +9,7 @@ const ALIASES = {
   kochi: 'cochin', bombay: 'mumbai', bangalore: 'bengaluru', madras: 'chennai', calcutta: 'kolkata',
   panjim: 'panaji', alleppey: 'alappuzha', benares: 'varanasi', banaras: 'varanasi', trivandrum: 'thiruvananthapuram',
   pondicherry: 'puducherry', mysore: 'mysuru', mangalore: 'mangaluru', vizag: 'visakhapatnam', gurgaon: 'gurugram',
-  kukatpally: 'kukatpalli', goa: 'panaji', nyc: 'new york city', saigon: 'ho chi minh city',
+  kukatpally: 'kukatpalli', goa: 'panaji', nyc: 'new york city', saigon: 'ho chi minh city', kanyakumari: 'kanniyakumari', 'cape comorin': 'kanniyakumari', 'new york': 'new york city',
 };
 // Better known names to show.
 const SHOW_AS = { 'IN:Cochin': 'Kochi' };
@@ -18,12 +18,33 @@ let loading = null;
 let loaded = null;
 let loadingBig = null;
 
-/** Lower case, no accents: "Rishīkesh" -> "rishikesh". */
+// Letters that don't come apart into a plain letter and an accent.
+const LETTERS = { ł: 'l', ø: 'o', ı: 'i', đ: 'd', ð: 'd', ß: 'ss', æ: 'ae', œ: 'oe', þ: 'th', ə: 'a' };
+
+/** Lower case, no accents or marks: "Rishīkesh" -> "rishikesh", "Winston-Salem" -> "winston salem". */
 export const plain = (s) => {
-  s = String(s);
-  // Most names have no accents, and this runs for every town in the list.
-  return (/[^\x00-\x7f]/.test(s) ? s.normalize('NFD').replace(/[\u0300-\u036f]/g, '') : s).toLowerCase().trim();
+  s = String(s).toLowerCase();
+  // Most names have nothing special, and this runs for every town in the list.
+  if (/[^\x00-\x7f]/.test(s)) s = s.normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[łøıđðßæœþə]/g, (c) => LETTERS[c]);
+  if (/[^a-z ]| {2}/.test(s)) s = s.replace(/['’‘ʻʼ`´]/g, '').replace(/[\s.\u2010-\u2015-]+/g, ' ');
+  return s.trim();
 };
+
+// What people write after a comma: "London, UK", "Dallas, TX".
+const COUNTRY_CODES = { uk: 'GB', usa: 'US', uae: 'AE' };
+const STATES = {};
+for (const s of ('al alabama,ak alaska,az arizona,ar arkansas,ca california,co colorado,ct connecticut,de delaware,dc district of columbia,fl florida,ga georgia,hi hawaii,id idaho,il illinois,in indiana,' +
+  'ia iowa,ks kansas,ky kentucky,la louisiana,me maine,md maryland,ma massachusetts,mi michigan,mn minnesota,ms mississippi,mo missouri,mt montana,ne nebraska,nv nevada,nh new hampshire,nj new jersey,' +
+  'nm new mexico,ny new york,nc north carolina,nd north dakota,oh ohio,ok oklahoma,or oregon,pa pennsylvania,ri rhode island,sc south carolina,sd south dakota,tn tennessee,tx texas,ut utah,vt vermont,' +
+  'va virginia,wa washington,wv west virginia,wi wisconsin,wy wyoming').split(',')) STATES[s.slice(0, 2)] = s.slice(3);
+
+/** Is this town in the region or country that was typed? */
+function isIn(p, typed) {
+  if (plain(p.region).startsWith(typed) || plain(p.country).startsWith(typed)) return true;
+  const code = typed.replace(/ /g, ''); // "U.S.A."
+  if (code.length > 3) return false;
+  return p.countryCode === (COUNTRY_CODES[code] || code.toUpperCase()) || (p.countryCode === 'US' && !!STATES[code] && plain(p.region) === STATES[code]);
+}
 
 export function distanceKm(a, b) {
   const r = Math.PI / 180;
@@ -188,16 +209,17 @@ export function findPlaces(places, query, limit = 6) {
   const [first, ...rest] = String(query).split(',').map(plain);
   if (!first) return [];
   const alias = ALIASES[first];
+  const saint = first.startsWith('st ') ? `saint ${first.slice(3)}` : first.startsWith('saint ') ? `st ${first.slice(6)}` : null;
   const more = rest.filter(Boolean);
   const found = [];
   for (const p of places.list) {
     let score;
     if (p.key === alias) score = 4;
-    else if (p.key === first) score = 3;
-    else if (p.key.startsWith(first)) score = 1;
+    else if (p.key === first || p.key === saint) score = 3;
+    else if (p.key.startsWith(first) || (saint && p.key.startsWith(saint))) score = 1;
     else if (first.length > 2 && p.key.includes(` ${first}`)) score = 0;
     else continue;
-    if (!more.every((m) => plain(p.region).startsWith(m) || plain(p.country).startsWith(m))) continue;
+    if (!more.every((m) => isIn(p, m))) continue;
     found.push([score + Math.log10(p.population), p]);
   }
   return found.sort((a, b) => b[0] - a[0]).slice(0, limit).map((f) => f[1]);
