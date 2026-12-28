@@ -2,6 +2,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { buildFilm } from '../../js/film.js';
+import { projector } from '../../js/geo.js';
 import { tidyRecap } from '../../js/recap.js';
 import { removeStop } from '../trip.js';
 
@@ -78,4 +79,28 @@ test('the very last moment works for every length', () => {
     assert.equal(film.at(film.duration).scene, 'end');
     assert.equal(film.at(film.duration + 1).scene, 'end');
   }
+});
+
+// Bhanu's rule: a vehicle never leaves the picture while it is on its way.
+test('every vehicle stays in the picture', () => {
+  const far = year(14);
+  Object.assign(far.stops.find(s => s.id === 'p6-0'), { lat: 48.86, lng: 2.35 });
+  Object.assign(far.stops.find(s => s.id === 'p6-1'), { lat: 40.7, lng: -74 });
+  const { recap, ...plain } = far;
+  for (const [name, trip, options] of [['together', far, { together: true }], ['together, near', year(5), { together: true }], ['one by one', far, {}], ['ordinary', { ...plain, stops: plain.stops.slice(12, 24), legs: plain.legs.slice(12, 23) }, {}]])
+    for (const shape of ['tall', 'square', 'wide']) for (const seconds of [15, 30, 60, 90]) {
+      const film = buildFilm(trip, shape, { ...options, seconds }), [w, h] = film.size;
+      let fastest = 0, last = null;
+      for (let t = 0; t <= film.duration; t += 1 / 20) {
+        const f = film.at(t), pr = projector(f.cam, film.size);
+        if (last !== null && f.scene === 'all') fastest = Math.max(fastest, Math.abs(f.cam.zoom - last) * 20);
+        last = f.cam.zoom;
+        for (const v of f.vehicles || (f.vehicle ? [f.vehicle] : [])) {
+          if (v.scale < 0.05) continue;
+          const q = pr.point(v.x, v.y);
+          assert.ok(q && q[0] > 8 && q[0] < w - 8 && q[1] > 8 && q[1] < h - 8, `${name}, ${shape}, ${seconds} s: ${v.kind} at ${q} of ${w} x ${h}, ${t.toFixed(1)} s, ${f.scene}`);
+        }
+      }
+      if (process.env.SHOW) console.log(name, shape, seconds, 'fastest zoom', fastest.toFixed(2), 'still from', film.scenes[1].still?.toFixed(1));
+    }
 });

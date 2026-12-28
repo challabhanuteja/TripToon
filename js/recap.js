@@ -32,8 +32,8 @@ export function buildRecap(trip, shape, { seconds = 60, together = false } = {})
 
   // Fits a box into the space between the title and the bottom of the picture.
   const boxOf = list => bounds(list.flatMap(l => [[l.box[0], l.box[1]], [l.box[2], l.box[3]]]));
-  const frame = (list, tilt = PITCH, top = 9.4) => {
-    const b = boxOf(list), zoom = clamp(Math.min(Math.log2(W * 0.66 / (TILE * Math.max(b[2] - b[0], 1e-7))), Math.log2(H * 0.5 / (TILE * Math.max(b[3] - b[1], 1e-7)))), -0.6, top), pitch = zoom < 1.7 ? 0 : tilt;     // so the edge of the world stays out of view
+  const frame = (b, tilt = PITCH, top = 9.4) => {
+    const zoom = clamp(Math.min(Math.log2(W * 0.66 / (TILE * Math.max(b[2] - b[0], 1e-7))), Math.log2(H * 0.5 / (TILE * Math.max(b[3] - b[1], 1e-7)))), -0.6, top), pitch = tilt * smooth((zoom - 1.7) / 1.5);     // so the edge of the world stays out of view
     const world = TILE * 2 ** zoom, half = H / 2 / world, y = (b[1] + b[3]) / 2 - H * 0.03 / world;
     return { x: (b[0] + b[2]) / 2, y: half >= 0.5 ? 0.5 : clamp(y, half, 1 - half), zoom, pitch, bearing: 0 };
   };
@@ -49,11 +49,11 @@ export function buildRecap(trip, shape, { seconds = 60, together = false } = {})
   // Bigger trips get more time. A year with only a few trips makes a shorter film.
   // Straight distances only, so the film keeps its length when the roads arrive.
   const shotsOf = (c, most) => {
-    const shots = c.legs.map(l => ({ legs: [l], zoom: frame([l]).zoom }));
+    const shots = c.legs.map(l => ({ legs: [l], zoom: frame(l.box).zoom }));
     while (shots.length > 1) {
       let best = null;
       for (let i = 1; i < shots.length; i++) {
-        const a = shots[i - 1], b = shots[i], joined = [...a.legs, ...b.legs], zoom = frame(joined).zoom;
+        const a = shots[i - 1], b = shots[i], joined = [...a.legs, ...b.legs], zoom = frame(boxOf(joined)).zoom;
         const cost = (a.zoom - zoom) * a.legs.length + (b.zoom - zoom) * b.legs.length, near = Math.max(a.zoom, b.zoom) - zoom < 0.5;
         if (!best || cost < best.cost) best = { i, cost, near, shot: { legs: joined, zoom } };
       }
@@ -66,48 +66,63 @@ export function buildRecap(trip, shape, { seconds = 60, together = false } = {})
     const longest = Math.max(...c.legs.map(l => l.straight)), shortest = Math.min(...c.legs.map(l => l.straight));
     c.weight = 1 + 0.45 * (c.legs.length - 1) + (c.legs.length > 2 && longest > shortest * 5 ? 0.7 : 0);     // far away, then a tour there
   }
+  const progress = (l, t) => {
+    const u = clamp((t - l.start) / (l.end - l.start), 0, 1), k = l.far;
+    if (!(k > 0.7)) return smooth((u - 0.06) / 0.88);
+    const v = smooth(0.5 + u / 2) * 2 - 1;      // slows down gently at the end
+    return (Math.exp(k * v) - 1) / (Math.exp(k) - 1);
+  };
   const room = seconds - INTRO - END - LEAD * 2 - (rest.length && !together ? MORE : 0), heavy = main.reduce((s, c) => s + c.weight, 0);
   // Every still picture of the film, one after another.
   const views = [], add = (length, view) => { const start = views.length ? views.at(-1).start + views.at(-1).length : 0; views.push({ start, length, ...view }); return views.at(-1); };
-  const overview = frame(legs, 0, 9);
+  const overview = frame(boxOf(legs), 0, 9);
   add(INTRO, { type: 'intro', cam: overview });
   if (together) {
-    // Everyone sets off at the same moment. The camera starts close to the short trips,
-    // and steps back once they are over, until the furthest one fits.
-    const near = chapters.map(c => ({ c, zoom: frame(c.legs).zoom })).sort((a, b) => b.zoom - a.zoom);
-    let steps = [];
-    for (let gap = 1.2; ; gap += 0.4) {
-      steps = [];
-      let seen = [];
-      for (const { c } of near) {
-        seen = [...seen, ...c.legs];
-        const cam = frame(seen), step = steps.at(-1);
-        if (step && step.first - cam.zoom <= gap) { step.cam = cam; step.trips.push(c); } else steps.push({ first: cam.zoom, cam, trips: [c] });
-      }
-      if (steps.length <= 3) break;
-    }
-    const start = INTRO + LEAD, share = s => 1.5 + Math.min(4, s.trips.length), all = steps.reduce((sum, s) => sum + share(s), 0);
-    steps.forEach((s, n) => {
-      const view = add(room * share(s) / all + (n ? 0 : LEAD) + (n === steps.length - 1 ? LEAD : 0), { type: 'all', cam: s.cam });
-      const end = view.start + view.length - (n === steps.length - 1 ? LEAD : 0.4);
-      for (const c of s.trips) {
-        const part = l => 1 + 0.25 * Math.log2(1 + l.straight / 100), whole = c.legs.reduce((sum, l) => sum + part(l), 0);
-        let at = start;
-        for (const l of c.legs) { l.start = at; l.end = at += part(l) / whole * (end - start); }
-      }
+    // Everyone sets off at the same moment. Short trips are over first, far ones take until the end.
+    const near = c => frame(boxOf(c.legs)).zoom, zooms = chapters.map(near), closest = Math.max(...zooms), widest = Math.min(...zooms);
+    const start = INTRO + LEAD, view = add(room + LEAD * 2, { type: 'all' }), span = b => Math.max(b[2] - b[0], b[3] - b[1], 1e-7);
+    const nearest = boxOf(chapters[zooms.indexOf(closest)].legs);
+    chapters.forEach((c, n) => {
+      const time = room * (closest - widest < 0.5 ? 1 : lerp(1, 0.25, (zooms[n] - widest) / (closest - widest)));
+      // Whoever leaves for far away takes longer and speeds up bit by bit, so the camera
+      // steps back at a calm pace and the short trips can be seen up close.
+      c.legs[0].far = Math.log(Math.max(1, span(c.legs[0].box) / span(nearest)));
+      const part = l => (1 + 0.25 * Math.log2(1 + l.straight / 100)) * (1 + clamp((l.far || 0) / 3, 0, 1)), whole = c.legs.reduce((sum, l) => sum + part(l), 0);
+      let at = start;
+      for (const l of c.legs) { l.start = at; l.end = at += part(l) / whole * time; }
     });
+    // The camera always has everywhere the vehicles have been, and where they will be in a moment, in the picture.
+    // It only ever steps back, and stands still once the furthest place is in it.
+    const STEP = 1 / 20, AHEAD = Math.min(1.6, room / 8), count = Math.ceil(view.length / STEP), boxes = [];
+    let seen = nearest;
+    for (let n = 0; n <= count; n++) {
+      const t = view.start + n * STEP, spots = [];
+      for (const l of legs) if (t >= l.start) spots.push(...(t - STEP < l.end ? [l.path.point(progress(l, t) * l.path.length)] : []));
+      seen = bounds([[seen[0], seen[1]], [seen[2], seen[3]], ...spots]);
+      boxes.push(seen);
+    }
+    const ahead = Math.ceil(AHEAD / STEP), sums = [[0, 0, 0, 0]], last = boxes.at(-1);
+    for (let n = 0; n <= count + ahead + 1; n++) { const b = boxes[n] || last; sums.push(sums[n].map((v, k) => v + b[k])); }
+    const total = x => { const n = Math.min(sums.length - 2, Math.floor(x)); return sums[n].map((v, k) => lerp(v, sums[n + 1][k], x - n)); };
+    view.cam = frame(last);
+    view.still = view.start + STEP * boxes.findIndex(b => b.every((v, k) => v === last[k]));
+    view.camAt = t => {
+      if (t >= view.still) return view.cam;
+      const x = clamp((t - view.start) / STEP, 0, count), a = total(x), b = total(x + ahead);
+      return frame(a.map((v, k) => (b[k] - v) / ahead));
+    };
   } else main.forEach((c, n) => {
     const time = Math.min(room * c.weight / heavy, 1 + 4 * c.legs.length), shots = shotsOf(c, Math.max(1, Math.floor(time / 1.7)));
     const share = l => 1 + 0.25 * Math.log2(1 + l.straight / 100), all = c.legs.reduce((s, l) => s + share(l), 0);
     shots.forEach((shot, k) => {
       const before = n === 0 && k === 0 ? LEAD : 0, after = n === main.length - 1 && k === shots.length - 1 ? LEAD : 0;
-      const view = add(before + after + shot.legs.reduce((s, l) => s + share(l), 0) / all * time, { type: 'trip', cam: frame(shot.legs), chapter: c });
+      const view = add(before + after + shot.legs.reduce((s, l) => s + share(l), 0) / all * time, { type: 'trip', cam: frame(boxOf(shot.legs)), chapter: c });
       let at = view.start + before;
       for (const l of shot.legs) { l.start = at; l.end = at += share(l) / all * time; }
     });
   });
   if (rest.length && !together) {
-    const list = rest.flatMap(c => c.legs), view = add(MORE, { type: 'more', cam: frame(list), chapter: { id: 'more', name: rest.length === 1 ? 'And 1 more trip' : `And ${rest.length} more trips`, legs: list } });
+    const list = rest.flatMap(c => c.legs), view = add(MORE, { type: 'more', cam: frame(boxOf(list)), chapter: { id: 'more', name: rest.length === 1 ? 'And 1 more trip' : `And ${rest.length} more trips`, legs: list } });
     rest.forEach((c, n) => c.legs.forEach((l, k) => { l.start = view.start + 0.5 + 1.2 * n / rest.length + 0.4 * k; l.end = l.start + 0.6; }));
   }
   add(END, { type: 'end', cam: overview });
@@ -115,10 +130,10 @@ export function buildRecap(trip, shape, { seconds = 60, together = false } = {})
   for (const v of views) if (v.chapter) { if (!first.has(v.chapter.id)) first.set(v.chapter.id, v.start); last.set(v.chapter.id, v.start + v.length); }
   // How long the camera takes from one view to the next. The bigger the jump, the longer.
   const glide = views.map((v, i) => {
-    const b = views[i + 1];
-    if (!b) return 0;
-    const jump = Math.abs(v.cam.zoom - b.cam.zoom) + Math.min(2, Math.hypot(v.cam.x - b.cam.x, v.cam.y - b.cam.y) * 2 ** Math.min(v.cam.zoom, b.cam.zoom));
-    return jump < 0.02 ? 0 : Math.min(0.55 + 0.22 * jump, 1.7, v.length * 0.8, b.length * 0.8);
+    const a = v.cam, next = views[i + 1];
+    if (!next) return 0;
+    const b = next.camAt?.(next.start) || next.cam, jump = Math.abs(a.zoom - b.zoom) + Math.min(2, Math.hypot(a.x - b.x, a.y - b.y) * 2 ** Math.min(a.zoom, b.zoom));
+    return jump < 0.02 ? 0 : Math.min(0.55 + 0.22 * jump, 1.7, v.length * 0.8, next.length * 0.8);
   });
   const between = (a, b, t) => {                // the picture grows around a fixed point
     const s = smooth(t), zoom = lerp(a.zoom, b.zoom, s), k = Math.abs(a.zoom - b.zoom) < 0.05 ? s : (2 ** -zoom - 2 ** -a.zoom) / (2 ** -b.zoom - 2 ** -a.zoom);
@@ -126,7 +141,6 @@ export function buildRecap(trip, shape, { seconds = 60, together = false } = {})
   };
   const routes = together ? main.map(c => c.legs) : [main.flatMap(c => c.legs)];      // the legs each vehicle drives, in order
   const reached = r => Math.max(...r.map(l => l.straight)), furthest = routes.reduce((best, r, i) => (reached(r) > reached(routes[best]) ? i : best), 0);
-  const progress = (l, t) => { const u = clamp((t - l.start) / (l.end - l.start), 0, 1); return smooth((u - 0.06) / 0.88); };
   const heading = (l, d, zoom) => {
     const w = Math.min(26 / (TILE * 2 ** zoom), l.path.length * 0.2), a = l.path.point(d - w), b = l.path.point(d + w);
     return Math.atan2(b[0] - a[0], a[1] - b[1]) * 180 / Math.PI;
@@ -135,13 +149,15 @@ export function buildRecap(trip, shape, { seconds = 60, together = false } = {})
   function at(t) {
     t = clamp(t, 0, duration);
     const n = Math.max(0, views.findLastIndex(v => t >= v.start)), view = views[n], since = t - view.start, left = view.length - since;
-    const f = { t, scene: view.type, u: since / view.length, since, left: duration - t, chapter: view.chapter || null, vehicle: null, still: `view-${n}`, cam: view.cam, leg: -1, done: 0, stop: -1, reached: -1 };
-    if (glide[n] && left < glide[n] / 2) { f.cam = between(view.cam, views[n + 1].cam, 0.5 - left / glide[n]); f.still = null; }
-    else if (n && since < glide[n - 1] / 2) { f.cam = between(views[n - 1].cam, view.cam, 0.5 + since / glide[n - 1]); f.still = null; }
+    const f = { t, scene: view.type, u: since / view.length, since, left: duration - t, chapter: view.chapter || null, vehicle: null, still: `view-${n}`, cam: view.camAt ? view.camAt(t) : view.cam, leg: -1, done: 0, stop: -1, reached: -1 };
+    if (view.camAt && t < view.still) f.still = null;
+    if (glide[n] && left < glide[n] / 2) { f.cam = between(f.cam, views[n + 1].camAt ? views[n + 1].camAt(t) : views[n + 1].cam, 0.5 - left / glide[n]); f.still = null; }
+    else if (n && since < glide[n - 1] / 2) { f.cam = between(views[n - 1].cam, f.cam, 0.5 + since / glide[n - 1]); f.still = null; }
     if (view.type !== 'trip' && view.type !== 'all') return f;
     if (together) {
       f.vehicles = routes.map(r => drive(r, t, f.cam.zoom));
-      for (const v of f.vehicles) v.scale *= 0.62;
+      const small = clamp(0.42 - 0.008 * routes.length, 0.28, 0.4);      // the more there are, the smaller
+      for (const v of f.vehicles) { v.scale *= small; v.up *= small; }
       f.vehicle = f.vehicles[furthest];         // the one you hear
       return f;
     }
