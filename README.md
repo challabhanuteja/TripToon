@@ -2,6 +2,8 @@
 
 **Open it: <https://challabhanuteja.github.io/TripToon/>**
 
+Works best in an up-to-date Chrome or Edge on a computer.
+
 Turn a trip into an animated map video, right in your browser. Add places by hand or open your
 Google Maps Timeline file, pick how you travelled, and save an MP4 for Reels, Shorts or YouTube.
 No account, no key, no server.
