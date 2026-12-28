@@ -32,10 +32,12 @@ const EXAMPLE = {
 const STORE = 'triptoon-trip';
 
 // ---------- state ----------
-let length = 'auto', together = false;         // choices from "Video options"
-try { const s = localStorage.getItem('triptoon-length'); if (['30', '60', '90'].includes(s)) length = s; together = localStorage.getItem('triptoon-together') === 'yes'; } catch { /* private mode */ }
+let length = 'auto', together = false;         // choices from "Video options". A trip always opens "One by one".
+try { const s = localStorage.getItem('triptoon-length'); if (['30', '60', '90'].includes(s)) length = s; } catch { /* private mode */ }
 let trip = emptyTrip(''), shape = 'tall', film = null, time = 0, playing = false, busy = false, last = 0;
 let soundOn = true;
+const allAtOnce = () => together && trip.recap?.chapters.length > 1;
+const audible = () => soundOn && !allAtOnce();         // many vehicles at once would only be noise
 const sound = new LiveSound(), startSound = () => sound.start(trip.legs.map(l => l.vehicle));
 try {
   const saved = JSON.parse(localStorage.getItem(STORE));
@@ -59,18 +61,19 @@ function change(next, { keepTime = false } = {}) {
   save();
   render();
   rebuild(keepTime);
-  options();
+  options(); soundButton();
   roads = fetchRoads();
 }
 /** Loads a whole trip, for example from the Timeline importer. */
 export function setTrip(next) {
   if (!good(next)) throw new Error('That trip has missing or broken places.');
+  together = false;
   change(structuredClone(next));
 }
 
 function rebuild(keepTime) {
   const at = film && keepTime ? time / film.duration : 0;
-  film = trip.stops.length > 1 ? buildFilm(trip, shape, { seconds: +length || 0, together }) : null;
+  film = trip.stops.length > 1 ? buildFilm(trip, shape, { seconds: +length || 0, together: allAtOnce() }) : null;
   if (!film) pause();
   time = film ? at * film.duration : 0;
   layout();
@@ -126,7 +129,7 @@ function buttons() {
 function play() {
   if (!film || playing || busy) return;
   if (time >= film.duration - 0.05) time = 0;
-  if (soundOn) startSound();
+  if (audible()) startSound();
   playing = true; last = performance.now(); buttons();
   requestAnimationFrame(frame);
 }
@@ -137,21 +140,22 @@ function frame(now) {
   time += Math.min(0.1, Math.max(0, (now - last) / 1000)); last = now;       // a slow phone slows down, it never skips
   if (time >= film.duration) { time = film.duration; pause(); }
   stage.draw(film, time); tick();
-  if (playing) { if (soundOn) sound.follow(film.at(time).vehicle); requestAnimationFrame(frame); }
+  if (playing) { if (audible()) sound.follow(film.at(time).vehicle); requestAnimationFrame(frame); }
 }
 stage.onmap = () => { if (!playing && !busy) { film ? stage.draw(film, time) : stage.blank(); } };
 $('play').onclick = () => (playing ? pause() : play());
 $('bigplay').onclick = play;
 // One switch for the preview and the saved video.
 function soundButton() {
-  $('sound').replaceChildren(icon(soundOn ? SOUND_ON : SOUND_OFF));
-  $('sound').setAttribute('aria-pressed', soundOn);
-  $('sound').title = soundOn ? 'Sound is on' : 'Sound is off, also in the video you save';
+  $('sound').replaceChildren(icon(audible() ? SOUND_ON : SOUND_OFF));
+  $('sound').setAttribute('aria-pressed', audible());
+  $('sound').disabled = allAtOnce();
+  $('sound').title = allAtOnce() ? 'All together has no sound' : soundOn ? 'Sound is on' : 'Sound is off, also in the video you save';
 }
 $('sound').onclick = () => { soundOn = !soundOn; if (!soundOn) sound.stop(); else if (playing) startSound(); soundButton(); save(); };
 soundButton();
 // Pages in the background stop drawing, so the sound stops too.
-document.addEventListener('visibilitychange', () => { if (document.hidden) sound.stop(); else if (playing && soundOn) startSound(); });
+document.addEventListener('visibilitychange', () => { if (document.hidden) sound.stop(); else if (playing && audible()) startSound(); });
 $('film').onclick = () => (playing ? pause() : play());
 $('seek').oninput = () => { if (!film) return; pause(); time = $('seek').value / 1000 * film.duration; stage.draw(film, time); tick(); };
 new ResizeObserver(() => { layout(); if (!playing) show(); }).observe($('screen').parentElement);
@@ -450,7 +454,7 @@ function options() {
   $('option-rows').replaceChildren(...[
     optionRow('Length', year ? choices : [['auto', 'Auto'], ...choices], year && length === 'auto' ? '60' : length, s => { length = s; keep('triptoon-length', s); rebuild(true); },
       off ? `This trip fits best in ${clock(film.duration)}.` : ''),
-    year?.chapters.length > 1 ? optionRow('Show my trips', [['no', 'One by one'], ['yes', 'All together']], together ? 'yes' : 'no', s => { together = s === 'yes'; keep('triptoon-together', s); rebuild(false); }) : null,
+    year?.chapters.length > 1 ? optionRow('Show my trips', [['no', 'One by one'], ['yes', 'All together']], together ? 'yes' : 'no', s => { together = s === 'yes'; rebuild(false); soundButton(); if (!audible()) sound.stop(); else if (playing) startSound(); }) : null,
     optionRow('Quality', [['auto', 'Auto'], ...Object.keys(QUALITIES).map(q => [q, `${q}p`])], quality, setQuality,
       quality === 'auto' ? 'Auto picks the best quality that saves quickly on your device.' : wait > TOO_LONG ? `Saving may take ${minutes(wait)} on this device. Auto is quicker.` : 'A bigger number looks sharper and takes longer to save.'),
   ].filter(Boolean));
@@ -496,7 +500,7 @@ async function make(wanted) {
     stopper.signal.throwIfAborted();
     useLateRoads();
     result = await saveVideo(stage.real, film, {
-      signal: stopper.signal, quality: wanted, sound: soundOn,
+      signal: stopper.signal, quality: wanted, sound: audible(),
       onProgress: ({ step, part, left, slow }) => {
         if (slow && warning.hidden) {
           warning.replaceChildren(el('p', {}, `${wanted}p will take ${minutes(slow)} on this device.`), el('button', { className: 'btn main', onclick: () => { hurry = true; dialog.close(); } }, 'Use Auto, it’s quicker'));

@@ -2,11 +2,11 @@
 // The camera stands still while a trip is drawn and glides to the next one,
 // so many trips stay easy to follow, and quick to save.
 import { Path, SHAPES, bounds } from './film.js';
-import { TILE, clamp, km, lerp, smooth, toWorld } from './geo.js';
+import { TILE, clamp, km, lerp, projector, smooth, toWorld } from './geo.js';
 import { legPath } from './routes.js';
 import { SITE_URL } from '../config.js';
 
-const INK = '#17303a', ROUTE = '#ff3d5a', YELLOW = '#ffc61a', PITCH = 36;
+const INK = '#17303a', ROUTE = '#ff3d5a', YELLOW = '#ffc61a', PITCH = 36, VEHICLE = 172;
 const daysText = new Intl.DateTimeFormat('en-IN', { day: 'numeric', month: 'short', timeZone: 'UTC' });
 export const chapterDays = c => (c.from === c.to ? daysText.format(new Date(c.from)) : daysText.formatRange(new Date(c.from), new Date(c.to)));
 const turn = (a, b, t) => a + ((((b - a) % 360) + 540) % 360 - 180) * t;
@@ -38,6 +38,12 @@ export function buildRecap(trip, shape, { seconds = 60, together = false } = {})
     return { x: (b[0] + b[2]) / 2, y: half >= 0.5 ? 0.5 : clamp(y, half, 1 - half), zoom, pitch, bearing: 0 };
   };
 
+  const blend = (a, b, s) => {                  // the picture grows around a fixed point
+    const zoom = lerp(a.zoom, b.zoom, s), k = Math.abs(a.zoom - b.zoom) < 0.05 ? s : (2 ** -zoom - 2 ** -a.zoom) / (2 ** -b.zoom - 2 ** -a.zoom);
+    return { x: lerp(a.x, b.x, k), y: lerp(a.y, b.y, k), zoom, pitch: lerp(a.pitch, b.pitch, s), bearing: 0 };
+  };
+  const between = (a, b, t) => blend(a, b, smooth(t));
+
   // Trips in date order. The smallest ones of a very full year share one picture near the end.
   const info = new Map(trip.recap.chapters.map(c => [c.id, c])), chapters = [];
   legs.forEach((leg, i) => {
@@ -66,51 +72,60 @@ export function buildRecap(trip, shape, { seconds = 60, together = false } = {})
     const longest = Math.max(...c.legs.map(l => l.straight)), shortest = Math.min(...c.legs.map(l => l.straight));
     c.weight = 1 + 0.45 * (c.legs.length - 1) + (c.legs.length > 2 && longest > shortest * 5 ? 0.7 : 0);     // far away, then a tour there
   }
+  let zoomAt = null;                            // only when all trips are shown together
   const progress = (l, t) => {
-    const u = clamp((t - l.start) / (l.end - l.start), 0, 1), k = l.far;
-    if (!(k > 0.7)) return smooth((u - 0.06) / 0.88);
-    const v = smooth(0.5 + u / 2) * 2 - 1;      // slows down gently at the end
-    return (Math.exp(k * v) - 1) / (Math.exp(k) - 1);
+    const u = clamp((t - l.start) / (l.end - l.start), 0, 1);
+    if (!zoomAt) return smooth((u - 0.06) / 0.88);
+    // While the camera steps back the ground shrinks. This keeps the vehicle's pace on the screen even.
+    return smooth((u - 0.03) / 0.94) * 2 ** ((zoomAt(l.end) - zoomAt(t)) * (1 - smooth((u - 0.6) / 0.4)));
   };
   const room = seconds - INTRO - END - LEAD * 2 - (rest.length && !together ? MORE : 0), heavy = main.reduce((s, c) => s + c.weight, 0);
   // Every still picture of the film, one after another.
   const views = [], add = (length, view) => { const start = views.length ? views.at(-1).start + views.at(-1).length : 0; views.push({ start, length, ...view }); return views.at(-1); };
   const overview = frame(boxOf(legs), 0, 9);
-  add(INTRO, { type: 'intro', cam: overview });
+  if (!together) add(INTRO, { type: 'intro', cam: overview });
   if (together) {
-    // Everyone sets off at the same moment. Short trips are over first, far ones take until the end.
-    const near = c => frame(boxOf(c.legs)).zoom, zooms = chapters.map(near), closest = Math.max(...zooms), widest = Math.min(...zooms);
-    const start = INTRO + LEAD, view = add(room + LEAD * 2, { type: 'all' }), span = b => Math.max(b[2] - b[0], b[3] - b[1], 1e-7);
-    const nearest = boxOf(chapters[zooms.indexOf(closest)].legs);
-    chapters.forEach((c, n) => {
-      const time = room * (closest - widest < 0.5 ? 1 : lerp(1, 0.25, (zooms[n] - widest) / (closest - widest)));
-      // Whoever leaves for far away takes longer and speeds up bit by bit, so the camera
-      // steps back at a calm pace and the short trips can be seen up close.
-      c.legs[0].far = Math.log(Math.max(1, span(c.legs[0].box) / span(nearest)));
-      const part = l => (1 + 0.25 * Math.log2(1 + l.straight / 100)) * (1 + clamp((l.far || 0) / 3, 0, 1)), whole = c.legs.reduce((sum, l) => sum + part(l), 0);
-      let at = start;
-      for (const l of c.legs) { l.start = at; l.end = at += part(l) / whole * time; }
-    });
-    // The camera always has everywhere the vehicles have been, and where they will be in a moment, in the picture.
-    // It only ever steps back, and stands still once the furthest place is in it.
-    const STEP = 1 / 20, AHEAD = Math.min(1.6, room / 8), count = Math.ceil(view.length / STEP), boxes = [];
-    let seen = nearest;
-    for (let n = 0; n <= count; n++) {
-      const t = view.start + n * STEP, spots = [];
-      for (const l of legs) if (t >= l.start) spots.push(...(t - STEP < l.end ? [l.path.point(progress(l, t) * l.path.length)] : []));
-      seen = bounds([[seen[0], seen[1]], [seen[2], seen[3]], ...spots]);
-      boxes.push(seen);
-    }
-    const ahead = Math.ceil(AHEAD / STEP), sums = [[0, 0, 0, 0]], last = boxes.at(-1);
-    for (let n = 0; n <= count + ahead + 1; n++) { const b = boxes[n] || last; sums.push(sums[n].map((v, k) => v + b[k])); }
-    const total = x => { const n = Math.min(sums.length - 2, Math.floor(x)); return sums[n].map((v, k) => lerp(v, sums[n + 1][k], x - n)); };
-    view.cam = frame(last);
-    view.still = view.start + STEP * boxes.findIndex(b => b.every((v, k) => v === last[k]));
-    view.camAt = t => {
-      if (t >= view.still) return view.cam;
-      const x = clamp((t - view.start) / STEP, 0, count), a = total(x), b = total(x + ahead);
-      return frame(a.map((v, k) => (b[k] - v) / ahead));
+    // Everyone sets off at the same moment. The whole film is one slow step back: it opens close to
+    // home, and by the time the furthest place is reached the whole year is in the picture.
+    const zooms = chapters.map(c => frame(boxOf(c.legs)).zoom), closest = Math.max(...zooms), widest = Math.min(...zooms);
+    const b = boxOf(chapters[zooms.indexOf(closest)].legs), close = frame(bounds([[b[0], b[1]], [b[2], b[3]], ...chapters.map(c => places[c.legs[0].i])]));
+    add(INTRO, { type: 'intro', cam: close });
+    const start = INTRO + LEAD, view = add(room + LEAD * 2, { type: 'all', cam: overview }), limit = start + room, from = view.start, back = LEAD + room * 0.66;
+    // Gathers speed slowly, keeps it, and slows down just as slowly.
+    const RAMP = 0.3, ramp = u => { const x = u / RAMP; return RAMP * (x ** 3 - x ** 4 / 2); };
+    const ease = u => (u <= 0 ? 0 : u >= 1 ? 1 : (u < RAMP ? ramp(u) : u > 1 - RAMP ? 1 - RAMP - ramp(1 - u) : u - RAMP / 2) / (1 - RAMP));
+    view.still = from + back;
+    view.camAt = t => blend(close, overview, ease((t - from) / back));
+    zoomAt = t => lerp(close.zoom, overview.zoom, ease((t - from) / back));
+    // The first moment that all of a ride fits in the picture. Nobody arrives before that.
+    const fits = l => {
+      const { points } = l.path, every = Math.ceil(points.length / 40), some = points.filter((_, i) => i % every === 0 || i === points.length - 1);
+      const ok = t => { const pr = projector(view.camAt(t), size); return some.every(p => { const q = pr.point(p[0], p[1]); return q && q[0] > W * 0.1 && q[0] < W * 0.9 && q[1] > H * 0.23 && q[1] < H * 0.9; }); };
+      let a = start, b = view.still;
+      if (ok(a)) return a;
+      for (let i = 0; i < 12; i++) { const m = (a + b) / 2; if (ok(m)) b = m; else a = m; }
+      return b;
     };
+    // And on the way there the vehicle must not run ahead of the camera.
+    const inside = l => Array.from({ length: 30 }, (_, i) => l.start + (l.end - l.start) * (i + 1) / 30).every(t => {
+      const p = l.path.point(progress(l, t) * l.path.length), q = projector(view.camAt(t), size).point(p[0], p[1]);
+      return q && q[0] > W * 0.07 && q[0] < W * 0.93 && q[1] > H * 0.2 && q[1] < H * 0.94;
+    });
+    chapters.forEach((c, n) => {
+      // Short trips are over first, far ones take until the end.
+      let goal = start + room * (closest - widest < 0.5 ? 1 : lerp(1, 0.35, (zooms[n] - widest) / (closest - widest))), at = start;
+      const part = l => 1 + 0.25 * Math.log2(1 + l.straight / 100);
+      c.legs.forEach((l, i) => {
+        const left = c.legs.slice(i).reduce((sum, m) => sum + part(m), 0), share = part(l) / left;
+        l.start = at;
+        l.end = Math.max(at + share * (goal - at), fits(l));
+        while (!inside(l) && l.end < limit) l.end = Math.min(limit, l.end + room * 0.02);
+        // Late because the camera was not there yet? Then the rest of the trip gets a fair time too.
+        goal = Math.min(limit, Math.max(goal, l.end + (left - part(l)) * room * 0.04));
+        if (i === c.legs.length - 1) l.end = Math.min(l.end, limit);
+        at = l.end;
+      });
+    });
   } else main.forEach((c, n) => {
     const time = Math.min(room * c.weight / heavy, 1 + 4 * c.legs.length), shots = shotsOf(c, Math.max(1, Math.floor(time / 1.7)));
     const share = l => 1 + 0.25 * Math.log2(1 + l.straight / 100), all = c.legs.reduce((s, l) => s + share(l), 0);
@@ -135,11 +150,8 @@ export function buildRecap(trip, shape, { seconds = 60, together = false } = {})
     const b = next.camAt?.(next.start) || next.cam, jump = Math.abs(a.zoom - b.zoom) + Math.min(2, Math.hypot(a.x - b.x, a.y - b.y) * 2 ** Math.min(a.zoom, b.zoom));
     return jump < 0.02 ? 0 : Math.min(0.55 + 0.22 * jump, 1.7, v.length * 0.8, next.length * 0.8);
   });
-  const between = (a, b, t) => {                // the picture grows around a fixed point
-    const s = smooth(t), zoom = lerp(a.zoom, b.zoom, s), k = Math.abs(a.zoom - b.zoom) < 0.05 ? s : (2 ** -zoom - 2 ** -a.zoom) / (2 ** -b.zoom - 2 ** -a.zoom);
-    return { x: lerp(a.x, b.x, k), y: lerp(a.y, b.y, k), zoom, pitch: lerp(a.pitch, b.pitch, s), bearing: 0 };
-  };
   const routes = together ? main.map(c => c.legs) : [main.flatMap(c => c.legs)];      // the legs each vehicle drives, in order
+  const fleet = clamp(0.42 - 0.008 * routes.length, 0.28, 0.4);        // the more vehicles, the smaller
   const reached = r => Math.max(...r.map(l => l.straight)), furthest = routes.reduce((best, r, i) => (reached(r) > reached(routes[best]) ? i : best), 0);
   const heading = (l, d, zoom) => {
     const w = Math.min(26 / (TILE * 2 ** zoom), l.path.length * 0.2), a = l.path.point(d - w), b = l.path.point(d + w);
@@ -156,8 +168,7 @@ export function buildRecap(trip, shape, { seconds = 60, together = false } = {})
     if (view.type !== 'trip' && view.type !== 'all') return f;
     if (together) {
       f.vehicles = routes.map(r => drive(r, t, f.cam.zoom));
-      const small = clamp(0.42 - 0.008 * routes.length, 0.28, 0.4);      // the more there are, the smaller
-      for (const v of f.vehicles) { v.scale *= small; v.up *= small; }
+      for (const v of f.vehicles) { v.scale *= fleet; v.up *= fleet; }
       f.vehicle = f.vehicles[furthest];         // the one you hear
       return f;
     }
@@ -185,6 +196,46 @@ export function buildRecap(trip, shape, { seconds = 60, together = false } = {})
     const start = stops[c.legs[0].i], far = c.legs.map(l => l.i + 1).sort((a, b) => km(start, stops[b]) - km(start, stops[a]))[0];
     return { p: places[far], leg: legs[far - 1], name: c.name || stops[far].name, far: km(start, stops[far]) };
   }).sort((a, b) => b.far - a.far);
+
+  // All together: when each name comes and goes. The camera only steps back, so a name that has
+  // to make room for a further place fades out once and stays away.
+  if (together) {
+    const seen = new Set(), k = Math.min(W, H) / 540, size = 17 * k;
+    for (const s of [...signs].sort((a, b) => a.leg.end - b.leg.end)) { s.from = seen.has(s.name) ? Infinity : s.leg.end; s.till = Infinity; seen.add(s.name); }
+    const spot = (s, pr) => { const q = pr.point(s.p[0], s.p[1]), w = Math.min(s.name.length * size * 0.56, W * 0.55) + size * 1.4; return q && [clamp(q[0], w / 2 + 10 * k, W - w / 2 - 10 * k), q[1] + 24 * k, w]; };
+    for (let t = views[1].start; t < duration; t += 0.2) {
+      const pr = projector((views[1].camAt(Math.min(t, views[1].still))), [W, H]), taken = [];
+      for (const s of signs) {                  // the furthest first
+        if (t < s.from || t >= s.till) continue;
+        const a = spot(s, pr);
+        if (!a || a[1] < H * 0.2 || taken.some(b => Math.abs(a[0] - b[0]) < (a[2] + b[2]) / 2 + 3 && Math.abs(a[1] - b[1]) < size * 1.8 + 3)) s.till = t; else taken.push(a);
+      }
+    }
+    for (const s of signs) if (s.till - s.from < 1.2) s.from = Infinity;
+  }
+  // Many small vehicles: each picture is drawn once and used again.
+  const pictures = new Map();
+  function small(stage, f, v, pr, k) {
+    const ground = pr.point(v.x, v.y), air = pr.point(v.x, v.y, v.up * k);
+    if (!ground || !air) return;
+    const box = VEHICLE * 2 * k * v.scale * ground[2], px = Math.ceil(VEHICLE * 2 * k * 0.84 * fleet * stage.ratio * 1.15), c = stage.ctx;
+    const look = { heading: Math.round((v.heading - f.cam.bearing) / 4) * 4, bearing: 0, pitch: Math.round(Math.max(f.cam.pitch, 30) / 3) * 3, time: 0, moving: 0 };
+    const picture = shadow => {
+      const key = `${v.kind} ${((look.heading % 360) + 360) % 360} ${look.pitch} ${px} ${shadow}`;
+      let p = pictures.get(key);
+      if (!p) {
+        p = document.createElement('canvas'); p.width = p.height = px;
+        const g = p.getContext('2d'); g.imageSmoothingQuality = 'high';
+        g.drawImage(stage.vehicles.render(v.kind, { ...look, shadow }), 0, 0, px, px);
+        if (pictures.size > 600) pictures.clear();
+        pictures.set(key, p);
+      }
+      return p;
+    };
+    const lift = v.up * k;
+    c.globalAlpha = 0.24; c.drawImage(picture(true), ground[0] - box / 2 + (2 + lift * 0.12) * k, ground[1] - box / 2 + 2 * k, box, box);
+    c.globalAlpha = 1; c.drawImage(picture(false), air[0] - box / 2, air[1] - box / 2, box, box);
+  }
 
   function paint(stage, f, pr, k) {
     const c = stage.ctx, wide = f.scene === 'intro' || f.scene === 'end', all = f.scene === 'all', mine = new Set(all ? legs : f.chapter?.legs);
@@ -214,7 +265,7 @@ export function buildRecap(trip, shape, { seconds = 60, together = false } = {})
       dot(q, (now.has(i) ? 8.5 : 5) * k * grow, been || wide ? ROUTE : INK);
     });
 
-    for (const vehicle of f.vehicles || (f.vehicle ? [f.vehicle] : [])) if (vehicle.scale > 0.01) stage.vehicle({ ...f, vehicle }, pr, k);
+    for (const vehicle of f.vehicles || (f.vehicle ? [f.vehicle] : [])) if (vehicle.scale > 0.01) { if (together) small(stage, f, vehicle, pr, k); else stage.vehicle({ ...f, vehicle }, pr, k); }
 
     // Names, the most important first. One that would cover another is left out.
     const car = f.vehicle && pr.point(f.vehicle.x, f.vehicle.y), taken = [[W / 2, H * 0.12, W, H * 0.17]], used = new Set();
@@ -228,11 +279,17 @@ export function buildRecap(trip, shape, { seconds = 60, together = false } = {})
       taken.push([x, y, w, h]); used.add(s);
       c.globalAlpha = alpha; stage.pill(s, x, y, size, { fill, max: W * 0.55 }); c.globalAlpha = 1;
     };
-    if (f.scene === 'end') {
+    if (together && f.scene !== 'intro') {
+      for (const s of signs) {
+        const q = pr.point(s.p[0], s.p[1]), alpha = smooth((f.t - s.from) / 0.4) * smooth((s.till - f.t) / 0.4), size = 17 * k;
+        if (!q || !(alpha > 0)) continue;
+        c.font = `700 ${size}px "Baloo 2", "Noto Sans", system-ui, sans-serif`;
+        const w = Math.min(c.measureText(s.name).width, W * 0.55) + size * 1.4;
+        c.globalAlpha = alpha; stage.pill(s.name, clamp(q[0], w / 2 + 10 * k, W - w / 2 - 10 * k), q[1] + 24 * k, size, { max: W * 0.55 }); c.globalAlpha = 1;
+      }
+    } else if (f.scene === 'end') {
       taken.push([W / 2, H * 0.885, W, H * 0.07]);
       for (const s of signs) name(s.name, pr.point(s.p[0], s.p[1]), 16 * k, '#fff', smooth((f.since - 0.5) / 0.5), 22);
-    } else if (all) {                           // a trip gets its name once its furthest place is reached
-      for (const s of [...signs].sort((a, b) => a.leg.end - b.leg.end)) name(s.name, pr.point(s.p[0], s.p[1]), 17 * k, '#fff', smooth((f.t - s.leg.end) / 0.3), 24);
     } else if (f.scene === 'trip') {
       const to = f.leg + 1, there = legs[f.leg].path.length - f.done < 1e-12 || done(legs[f.leg]) > 0.97;
       name(stops[to].name, spots[to], 23 * k, there ? YELLOW : '#fff', 1, 36);
@@ -251,7 +308,7 @@ export function buildRecap(trip, shape, { seconds = 60, together = false } = {})
       stage.text(f.chapter.name || '', W / 2, top + (1 - come) * 14 * k, 44 * k, { weight: 800, halo: 10 * k, max: W * 0.86 });
       if (f.chapter.from) stage.text(chapterDays(f.chapter), W / 2, top + 38 * k + (1 - come) * 14 * k, 24 * k, { weight: 700, halo: 7 * k });
     } else {
-      const show = f.scene === 'intro' ? smooth(f.since / 0.4) * (together ? 1 : smooth((INTRO - f.since) / 0.2)) : all ? 1 : smooth((f.since - 0.1) / 0.5);
+      const show = f.scene === 'intro' ? smooth(f.since / 0.4) * (together ? 1 : smooth((INTRO - f.since) / 0.2)) : all || together ? 1 : smooth((f.since - 0.1) / 0.5);
       c.globalAlpha = show;
       if (title) stage.text(title, W / 2, top - (1 - show) * 14 * k, 60 * k, { weight: 800, halo: 12 * k, max: W * 0.86 });
       stage.text(`${chapters.length} ${chapters.length === 1 ? 'trip' : 'trips'} · ${Math.round(distance).toLocaleString('en-IN')} km`, W / 2, top + 46 * k, 25 * k, { weight: 700, halo: 7 * k, max: W * 0.8 });

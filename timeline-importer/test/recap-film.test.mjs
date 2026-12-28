@@ -104,3 +104,16 @@ test('every vehicle stays in the picture', () => {
       if (process.env.SHOW) console.log(name, shape, seconds, 'fastest zoom', fastest.toFixed(2), 'still from', film.scenes[1].still?.toFixed(1));
     }
 });
+
+test('all together is one gentle step back, without a jerk', () => {
+  for (const n of [2, 14, 60]) for (const seconds of [30, 60, 90]) {
+    const film = buildFilm(year(n), 'tall', { seconds, together: true });
+    let zoom = film.at(0).cam.zoom, speed = 0;
+    for (let i = 1; i <= film.duration * 30; i++) {
+      const next = film.at(i / 30).cam.zoom, now = (next - zoom) * 30;
+      assert.ok(now < 1e-6, `zooms in again at ${i / 30}`);
+      assert.ok(now > -0.8 && Math.abs(now - speed) * 30 < 0.4, `jerks at ${i / 30}: ${speed} to ${now}`);
+      zoom = next; speed = now;
+    }
+  }
+});

@@ -197,10 +197,14 @@ async function editing() {
     await page.waitForFunction(() => window.mapAnimator.getTrip().recap && !document.getElementById('dialog').open);
     must(await page.locator('.chapter').count() === 13, 'The list should show 13 trips');
     must(Math.abs(await page.evaluate(() => window.mapAnimator.film.duration) - 60) < 1, 'The recap is not a minute long');
+    must(await page.locator('#sound').isEnabled(), 'A new recap should open one by one, with sound');
     await page.locator('#options summary').click();
     await page.getByText('All together', { exact: true }).click();
     await page.getByText('30 sec', { exact: true }).click();
     must(await page.evaluate(() => { const { film } = window.mapAnimator; return Math.abs(film.duration - 30) < 1 && film.at(8).vehicles.length === 13; }), 'The length or "All together" did not change the film');
+    must(await page.locator('#sound').getAttribute('aria-pressed') === 'false', 'All together should have no sound');
+    await page.getByText('One by one', { exact: true }).click();
+    must(await page.locator('#sound').getAttribute('aria-pressed') === 'true', 'The sound should come back');
     await page.locator('#options summary').click();
     await page.locator('.chapter .icon').first().click();
     must(await page.locator('.chapter').count() === 12, 'The trip was not removed');
