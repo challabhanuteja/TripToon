@@ -1,6 +1,5 @@
 // Keeps map pieces in memory. The preview, the "getting ready" step and the saved video
 // all share them, so nothing is downloaded twice and saving never waits on the network for long.
-import * as maplibregl from '../vendor/maplibre-gl.mjs';
 
 const kept = new Map(), sizes = new Map(), MAX_BYTES = 150e6, AT_ONCE = 16;
 const queue = [];
@@ -39,7 +38,8 @@ function get(url) {
   next();
   return p;
 }
-maplibregl.addProtocol('kept', async ({ url }) => ({ data: (await get(url.slice(7))).slice(0) }));
+// Answers MapLibre's requests for kept:// addresses (see stage.js).
+export const keptTile = async ({ url }) => ({ data: (await get(url.slice(7))).slice(0) });
 
 // MapLibre asks this for every request; only map pieces go through the store.
 // The download starts here, because MapLibre may drop the request when the view moves on.

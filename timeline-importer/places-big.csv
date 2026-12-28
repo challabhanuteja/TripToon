@@ -1,0 +1,5711 @@
+#AE,Abu Dhabi
+Abu Dhabi,24.451,54.397,603
+Musaffah,24.359,54.483,243
+#AE,Ajman
+Ajman City,25.402,55.479,490
+#AE,Dubai
+Dubai,25.077,55.309,2957
+#AE,Ras Al Khaimah
+Ras Al Khaimah City,25.790,55.943,352
+#AE,Sharjah
+Sharjah,25.337,55.412,1324
+#AF,Baghlan
+Baghlān,36.131,68.708,108
+#AF,Balkh
+Mazār-e Sharīf,36.709,67.111,303
+Balkh,36.756,66.897,115
+#AF,Ghazni
+Ghazni,33.554,68.421,141
+#AF,Herat
+Herāt,34.348,62.200,273
+#AF,Kabul
+Kabul,34.528,69.172,3044
+#AF,Kandahar
+Kandahār,31.613,65.710,391
+#AF,Kunduz
+Kunduz,36.729,68.857,162
+#AF,Nangarhar
+Jalālābād,34.426,70.452,200
+#AF,Paktia
+Gardez,33.597,69.226,104
+#AL,Durrës County
+Durrës,41.324,19.455,122
+#AL,Elbasan County
+Elbasan,41.112,20.082,101
+#AL,Tirana
+Tirana,41.328,19.819,375
+#AM,Lori
+Vanadzor,40.805,44.494,101
+#AM,Shirak
+Gyumri,40.794,43.845,148
+#AM,Yerevan
+Yerevan,40.181,44.514,1093
+#AO,Benguela
+Lobito,-12.364,13.536,208
+Benguela,-12.576,13.405,151
+#AO,Bíe
+Cuito,-12.383,16.933,114
+#AO,Cuanza Norte
+N’dalatando,-9.298,14.912,383
+#AO,Huambo
+Huambo,-12.776,15.739,226
+#AO,Huíla
+Lubango,-14.917,13.492,103
+#AO,Luanda
+Luanda,-8.837,13.234,2776
+#AR,Buenos Aires
+Tandil,-37.322,-59.133,104
+Quilmes,-34.729,-58.264,230
+Pilar,-34.459,-58.914,227
+Morón,-34.651,-58.620,320
+Merlo,-34.666,-58.729,244
+Mar del Plata,-38.000,-57.556,554
+La Plata,-34.921,-57.955,694
+Berazategui,-34.765,-58.213,167
+San Nicolás de los Arroyos,-33.334,-60.211,128
+Bahía Blanca,-38.720,-62.272,277
+San Miguel,-34.543,-58.712,158
+José C. Paz,-34.515,-58.768,230
+#AR,Buenos Aires F.D.
+Buenos Aires,-34.613,-58.377,13076
+#AR,Catamarca
+San Fernando del Valle de Catamarca,-28.470,-65.785,189
+#AR,Chaco
+Resistencia,-27.461,-58.984,387
+#AR,Chubut
+Comodoro Rivadavia,-45.864,-67.497,141
+#AR,Cordoba
+Río Cuarto,-33.131,-64.350,154
+Córdoba,-31.413,-64.181,1428
+#AR,Corrientes
+Corrientes,-27.468,-58.834,339
+#AR,Entre Rios
+Concordia,-31.393,-58.021,145
+Paraná,-31.733,-60.529,262
+#AR,Formosa
+Formosa,-26.185,-58.173,221
+#AR,Jujuy
+San Salvador de Jujuy,-24.195,-65.297,306
+#AR,La Pampa
+Santa Rosa,-36.617,-64.283,111
+#AR,La Rioja
+La Rioja,-29.411,-66.851,163
+#AR,Mendoza
+San Rafael,-34.618,-68.330,109
+Mendoza,-32.891,-68.827,877
+#AR,Misiones
+Posadas,-27.367,-55.896,324
+#AR,Neuquen
+Neuquén,-38.952,-68.059,242
+#AR,Salta
+Salta,-24.786,-65.412,513
+#AR,San Juan
+San Juan,-31.538,-68.536,447
+#AR,San Luis
+San Luis,-33.295,-66.336,184
+#AR,Santa Fe
+Santa Fe,-31.649,-60.709,490
+Rosario,-32.947,-60.639,1174
+#AR,Santiago del Estero
+Santiago del Estero,-27.795,-64.261,355
+#AR,Tucuman
+San Miguel de Tucumán,-26.824,-65.223,781
+#AT,Salzburg
+Salzburg,47.799,13.044,153
+#AT,Styria
+Graz,47.067,15.450,222
+#AT,Tyrol
+Innsbruck,47.263,11.395,132
+#AT,Upper Austria
+Linz,48.306,14.286,205
+#AT,Vienna
+Vienna,48.208,16.372,1691
+#AU,Australian Capital Territory
+Canberra,-35.283,149.128,368
+#AU,New South Wales
+Sydney,-33.868,151.207,4627
+Newcastle,-32.930,151.780,308
+Wollongong,-34.424,150.893,292
+#AU,Northern Territory
+Darwin,-12.461,130.842,129
+#AU,Queensland
+Townsville,-19.266,146.806,196
+Toowoomba,-27.561,151.954,131
+Gold Coast,-28.000,153.431,591
+Cairns,-16.924,145.766,153
+Brisbane,-27.468,153.028,2190
+Logan City,-27.639,153.109,283
+#AU,South Australia
+Adelaide,-34.929,138.599,1225
+#AU,Tasmania
+Launceston,-41.439,147.135,106
+Hobart,-42.879,147.329,217
+#AU,Victoria
+Melbourne,-37.814,144.963,4246
+Geelong,-38.147,144.361,226
+Bendigo,-36.758,144.280,101
+#AU,Western Australia
+Rockingham,-32.277,115.730,108
+Perth,-31.952,115.861,1897
+#AZ,Baki
+Baku,40.378,49.892,1117
+#AZ,Gǝncǝ
+Ganja,40.683,46.361,313
+#AZ,Lənkəran
+Lankaran,38.754,48.851,240
+#AZ,Sumqayit
+Sumqayıt,40.590,49.669,265
+#AZ,Yevlax City
+Yevlakh,40.618,47.150,127
+#BA,Federation of B&H
+Zenica,44.202,17.904,164
+Tuzla,44.538,18.667,142
+Sarajevo,43.849,18.356,697
+Mostar,43.343,17.808,105
+#BA,Srpska
+Banja Luka,44.778,17.194,221
+#BD,Barisal Division
+Barisal,22.705,90.370,202
+#BD,Chittagong
+Comilla,23.462,91.185,389
+Chittagong,22.338,91.832,3920
+Cox’s Bazar,21.440,92.010,254
+#BD,Dhaka Division
+Tungi,23.892,90.402,338
+Narsingdi,23.923,90.718,281
+Narayanganj,23.614,90.503,224
+Nagarpur,24.058,89.877,238
+Dhaka,23.710,90.407,10357
+Bhairab Bazar,24.052,90.976,105
+Sonargaon,23.650,90.617,130
+Faridpur,23.606,89.841,112
+Tangail,24.250,89.917,180
+Paltan,23.736,90.414,184
+#BD,Khulna Division
+Satkhira,22.708,89.072,129
+Kushtia,23.903,89.119,136
+Bagerhat,22.657,89.791,266
+Khulna,22.810,89.564,1342
+Jessore,23.170,89.214,244
+#BD,Mymensingh Division
+Jamalpur,24.920,89.948,168
+Mymensingh,24.756,90.406,225
+Sherpur,25.019,90.018,107
+#BD,Rajshahi Division
+Shibganj,25.001,89.323,379
+Sirajganj,24.458,89.708,127
+Shahzadpur,24.177,89.599,102
+Rajshahi,24.374,88.601,700
+Par Naogaon,24.804,88.949,192
+Pabna,24.006,89.237,187
+Bogra,24.851,89.371,210
+Nawabganj,24.590,88.274,142
+Saidpur,25.778,88.892,199
+Puthia,24.365,88.834,159
+Natore,24.411,88.987,369
+#BD,Rangpur Division
+Rangpur,25.747,89.252,343
+Dinajpur,25.627,88.638,206
+#BD,Sylhet Division
+Sylhet,24.899,91.872,237
+#BE,Brussels Capital
+Brussels,50.850,4.349,1019
+#BE,Flanders
+Gent,51.050,3.717,231
+Brugge,51.209,3.224,117
+Antwerpen,51.220,4.400,460
+#BE,Wallonia
+Namur,50.467,4.867,106
+Liège,50.634,5.567,183
+Charleroi,50.411,4.444,200
+#BF,Centre
+Ouagadougou,12.366,-1.534,1087
+#BF,Hauts-Bassins
+Bobo-Dioulasso,11.177,-4.298,360
+#BG,Burgas
+Burgas,42.506,27.468,196
+#BG,Pleven
+Pleven,43.417,24.617,119
+#BG,Plovdiv
+Plovdiv,42.150,24.750,340
+#BG,Ruse
+Ruse,43.849,25.953,156
+#BG,Sofia-Capital
+Sofia,42.698,23.324,1153
+#BG,Stara Zagora
+Stara Zagora,42.433,25.642,143
+#BG,Varna
+Varna,43.217,27.917,313
+#BH,Manama
+Manama,26.228,50.586,147
+#BI,Bujumbura Mairie
+Bujumbura,-3.382,29.361,332
+#BJ,Alibori
+Kandi,11.134,2.939,110
+#BJ,Atlantique
+Abomey-Calavi,6.449,2.356,386
+#BJ,Borgou
+Parakou,9.337,2.630,164
+#BJ,Donga
+Djougou,9.709,1.666,237
+#BJ,Littoral
+Cotonou,6.365,2.418,780
+#BJ,Ouémé
+Porto-Novo,6.496,2.604,234
+#BJ,Zou
+Bohicon,7.178,2.067,125
+#BO,Chuquisaca Department
+Sucre,-19.033,-65.263,225
+#BO,Cochabamba
+Sacaba,-17.398,-66.038,108
+Cochabamba,-17.390,-66.157,900
+#BO,La Paz Department
+La Paz,-16.500,-68.150,813
+#BO,Oruro
+Oruro,-17.983,-67.150,209
+#BO,Potosí Department
+Potosí,-19.584,-65.753,141
+#BO,Santa Cruz Department
+Santa Cruz de la Sierra,-17.786,-63.181,1364
+#BO,Tarija Department
+Tarija,-21.535,-64.730,159
+#BR,Acre
+Rio Branco,-9.975,-67.810,258
+#BR,Alagoas
+Maceió,-9.666,-35.735,955
+Arapiraca,-9.752,-36.661,167
+#BR,Amapá
+Macapá,0.039,-51.066,339
+#BR,Amazonas
+Manaus,-3.102,-60.025,1598
+#BR,Bahia
+Vitória da Conquista,-14.866,-40.839,253
+Salvador,-12.971,-38.511,2712
+Porto Seguro,-16.450,-39.065,123
+Jequié,-13.859,-40.085,127
+Itabuna,-14.786,-39.280,206
+Ilhéus,-14.794,-39.039,155
+Feira de Santana,-12.267,-38.967,482
+Eunápolis,-16.378,-39.580,114
+Camaçari,-12.697,-38.324,189
+Barreiras,-12.153,-44.990,158
+Alagoinhas,-12.136,-38.419,123
+Lauro de Freitas,-12.894,-38.327,141
+Simões Filho,-12.784,-38.404,117
+#BR,Ceará
+Sobral,-3.686,-40.350,158
+Maracanaú,-3.877,-38.626,194
+Juazeiro do Norte,-7.213,-39.315,225
+Fortaleza,-3.717,-38.543,2400
+Caucaia,-3.736,-38.653,275
+#BR,Espírito Santo
+Vitória,-20.319,-40.338,313
+Vila Velha,-20.330,-40.292,395
+Serra,-20.129,-40.308,394
+Linhares,-19.391,-40.072,105
+Guarapari,-20.672,-40.502,101
+Colatina,-19.539,-40.631,101
+Cachoeiro de Itapemirim,-20.849,-41.113,187
+#BR,Federal District
+Brasília,-15.780,-47.930,2208
+Planaltina,-15.618,-47.649,189
+#BR,Goiás
+Rio Verde,-17.798,-50.928,230
+Luziânia,-16.253,-47.950,144
+Goiânia,-16.679,-49.254,1171
+Anápolis,-16.327,-48.953,320
+Aparecida de Goiânia,-16.823,-49.244,511
+#BR,Maranhão
+Timon,-5.094,-42.837,124
+São Luís,-2.530,-44.303,917
+Imperatriz,-5.526,-47.492,218
+Caxias,-4.859,-43.356,148
+#BR,Mato Grosso
+Várzea Grande,-15.647,-56.133,250
+Rondonópolis,-16.471,-54.636,153
+Cuiabá,-15.596,-56.097,522
+Sinop,-11.864,-55.502,116
+#BR,Mato Grosso do Sul
+Dourados,-22.221,-54.806,162
+Campo Grande,-20.443,-54.646,729
+#BR,Minas Gerais
+Varginha,-21.551,-45.430,117
+Uberlândia,-18.919,-48.277,564
+Uberaba,-19.748,-47.932,261
+Teófilo Otoni,-17.858,-41.505,101
+Sete Lagoas,-19.466,-44.247,201
+Santa Luzia,-19.770,-43.851,244
+Ribeirão das Neves,-19.767,-44.087,407
+Pouso Alegre,-22.230,-45.936,115
+Poços de Caldas,-21.788,-46.561,147
+Patos de Minas,-18.579,-46.518,126
+Montes Claros,-16.735,-43.862,332
+Juiz de Fora,-21.764,-43.350,470
+Ipatinga,-19.468,-42.537,229
+Ibirité,-20.022,-44.059,141
+Governador Valadares,-18.851,-41.949,251
+Esmeraldas,-19.762,-44.314,103
+Divinópolis,-20.144,-44.891,194
+Coronel Fabriciano,-19.519,-42.629,101
+Contagem,-19.932,-44.054,627
+Conselheiro Lafaiete,-20.660,-43.786,112
+Betim,-19.968,-44.198,384
+Belo Horizonte,-19.921,-43.938,2373
+Barbacena,-21.226,-43.774,122
+#BR,Paraná
+Umuarama,-23.766,-53.325,107
+Toledo,-24.714,-53.743,119
+São José dos Pinhais,-25.530,-49.208,124
+Ponta Grossa,-25.095,-50.162,292
+Paranaguá,-25.516,-48.525,141
+Maringá,-23.425,-51.939,312
+Londrina,-23.310,-51.163,472
+Guarapuava,-25.390,-51.465,151
+Foz do Iguaçu,-25.548,-54.588,294
+Curitiba,-25.428,-49.273,1718
+Colombo,-25.292,-49.224,217
+Cascavel,-24.956,-53.455,257
+Araucária,-25.593,-49.410,111
+Apucarana,-23.551,-51.461,107
+Pinhais,-25.445,-49.193,117
+#BR,Paraíba
+Santa Rita,-7.114,-34.978,120
+João Pessoa,-7.115,-34.863,651
+Campina Grande,-7.231,-35.881,349
+#BR,Pará
+Santarém,-2.443,-54.708,189
+Marabá,-5.381,-49.132,146
+Castanhal,-1.294,-47.926,137
+Belém,-1.456,-48.504,1408
+Ananindeua,-1.366,-48.372,434
+Parauapebas,-6.067,-49.902,196
+#BR,Pernambuco
+Vitória de Santo Antão,-8.118,-35.291,107
+Recife,-8.054,-34.881,1478
+Petrolina,-9.399,-40.501,195
+Paulista,-7.941,-34.873,290
+Olinda,-8.009,-34.855,367
+Jaboatão,-8.180,-35.001,703
+Garanhuns,-8.882,-36.502,110
+Caruaru,-8.283,-35.976,235
+Cabo,-8.283,-35.033,143
+Jaboatão dos Guararapes,-8.113,-35.015,630
+#BR,Piauí
+Teresina,-5.089,-42.802,745
+Parnaíba,-2.905,-41.777,138
+#BR,Rio Grande do Norte
+Parnamirim,-5.916,-35.263,150
+Natal,-5.795,-35.209,763
+Mossoró,-5.188,-37.344,202
+#BR,Rio Grande do Sul
+Viamão,-30.081,-51.023,285
+Uruguaiana,-29.755,-57.088,123
+Sapucaia,-29.833,-51.150,131
+São Leopoldo,-29.760,-51.147,209
+Santa Maria,-29.684,-53.807,249
+Santa Cruz do Sul,-29.718,-52.426,106
+Rio Grande,-32.035,-52.099,188
+Porto Alegre,-30.033,-51.230,1373
+Pelotas,-31.770,-52.341,321
+Passo Fundo,-28.263,-52.407,180
+Novo Hamburgo,-29.678,-51.131,254
+Gravataí,-29.942,-50.993,239
+Caxias do Sul,-29.168,-51.179,381
+Canoas,-29.918,-51.184,328
+Cachoeirinha,-29.951,-51.094,121
+Guaíba,-30.114,-51.325,101
+#BR,Rio de Janeiro
+Volta Redonda,-22.523,-44.104,250
+Teresópolis,-22.417,-42.978,124
+São João de Meriti,-22.804,-43.372,455
+Rio de Janeiro,-22.906,-43.182,6024
+Rio das Ostras,-22.527,-41.945,100
+Resende,-22.469,-44.447,112
+Queimados,-22.716,-43.555,136
+Petrópolis,-22.505,-43.179,273
+Nova Iguaçu,-22.759,-43.451,1002
+Nova Friburgo,-22.282,-42.531,153
+Niterói,-22.883,-43.104,456
+Nilópolis,-22.808,-43.414,147
+Macaé,-22.385,-41.783,143
+Itaguaí,-22.852,-43.775,101
+Itaboraí,-22.744,-42.859,182
+Duque de Caxias,-22.786,-43.312,818
+Campos dos Goytacazes,-21.752,-41.330,387
+Cabo Frio,-22.887,-42.026,108
+Belford Roxo,-22.764,-43.399,466
+Barra Mansa,-22.544,-44.171,164
+Araruama,-22.873,-42.343,110
+Angra dos Reis,-23.007,-44.318,154
+#BR,Rondônia
+Porto Velho,-8.762,-63.904,306
+Ji Paraná,-10.885,-61.952,108
+#BR,Roraima
+Boa Vista,2.820,-60.673,235
+#BR,Santa Catarina
+São José,-28.212,-49.163,200
+Palhoça,-27.645,-48.668,122
+Lages,-27.816,-50.326,165
+Joinville,-26.304,-48.846,461
+Jaraguá do Sul,-26.486,-49.067,130
+Itajaí,-26.908,-48.662,156
+Florianópolis,-27.597,-48.549,413
+Criciúma,-28.677,-49.370,162
+Chapecó,-27.096,-52.618,160
+Blumenau,-26.919,-49.066,294
+#BR,Sergipe
+Nossa Senhora do Socorro,-10.855,-37.126,164
+Aracaju,-10.911,-37.072,490
+#BR,São Paulo
+Várzea Paulista,-23.211,-46.828,111
+Taubaté,-23.026,-45.555,252
+Taboão da Serra,-23.626,-46.792,215
+Suzano,-23.543,-46.311,283
+Sumaré,-22.822,-47.267,228
+Sorocaba,-23.502,-47.458,559
+São Vicente,-23.963,-46.392,324
+São Paulo,-23.547,-46.636,10021
+São José dos Campos,-23.179,-45.887,614
+São José do Rio Preto,-20.820,-49.379,375
+São Carlos,-22.017,-47.891,205
+São Caetano do Sul,-23.623,-46.551,136
+São Bernardo do Campo,-23.694,-46.565,743
+Santos,-23.961,-46.334,411
+Santo André,-23.664,-46.538,662
+Santa Bárbara d'Oeste,-22.754,-47.414,188
+Rio Claro,-22.411,-47.561,180
+Ribeirão Preto,-21.177,-47.810,620
+Ribeirão Pires,-23.711,-46.413,112
+Presidente Prudente,-22.126,-51.389,210
+Praia Grande,-24.006,-46.403,250
+Poá,-23.528,-46.345,107
+Piracicaba,-22.725,-47.649,342
+Pindamonhangaba,-22.924,-45.462,132
+Osasco,-23.532,-46.792,678
+Mogi Guaçu,-22.368,-46.946,129
+Mogi das Cruzes,-23.523,-46.188,326
+Mauá,-23.668,-46.461,386
+Marília,-22.214,-49.946,212
+Limeira,-22.565,-47.402,290
+Jundiaí,-23.186,-46.884,322
+Jaú,-22.296,-48.558,119
+Jandira,-23.527,-46.903,114
+Jacareí,-23.305,-45.966,213
+Itu,-23.264,-47.299,138
+Itaquaquecetuba,-23.486,-46.348,337
+Itapevi,-23.549,-46.934,202
+Itapetininga,-23.592,-48.053,126
+Itapecerica da Serra,-23.717,-46.849,152
+Indaiatuba,-23.088,-47.212,180
+Hortolândia,-22.858,-47.220,204
+Guarulhos,-23.463,-46.533,1170
+Guarujá,-23.993,-46.256,310
+Guaratinguetá,-22.816,-45.193,106
+Franco da Rocha,-23.322,-46.727,109
+Francisco Morato,-23.282,-46.745,172
+Franca,-20.539,-47.401,305
+Ferraz de Vasconcelos,-23.541,-46.369,168
+Embu,-23.649,-46.852,222
+Diadema,-23.686,-46.623,391
+Cubatão,-23.895,-46.425,118
+Cotia,-23.604,-46.919,175
+Catanduva,-21.138,-48.973,110
+Carapicuíba,-23.523,-46.835,361
+Campinas,-22.906,-47.061,1032
+Bragança Paulista,-22.953,-46.544,125
+Botucatu,-22.886,-48.445,114
+Birigui,-21.289,-50.340,102
+Bauru,-22.315,-49.061,335
+Barueri,-23.511,-46.876,252
+Barretos,-20.557,-48.568,101
+Atibaia,-23.117,-46.550,111
+Assis,-22.662,-50.412,102
+Araras,-22.357,-47.384,107
+Araraquara,-21.794,-48.176,168
+Araçatuba,-21.209,-50.433,170
+Americana,-22.739,-47.331,196
+#BR,Tocantins
+Araguaína,-7.191,-48.207,105
+Palmas,-10.167,-48.328,196
+#BS,New Providence
+Nassau,25.058,-77.343,228
+#BW,Gaborone
+Gaborone,-24.655,25.909,208
+#BY,Brest
+Pinsk,52.123,26.095,131
+Brest,52.098,23.688,301
+Baranovichi,53.133,26.014,169
+#BY,Grodnenskaya
+Hrodna,53.688,23.826,317
+#BY,Homyel’ Voblasc’
+Mazyr,52.050,29.246,112
+Homyel',52.434,30.975,481
+#BY,Minsk
+Salihorsk,52.788,27.541,102
+Maladzyechna,54.317,26.854,101
+Barysaw,54.228,28.505,144
+#BY,Minsk City
+Minsk,53.900,27.567,1742
+#BY,Mogilev
+Mahilyow,53.917,30.345,369
+Babruysk,53.138,29.221,221
+#BY,Vitebsk
+Vitebsk,55.190,30.205,343
+Orsha,54.508,30.417,125
+Navapolatsk,55.532,28.599,101
+#CA,Alberta
+Calgary,51.050,-114.085,1020
+Edmonton,53.550,-113.469,712
+#CA,British Columbia
+Abbotsford,49.058,-122.253,152
+Burnaby,49.266,-122.953,203
+Coquitlam,49.285,-122.782,140
+Delta,49.144,-122.907,102
+Kelowna,49.883,-119.486,125
+Richmond,49.170,-123.137,182
+Surrey,49.106,-122.825,395
+Vancouver,49.250,-123.119,600
+Victoria,48.436,-123.352,290
+Okanagan,50.364,-119.350,298
+Ladner,49.089,-123.082,200
+#CA,Manitoba
+Winnipeg,49.884,-97.147,632
+#CA,New Brunswick
+Moncton,46.095,-64.796,109
+#CA,Nova Scotia
+Dartmouth,44.671,-63.577,101
+Halifax,44.646,-63.573,359
+Sydney,46.135,-60.183,106
+#CA,Ontario
+Barrie,44.400,-79.666,182
+Brampton,43.683,-79.766,434
+Burlington,43.386,-79.837,164
+Cambridge,43.360,-80.313,120
+Etobicoke,43.654,-79.567,348
+Greater Sudbury,46.490,-80.990,158
+Guelph,43.546,-80.256,116
+Hamilton,43.250,-79.850,520
+Kingston,44.230,-76.481,114
+Kitchener,43.425,-80.511,234
+London,42.983,-81.233,347
+Markham,43.867,-79.266,262
+Milton,43.517,-79.883,102
+Mississauga,43.579,-79.658,669
+Nepean,45.336,-75.722,180
+North York,43.767,-79.416,636
+Oakville,43.450,-79.683,166
+Oshawa,43.900,-78.850,309
+Ottawa,45.411,-75.698,812
+Richmond Hill,43.871,-79.437,186
+St. Catharines,43.171,-79.243,132
+Toronto,43.700,-79.416,2600
+Vaughan,43.836,-79.498,239
+Windsor,42.300,-83.017,278
+Scarborough,43.772,-79.257,600
+East York,43.691,-79.328,115
+#CA,Quebec
+Gatineau,45.477,-75.702,242
+Laval,45.570,-73.692,377
+Longueuil,45.531,-73.518,229
+Montréal,45.509,-73.588,1600
+Saguenay,48.417,-71.066,144
+Sherbrooke,45.400,-71.899,129
+Trois-Rivières,46.345,-72.548,120
+Québec,46.812,-71.215,529
+Lévis,46.803,-71.178,126
+#CA,Saskatchewan
+Regina,50.450,-104.618,176
+Saskatoon,52.132,-106.669,199
+#CD,Bas-Congo
+Matadi,-5.839,13.463,180
+Boma,-5.851,13.054,163
+#CD,East Kasai
+Mbuji-Mayi,-6.136,23.590,875
+Gandajika,-6.745,23.953,154
+#CD,Haut-Katanga
+Lubumbashi,-11.661,27.479,1374
+Likasi,-10.983,26.738,422
+#CD,Haut-Uele
+Isiro,2.774,27.616,127
+#CD,Kasai
+Tshikapa,-6.416,20.800,267
+Ilebo,-4.331,20.586,107
+#CD,Kasai-Central
+Kananga,-5.896,22.417,464
+#CD,Kinshasa
+Kinshasa,-4.328,15.314,7786
+Masina,-4.384,15.391,485
+#CD,Kwilu
+Kikwit,-5.041,18.816,187
+Bandundu,-3.317,17.381,118
+#CD,Lomami
+Mwene-Ditu,-7.009,23.453,189
+#CD,Lualaba
+Kolwezi,-10.715,25.467,418
+#CD,Maniema
+Kindu,-2.944,25.922,136
+#CD,North Kivu
+Goma,-1.674,29.228,144
+Butembo,0.142,29.291,155
+Beni,0.491,29.473,232
+#CD,South Kivu
+Uvira,-3.395,29.138,170
+Bukavu,-2.491,28.843,225
+#CD,Tanganyika
+Kalemie,-5.947,29.195,147
+#CD,Tshopo
+Kisangani,0.515,25.191,539
+#CD,Équateur
+Mbandaka,0.049,18.260,184
+Gemena,3.257,19.772,118
+#CF,Bangui
+Bangui,4.361,18.555,542
+#CF,Ombella-M'Poko
+Bimbo,4.257,18.416,130
+#CG,Brazzaville
+Brazzaville,-4.266,15.283,1285
+#CG,Niari
+Dolisie,-4.198,12.667,104
+#CG,Pointe-Noire
+Pointe-Noire,-4.776,11.864,659
+#CH,Basel-City
+Basel,47.558,7.573,164
+#CH,Bern
+Bern,46.948,7.447,122
+#CH,Geneva
+Genève,46.202,6.146,184
+#CH,Vaud
+Lausanne,46.516,6.633,117
+#CH,Zurich
+Zürich,47.367,8.550,342
+#CI,Abidjan Autonomous District
+Anyama,5.495,-4.052,101
+Abobo,5.416,-4.016,900
+Abidjan,5.354,-4.002,3677
+#CI,Bas-Sassandra District
+San-Pédro,4.749,-6.636,197
+#CI,Comoé District
+Abengourou,6.730,-3.496,104
+#CI,Goh-Djiboua
+Gagnoa,6.132,-5.951,123
+Divo,5.837,-5.357,128
+#CI,Lacs District
+Yamoussoukro,6.821,-5.277,195
+#CI,Montagnes
+Man,7.413,-7.554,139
+#CI,Sassandra-Marahoue
+Daloa,6.877,-6.450,216
+#CI,Savanes District
+Korhogo,9.458,-5.630,167
+#CI,Vallée du Bandama District
+Bouaké,7.694,-5.030,567
+#CL,Antofagasta
+Calama,-22.457,-68.924,143
+Antofagasta,-23.652,-70.395,310
+#CL,Araucania
+Temuco,-38.740,-72.598,238
+#CL,Arica y Parinacota Region
+Arica,-18.475,-70.298,186
+#CL,Atacama
+Copiapó,-27.367,-70.331,129
+#CL,Biobio
+Talcahuano,-36.725,-73.117,253
+Los Ángeles,-37.470,-72.354,125
+Concepción,-36.827,-73.050,215
+#CL,Coquimbo Region
+La Serena,-29.905,-71.249,155
+Coquimbo,-29.953,-71.339,161
+#CL,Los Lagos Region
+Puerto Montt,-41.469,-72.942,160
+Osorno,-40.574,-73.133,136
+#CL,Los Ríos Region
+Valdivia,-39.814,-73.246,133
+#CL,Maule Region
+Talca,-35.426,-71.655,197
+Curicó,-34.983,-71.239,102
+#CL,O'Higgins Region
+Rancagua,-34.171,-70.744,213
+#CL,Region of Magallanes
+Punta Arenas,-53.155,-70.911,117
+#CL,Santiago Metropolitan
+Santiago,-33.457,-70.648,4837
+San Bernardo,-33.592,-70.700,250
+Puente Alto,-33.612,-70.576,510
+La Pintana,-33.583,-70.634,201
+Lo Prado,-33.444,-70.726,104
+#CL,Tarapacá
+Iquique,-20.213,-70.150,227
+#CL,Valparaiso
+Viña del Mar,-33.025,-71.552,295
+Valparaíso,-33.036,-71.630,282
+Quilpué,-33.048,-71.442,130
+#CL,Ñuble
+Chillán,-36.607,-72.103,150
+#CM,Adamaoua
+Ngaoundéré,7.328,13.585,231
+#CM,Centre
+Yaoundé,3.867,11.517,1299
+#CM,East
+Bertoua,4.577,13.685,218
+#CM,Far North
+Mokolo,10.742,13.802,275
+Maroua,10.591,14.316,320
+Kousséri,12.077,15.031,436
+#CM,Littoral
+Nkongsamba,4.955,9.940,117
+Loum,4.718,9.735,177
+Edéa,3.800,10.133,203
+Douala,4.048,9.704,1338
+#CM,North
+Garoua,9.301,13.398,437
+#CM,North-West
+Bamenda,5.960,10.146,394
+#CM,South-West
+Kumba,4.636,9.447,144
+#CM,West
+Mbouda,5.626,10.254,111
+Bafoussam,5.478,10.418,291
+#CN,Anhui
+Xuanzhou,30.953,118.755,128
+Wuhu,31.337,118.374,508
+Wusong,30.950,117.783,313
+Suzhou,33.636,116.979,205
+Jieshou,33.263,115.361,142
+Huainan,32.626,116.997,1028
+Huaibei,33.974,116.792,903
+Hefei,31.864,117.281,3310
+Fuyang,32.900,115.817,170
+Chuzhou,32.322,118.298,281
+Chizhou,30.661,117.478,148
+Chaohu,31.600,117.867,138
+Bozhou,33.877,115.770,174
+Bengbu,32.941,117.361,577
+Anqing,30.514,117.047,359
+#CN,Beijing
+Tongzhou,39.904,116.662,163
+Mentougou,39.938,116.093,198
+Daxing,39.740,116.327,105
+Beijing,39.907,116.397,11717
+Shunyi,40.122,116.648,118
+#CN,Chongqing
+Wanxian,30.815,108.371,189
+Fuling,29.706,107.396,167
+Chongqing,29.563,106.553,7458
+Beibei,29.827,106.436,112
+#CN,Fujian
+Zhangzhou,24.513,117.656,590
+Xiamen,24.480,118.082,3531
+Shaowu,27.341,117.483,113
+Sanming,26.249,117.619,209
+Quanzhou,24.914,118.586,184
+Putian,25.439,119.010,377
+Nanping,26.645,118.174,172
+Fuzhou,26.061,119.306,1180
+#CN,Gansu
+Jiayuguan,39.811,98.286,122
+Zhangye,38.934,100.452,100
+Tianshui,34.580,105.742,3500
+Pingliang,35.539,106.686,108
+Linxia Chengguanzhen,35.600,103.206,202
+Wuwei,37.927,102.632,493
+Lanzhou,36.057,103.840,2628
+Jinchang,38.501,102.194,144
+Baiyin,36.547,104.170,189
+#CN,Guangdong
+Zhaoqing,23.049,112.461,362
+Zhanjiang,21.281,110.343,638
+Yunfu,22.928,112.040,2613
+Sanshui,23.155,112.892,154
+Zhuhai,22.277,113.568,501
+Taishan,22.251,112.780,145
+Shiqiao,22.946,113.358,135
+Shiqi,22.517,113.385,342
+Shilong,23.114,113.847,110
+Shenzhen,22.546,114.068,10358
+Shaping,22.770,112.958,108
+Shaoguan,24.800,113.583,629
+Shanwei,22.782,115.347,166
+Shantou,23.368,116.715,5329
+Jieyang,23.542,116.366,1002
+Qingyuan,23.700,113.033,151
+Pingshan,22.994,114.713,114
+Meizhou,24.289,116.118,144
+Wuchuan,21.457,110.766,104
+Maba,24.684,113.598,114
+Luoyang,23.162,114.273,123
+Puning,23.311,116.169,118
+Licheng,23.295,113.825,173
+Lianjiang,21.647,110.282,100
+Lecheng,25.128,113.350,124
+Jieshi,22.810,115.831,137
+Jiazi,22.879,116.073,130
+Jiangmen,22.583,113.083,532
+Yangjiang,21.856,111.963,400
+Humen,22.819,113.673,192
+Huizhou,23.111,114.415,289
+Huicheng,23.038,116.290,126
+Xinhui,22.456,113.048,195
+Dasha,23.110,113.442,116
+Huanggang,23.677,117.000,226
+Hepo,23.431,115.830,131
+Haimen,23.193,116.612,125
+Guangzhou,23.117,113.250,11071
+Gaozhou,21.939,110.846,166
+Foshan,23.027,113.131,3600
+Encheng,22.187,112.304,111
+Donghai,22.946,115.642,189
+Dongguan,23.018,113.749,8000
+Danshui,22.798,114.467,127
+Daliang,22.841,113.250,210
+Yangchun,22.167,111.783,154
+Chenghua,23.461,116.770,152
+Chaozhou,23.654,116.623,425
+Anbu,23.449,116.681,163
+Zhongshan,21.320,110.572,3121
+#CN,Guangxi
+Yulin,22.633,110.150,148
+Yangshuo,24.781,110.490,300
+Wuzhou,23.483,111.317,266
+Qinzhou,21.973,108.626,101
+Nanning,22.817,108.317,804
+Guilin,25.282,110.286,649
+Beihai,21.483,109.100,290
+#CN,Guizhou
+Zunyi,27.687,106.907,466
+Guiyang,26.583,106.717,1172
+Anshun,26.250,105.933,352
+Liupanshui,26.594,104.833,252
+#CN,Hainan
+Xiuying,20.001,110.294,290
+Wenchang,19.616,110.749,115
+Sanya,18.243,109.505,145
+Qionghai,19.242,110.464,480
+Haikou,20.046,110.342,616
+Dadonghai,18.221,109.510,2000
+#CN,Hebei
+Xinji,37.903,115.204,146
+Xingtai,37.063,114.494,612
+Tangshan,39.633,118.183,3372
+Shijiazhuang,38.041,114.479,2835
+Shahecheng,36.938,114.506,125
+Qinhuangdao,39.932,119.588,760
+Luancheng,37.879,114.652,597
+Linxi,39.712,118.450,100
+Linshui,36.425,114.205,110
+Langfang,39.510,116.695,720
+Hengshui,37.732,115.701,456
+Handan,36.601,114.468,1358
+Dingzhou,38.513,114.996,153
+Cangzhou,38.317,116.867,528
+Baoding,38.851,115.490,996
+Zhangjiakou,40.810,114.879,693
+Zhangjiakou Shi Xuanhua Qu,40.610,115.045,373
+Shanhaiguan,40.002,119.749,140
+Chengde,40.952,117.959,449
+#CN,Heilongjiang
+Zhaodong,46.068,125.983,154
+Yichun,47.721,128.875,156
+Tieli,46.980,128.045,110
+Suihua,46.640,126.995,252
+Shuangyashan,46.636,131.154,600
+Shuangcheng,45.350,126.283,131
+Taihecun,45.763,130.850,345
+Qiqihar,47.341,123.960,882
+Nehe,48.483,124.833,108
+Lianhe,47.133,129.274,121
+Mudanjiang,44.583,129.600,666
+Longjiang,47.331,123.178,106
+Longfeng,46.532,125.104,152
+Jixi,45.301,130.957,404
+Jiamusi,46.799,130.316,550
+Hulan Ergi,47.204,123.633,265
+Hulan,45.983,126.600,109
+Honggang,46.401,124.883,148
+Fendou,45.212,130.903,165
+Heihe,50.244,127.490,109
+Hegang,47.351,130.300,743
+Harbin,45.750,126.650,5879
+Hailun,47.456,126.954,110
+Dongxing,45.361,130.787,110
+Daqing,46.583,125.000,203
+Bei’an,48.267,126.600,436
+Baoshan,46.559,131.424,124
+Anda,46.402,125.315,181
+Acheng,45.545,126.977,145
+#CN,Henan
+Zhumadian,32.979,114.029,720
+Shangqiu,34.450,115.650,181
+Zhoukou,33.633,114.633,377
+Zhengzhou,34.758,113.649,4254
+Anyang,36.096,114.383,781
+Xuchang,34.032,113.863,1266
+Xinyang,32.123,114.066,1591
+Xinxiang,35.190,113.802,744
+Puyang Chengguanzhen,35.705,115.014,666
+Pingdingshan,33.738,113.301,890
+Nanyang,32.995,112.533,252
+Luoyang,34.684,112.454,1391
+Luohe,33.564,114.043,417
+Kaifeng,34.799,114.307,900
+Jiaozuo,35.240,113.233,518
+Hebi,35.899,114.192,245
+#CN,Hubei
+Zhicheng,30.296,111.505,159
+Zaoyang,32.127,112.754,185
+Qianjiang,30.421,112.892,179
+Zhongxiang,31.166,112.583,109
+Chengzhong,30.945,113.553,266
+Yichang,30.714,111.285,477
+Xiulin,29.717,112.400,122
+Xindi,29.817,113.467,176
+Xiaogan,30.927,113.922,160
+Xiantao,30.371,113.443,239
+Xianning,29.843,114.322,179
+Xiangyang,32.042,112.145,463
+Wuxue,29.851,115.552,221
+Wuhan,30.583,114.267,9785
+Suizhou,31.711,113.363,324
+Shiyan,32.648,110.778,3460
+Shashi,30.307,112.245,499
+Puqi,29.717,113.883,133
+Macheng,31.180,115.022,126
+Laohekou,32.386,111.668,253
+Jingzhou,30.350,112.190,178
+Jingmen,31.034,112.205,168
+Jingling,30.650,113.100,225
+Huangzhou,30.450,114.800,123
+Huangshi,30.247,115.048,688
+Guangshui,31.620,113.998,155
+Ezhou,30.400,114.833,194
+Buhe,30.288,112.230,106
+#CN,Hunan
+Zhuzhou,27.833,113.150,709
+Xiangtan,27.850,112.900,674
+Changde,29.032,111.698,518
+Loudi,27.734,111.994,151
+Guankou,28.159,113.627,1380
+Lengshuijiang,27.688,111.429,115
+Leiyang,26.402,112.859,129
+Qianzhou,28.319,109.733,102
+Huaihua,27.563,110.004,127
+Yiyang,28.589,112.328,203
+Hengyang,26.889,112.619,760
+Chenzhou,25.800,113.033,179
+Changsha,28.199,112.971,3094
+Yueyang,29.375,113.095,1200
+Fenghuang,27.936,109.600,370
+#CN,Inner Mongolia
+Wuhai,39.684,106.816,218
+Wuda,39.499,106.712,130
+Dongsheng,39.816,109.978,100
+Zhalantun,48.009,122.737,132
+Yakeshi,49.283,120.733,116
+Xilin Hot,43.967,116.033,121
+Ulanhot,46.083,122.083,166
+Tongliao,43.612,122.265,261
+Jining,41.028,113.106,259
+Jalai Nur,49.450,117.700,108
+Jiagedaqi,50.417,124.117,136
+Hohhot,40.811,111.652,774
+Hailar,49.200,119.700,211
+Chifeng,42.268,118.964,347
+Baotou,40.583,110.017,1302
+Ordos,39.609,109.782,1941
+Bayan Nur,40.741,107.386,1760
+#CN,Jiangsu
+Zhenzhou,32.280,119.170,176
+Zhenjiang,32.211,119.455,633
+Xinghua,32.939,119.834,106
+Kunshan,31.378,120.954,1600
+Yangzhou,32.397,119.436,540
+Yancheng,33.358,120.157,628
+Tongshan,34.180,117.157,1199
+Xinpu,34.600,119.159,392
+Wuxi,31.569,120.289,3544
+Taizhou,32.491,119.908,612
+Huai'an,33.589,119.019,555
+Nantong,32.030,120.875,666
+Nanjing,32.062,118.778,7165
+Dongtai,32.852,120.309,111
+Jiangyin,31.911,120.263,108
+Changzhou,31.774,119.954,949
+Suzhou,31.304,120.595,5346
+Changshu City,31.646,120.742,1048
+#CN,Jiangxi
+Yichun,27.833,114.400,152
+Shangrao,28.452,117.943,319
+Pingxiang,27.617,113.854,372
+Nanchang,28.684,115.853,2358
+Jiujiang,29.705,116.002,259
+Jingdezhen,29.295,117.208,311
+Ji’an,27.117,114.979,245
+#CN,Jilin
+Yushu,44.800,126.533,125
+Yanji,42.907,129.508,327
+Tonghua,41.720,125.926,510
+Guangming,45.333,122.783,113
+Siping,43.161,124.378,556
+Songyuan,45.129,124.828,114
+Longjing,42.771,129.423,117
+Liaoyuan,42.904,125.136,465
+Jiutai,44.153,125.833,175
+Jishu,44.317,126.800,104
+Jilin,43.851,126.560,1882
+Minzhu,43.721,127.334,123
+Huadian,42.963,126.748,139
+Gongzhuling,43.501,124.820,141
+Fuyu,45.183,124.817,139
+Dunhua,43.373,128.243,149
+Dehui,44.533,125.700,109
+Changchun,43.880,125.323,4193
+Baicheng,45.607,122.821,317
+Baishan,41.939,126.420,184
+#CN,Liaoning
+Wafangdian,39.618,122.008,251
+Pulandian,39.395,121.967,104
+Jinzhou,39.100,121.717,215
+Dalian,38.912,121.602,4088
+Yingkou,40.665,122.228,591
+Tieling,42.293,123.841,334
+Sujiatun,41.659,123.339,148
+Shenyang,41.792,123.433,6256
+Panshan,41.188,122.049,625
+Nanpiao,41.098,120.748,157
+Liaoyang,41.272,123.173,688
+Kaiyuan,42.533,124.040,112
+Jiupu,41.067,122.950,124
+Jinzhou,41.108,121.142,604
+Lianshan,40.764,120.853,313
+Haicheng,40.852,122.748,192
+Fuxin,42.016,121.659,689
+Fushun,41.887,123.944,1401
+Fengcheng,40.454,124.072,121
+Dongling,41.814,123.576,171
+Dandong,40.129,124.395,632
+Chaoyang,41.570,120.459,410
+Benxi,41.289,123.765,988
+Beipiao,41.792,120.779,155
+Anshan,41.124,122.990,1199
+#CN,Ningxia
+Yinchuan,38.468,106.273,475
+Shizuishan,39.233,106.769,137
+Dawukou,39.042,106.396,132
+#CN,Qinghai
+Xining,36.626,101.757,768
+#CN,Shaanxi
+Ankang,32.680,109.017,133
+Xianyang,34.338,108.703,1034
+Xi’an,34.258,108.929,6501
+Weinan,34.504,109.509,172
+Tongchuanshi,35.075,109.085,224
+Huayin,34.565,110.066,242
+Hanzhong,33.075,107.022,146
+#CN,Shandong
+Zoucheng,35.401,116.966,191
+Mizhou,35.995,119.397,110
+Zhoucun,36.817,117.817,122
+Zhaoyuan,37.365,120.410,120
+Zibo,36.791,118.063,3129
+Zaozhuang,34.865,117.554,184
+Qingzhou,36.697,118.480,117
+Yantai,37.476,121.441,719
+Xintai,35.901,117.752,222
+Xiazhen,34.802,117.112,126
+Tianfu,37.264,122.052,115
+Weihai,37.509,122.114,153
+Weifang,36.710,119.102,395
+Chengtangcun,35.084,117.191,105
+Tai’an,36.185,117.120,5499
+Rizhao,35.428,119.455,246
+Qingdao,36.065,120.380,3719
+Mingshui,36.717,117.500,115
+Linyi,35.063,118.343,271
+Qingnian,36.840,115.712,110
+Liaocheng,36.456,115.978,227
+Laizhou,37.181,119.942,188
+Laiyang,36.976,120.714,170
+Laiwu,36.193,117.657,124
+Jining,35.405,116.581,450
+Jinan,36.668,116.997,4336
+Jiaozhou,36.284,120.003,165
+Heze,35.239,115.474,255
+Gaomi,36.383,119.753,151
+Shengli,37.463,118.492,306
+Dezhou,37.451,116.310,380
+Boshan,36.483,117.833,154
+Binzhou,37.367,118.017,116
+Anqiu,36.434,119.192,106
+Zhu Cheng City,35.995,119.403,1000
+#CN,Shanghai
+Songjiang,31.036,121.215,130
+Shanghai,31.222,121.458,22315
+#CN,Shanxi
+Yuncheng,35.023,110.993,202
+Yuci,37.680,112.732,236
+Yangquan,37.858,113.563,413
+Xinzhou,38.409,112.733,154
+Taiyuan,37.869,112.560,3427
+Linfen,36.089,111.519,233
+Jincheng,35.502,112.833,333
+Changzhi,35.209,111.739,700
+Datong,40.094,113.291,1053
+#CN,Sichuan
+Zigong,29.342,104.777,690
+Yibin,28.759,104.640,242
+Xichang,27.896,102.263,127
+Suining,30.508,105.573,125
+Dadukou,26.548,101.705,462
+Neijiang,29.584,105.062,547
+Nanchong,30.795,106.085,7150
+Mianyang,31.468,104.682,264
+Kangding,30.002,101.957,100
+Leshan,29.562,103.764,154
+Guangyuan,32.442,105.823,213
+Gaoping,30.776,106.103,204
+Deyang,31.130,104.382,152
+Dazhou,31.216,107.501,131
+Chengdu,30.667,104.067,7416
+Jiangyou,31.767,104.717,127
+#CN,Tianjin
+Tianjin,39.142,117.177,11090
+Tanggu,39.021,117.647,535
+Hangu,39.249,117.789,208
+#CN,Tibet
+Lhasa,29.650,91.100,119
+#CN,Xinjiang
+Kashgar,39.471,75.990,275
+Hotan,37.108,79.935,114
+Xinyuan,43.426,83.250,300
+Ürümqi,43.801,87.600,3029
+Turpan,42.948,89.179,255
+Shihezi,44.302,86.037,573
+Qapqal,43.802,81.087,160
+Korla,41.761,86.152,179
+Karamay,45.585,84.887,260
+Hami,42.834,93.506,137
+Changji,44.008,87.305,199
+Aral,40.542,81.266,260
+Altay,47.849,88.134,139
+Aksu,41.184,80.279,340
+Huocheng,44.053,80.872,360
+#CN,Yunnan
+Yuxi,24.355,102.542,104
+Zhaotong,27.317,103.717,109
+Qujing,25.483,103.783,146
+Majie,25.032,102.638,132
+Lianran,24.923,102.485,107
+Kunming,25.039,102.718,3855
+Kaiyuan,23.698,103.304,198
+Haikou,24.780,102.575,113
+Gejiu,23.361,103.154,136
+Lijiang,26.869,100.221,1138
+Dali,25.585,100.212,134
+Shangri-La,27.825,99.708,130
+Wenshan City,23.363,104.250,450
+Jianshui,24.277,101.224,490
+#CN,Zhejiang
+Zhuji,29.719,120.242,111
+Yuyao,30.050,121.149,114
+Dongyang,29.268,120.225,130
+Wenzhou,27.999,120.667,866
+Shaoxing,30.002,120.579,421
+Puyang,29.457,119.889,3590
+Ningbo,29.878,121.549,3492
+Luqiao,28.580,121.375,428
+Linhai,28.855,121.145,153
+Jinhua,29.107,119.644,142
+Jiaxing,30.752,120.750,466
+Huzhou,30.870,120.093,158
+Huangyan,28.650,121.266,150
+Hangzhou,30.294,120.161,6242
+Guli,28.882,120.033,536
+Shangyu,30.016,120.871,770
+Lianghu,29.992,120.898,155
+#CO,Antioquia
+Medellín,6.252,-75.564,2000
+Itagüí,6.185,-75.599,282
+Envigado,6.176,-75.592,163
+Bello,6.337,-75.558,393
+#CO,Atlántico
+Soledad,10.918,-74.765,343
+Malambo,10.860,-74.774,102
+Barranquilla,10.969,-74.781,1380
+#CO,Bogota D.C.
+Bogotá,4.610,-74.082,7674
+#CO,Bolívar
+Magangué,9.242,-74.755,100
+Cartagena,10.400,-75.514,952
+#CO,Boyacá
+Tunja,5.535,-73.368,117
+Sogamoso,5.714,-72.934,127
+#CO,Caldas Department
+Manizales,5.069,-75.517,358
+#CO,Caquetá
+Florencia,1.614,-75.606,130
+#CO,Cauca Department
+Popayán,2.438,-76.613,259
+#CO,Cesar Department
+Valledupar,10.463,-73.253,308
+#CO,Cundinamarca
+Soacha,4.579,-74.217,314
+Girardot City,4.301,-74.808,130
+#CO,Córdoba
+Montería,8.748,-75.881,272
+#CO,Huila Department
+Neiva,2.927,-75.282,353
+#CO,La Guajira Department
+Maicao,11.378,-72.240,130
+#CO,Magdalena Department
+Santa Marta,11.241,-74.199,432
+#CO,Meta Department
+Villavicencio,4.142,-73.627,322
+#CO,Nariño
+Pasto,1.214,-77.281,382
+#CO,Norte de Santander Department
+Cúcuta,7.894,-72.508,721
+#CO,Quindío Department
+Armenia,4.534,-75.681,315
+#CO,Risaralda Department
+Pereira,4.813,-75.696,440
+Dosquebradas,4.839,-75.667,180
+#CO,Santander Department
+Girón,7.068,-73.170,108
+Floridablanca,7.062,-73.086,252
+Bucaramanga,7.125,-73.120,572
+Barrancabermeja,7.065,-73.855,191
+#CO,Sucre Department
+Sincelejo,9.305,-75.398,261
+#CO,Tolima Department
+Ibagué,4.439,-75.232,422
+#CO,Valle del Cauca Department
+Tuluá,4.085,-76.195,166
+Palmira,3.539,-76.304,248
+Cartago,4.746,-75.912,135
+Cali,3.437,-76.522,2393
+Guadalajara de Buga,3.901,-76.298,118
+Buenaventura,3.880,-77.031,240
+#CR,San José
+San José,9.933,-84.083,335
+#CU,Camagüey
+Camagüey,21.381,-77.917,348
+#CU,Ciego de Ávila Province
+Ciego de Ávila,21.840,-78.762,142
+#CU,Cienfuegos Province
+Cienfuegos,22.150,-80.447,187
+#CU,Granma Province
+Manzanillo,20.342,-77.121,128
+Bayamo,20.374,-76.644,193
+#CU,Guantánamo Province
+Guantánamo,20.144,-75.209,273
+#CU,Havana
+San Miguel del Padrón,23.095,-82.327,159
+Havana,23.133,-82.383,2164
+Guanabacoa,23.125,-82.301,113
+Cerro,23.108,-82.387,132
+Arroyo Naranjo,23.038,-82.377,210
+#CU,Holguín Province
+Holguín,20.887,-76.263,319
+#CU,Las Tunas Province
+Las Tunas,20.962,-76.951,204
+#CU,Matanzas Province
+Matanzas,23.041,-81.578,147
+#CU,Pinar del Río
+Pinar del Río,22.417,-83.697,187
+#CU,Sancti Spíritus Province
+Sancti Spíritus,21.930,-79.442,127
+#CU,Santiago de Cuba Province
+Santiago de Cuba,20.021,-75.827,556
+Palma Soriano,20.211,-75.994,103
+#CU,Villa Clara Province
+Santa Clara,22.407,-79.965,251
+#CV,Praia
+Praia,14.932,-23.513,113
+#CW,
+Willemstad,12.108,-68.934,125
+#CY,Limassol
+Limassol,34.684,33.038,154
+#CY,Nicosia
+Nicosia,35.175,33.364,200
+#CZ,Moravian-Silesian Region
+Ostrava,49.835,18.282,313
+#CZ,Olomouc Region
+Olomouc,49.596,17.252,101
+#CZ,Plzeň Region
+Pilsen,49.747,13.378,164
+#CZ,Prague
+Prague,50.088,14.421,1166
+#CZ,South Moravian
+Brno,49.195,16.608,370
+#DE,Baden-Wurttemberg
+Ulm,48.398,9.992,120
+Stuttgart,48.782,9.177,590
+Reutlingen,48.491,9.204,113
+Pforzheim,48.884,8.699,119
+Mannheim,49.489,8.467,308
+Karlsruhe,49.009,8.404,284
+Heilbronn,49.140,9.221,121
+Heidelberg,49.408,8.691,143
+Freiburg,47.996,7.852,216
+#DE,Bavaria
+Würzburg,49.794,9.951,134
+Regensburg,49.015,12.102,129
+Nürnberg,49.454,11.078,499
+Munich,48.137,11.575,1260
+Ingolstadt,48.765,11.424,121
+Fürth,49.476,10.989,112
+Erlangen,49.591,11.008,103
+Augsburg,48.372,10.899,259
+#DE,Brandenburg
+Potsdam,52.399,13.066,145
+#DE,Bremen
+Bremerhaven,53.536,8.593,117
+Bremen,53.076,8.807,547
+#DE,Hamburg
+Hamburg,53.551,9.993,1739
+#DE,Hesse
+Wiesbaden,50.083,8.249,272
+Offenbach,50.101,8.766,119
+Kassel,51.317,9.500,195
+Frankfurt am Main,50.116,8.684,650
+Darmstadt,49.872,8.650,140
+#DE,Lower Saxony
+Wolfsburg,52.425,10.781,123
+Salzgitter,52.157,10.415,101
+Osnabrück,52.273,8.050,166
+Oldenburg,53.141,8.215,159
+Hildesheim,52.151,9.951,103
+Hannover,52.371,9.733,515
+Göttingen,51.534,9.932,122
+Braunschweig,52.266,10.527,245
+#DE,Mecklenburg-Vorpommern
+Rostock,54.089,12.140,198
+#DE,North Rhine-Westphalia
+Wuppertal,51.256,7.148,361
+Witten,51.444,7.353,101
+Solingen,51.173,7.085,164
+Siegen,50.875,8.024,107
+Remscheid,51.180,7.192,117
+Recklinghausen,51.614,7.197,122
+Paderborn,51.719,8.754,142
+Oberhausen,51.478,6.862,219
+Neuss,51.198,6.685,152
+Münster,51.962,7.626,270
+Mülheim,51.432,6.880,171
+Mönchengladbach,51.185,6.442,262
+Moers,51.453,6.633,108
+Leverkusen,51.030,6.984,163
+Krefeld,51.336,6.554,238
+Köln,50.933,6.950,963
+Herne,51.539,7.226,172
+Hamm,51.680,7.821,185
+Hagen,51.361,7.472,199
+Gelsenkirchen,51.505,7.097,270
+Essen,51.457,7.012,593
+Düsseldorf,51.222,6.776,573
+Duisburg,51.432,6.765,504
+Dortmund,51.515,7.466,588
+Bottrop,51.524,6.928,120
+Bonn,50.734,7.095,313
+Bochum,51.482,7.216,386
+Bielefeld,52.033,8.533,332
+Bergisch Gladbach,50.986,7.133,106
+Aachen,50.777,6.083,265
+#DE,Rheinland-Pfalz
+Trier,49.756,6.639,100
+Mainz,49.984,8.279,185
+Ludwigshafen am Rhein,49.481,8.446,163
+Koblenz,50.354,7.579,107
+#DE,Saarland
+Saarbrücken,49.233,7.010,181
+#DE,Saxony
+Leipzig,51.340,12.371,505
+Dresden,51.051,13.738,487
+Chemnitz,50.836,12.929,247
+#DE,Saxony-Anhalt
+Magdeburg,52.128,11.629,230
+Halle (Saale),51.482,11.979,234
+#DE,Schleswig-Holstein
+Lübeck,53.869,10.687,212
+Kiel,54.321,10.135,233
+#DE,State of Berlin
+Berlin,52.524,13.411,3426
+#DE,Thuringia
+Jena,50.929,11.590,105
+Gera,50.880,12.082,105
+Erfurt,50.979,11.033,203
+#DJ,Djibouti
+Djibouti,11.589,43.145,624
+#DK,Capital Region
+Copenhagen,55.676,12.566,1154
+#DK,Central Jutland
+Århus,56.157,10.211,238
+#DK,North Denmark
+Aalborg,57.048,9.919,122
+#DK,South Denmark
+Odense,55.396,10.388,146
+#DO,Duarte Province
+San Francisco de Macorís,19.301,-70.253,125
+#DO,La Altagracia Province
+Salvaleón de Higüey,18.615,-68.708,124
+Punta Cana,18.582,-68.404,100
+#DO,La Romana
+La Romana,18.427,-68.973,208
+#DO,La Vega
+Concepción de La Vega,19.222,-70.530,102
+#DO,Nacional
+Santo Domingo,18.472,-69.892,2202
+#DO,Puerto Plata
+Puerto Plata,19.793,-70.688,146
+#DO,San Cristóbal
+San Cristóbal,18.417,-70.100,154
+#DO,San Pedro de Macorís
+San Pedro de Macorís,18.454,-69.309,218
+#DO,Santiago Province
+Santiago de los Caballeros,19.452,-70.697,1200
+#DO,Santo Domingo Province
+Santo Domingo Oeste,18.500,-70.000,701
+Santo Domingo Este,18.488,-69.857,700
+#DZ,Algiers
+Bordj el Kiffan,36.749,3.192,123
+Bab Ezzouar,36.726,3.183,276
+Algiers,36.732,3.087,1978
+#DZ,Annaba
+Annaba,36.900,7.767,207
+#DZ,Batna
+Batna,35.556,6.174,281
+#DZ,Biskra
+Biskra,34.850,5.728,308
+#DZ,Blida
+Blida,36.470,2.828,182
+#DZ,Bordj Bou Arréridj
+El Achir,36.064,4.627,158
+Bordj Bou Arreridj,36.073,4.761,168
+#DZ,Boumerdes
+Boumerdas,36.766,3.477,786
+#DZ,Béchar
+Béchar,31.617,-2.217,143
+#DZ,Béjaïa
+Bejaïa,36.756,5.084,164
+#DZ,Chlef
+Chlef,36.165,1.335,179
+Ech Chettia,36.196,1.255,168
+#DZ,Constantine
+Constantine,36.365,6.615,450
+#DZ,Djelfa
+Djelfa,34.673,3.263,154
+Aïn Oussera,35.451,2.906,119
+#DZ,El Oued
+El Oued,33.356,6.863,135
+#DZ,Guelma
+Guelma,36.462,7.426,124
+#DZ,Jijel
+Jijel,36.821,5.764,148
+#DZ,Khenchela
+Khenchela,35.436,7.143,117
+#DZ,Laghouat
+Laghouat,33.800,2.865,114
+#DZ,M'Sila
+M’Sila,35.706,4.542,100
+#DZ,Mascara
+Mascara,35.397,0.140,150
+#DZ,Medea
+Médéa,36.264,2.754,148
+#DZ,Mostaganem
+Mostaganem,35.931,0.089,130
+#DZ,Oran
+Oran,35.699,-0.636,646
+#DZ,Ouargla
+Ouargla,31.949,5.325,129
+#DZ,Oum el Bouaghi
+Oum el Bouaghi,35.875,7.114,101
+Aïn Beïda,35.796,7.393,106
+#DZ,Relizane
+Relizane,35.737,0.556,130
+#DZ,Saida
+Saïda,34.830,0.152,127
+#DZ,Sidi Bel Abbès
+Sidi Bel Abbès,35.190,-0.631,192
+#DZ,Skikda
+Skikda,36.876,6.909,163
+#DZ,Souk Ahras
+Souk Ahras,36.286,7.951,157
+#DZ,Sétif
+Sétif,36.191,5.414,288
+El Eulma,36.153,5.690,128
+#DZ,Tiaret
+Tiaret,35.371,1.317,179
+#DZ,Tipaza
+Baraki,36.667,3.096,105
+#DZ,Tizi Ouzou
+Tizi Ouzou,36.712,4.046,144
+#DZ,Tlemcen
+Tlemcen,34.878,-1.315,132
+#DZ,Tébessa
+Tébessa,35.404,8.124,634
+#EC,Azuay
+Cuenca,-2.901,-79.005,277
+#EC,Chimborazo Province
+Riobamba,-1.671,-78.647,124
+#EC,El Oro
+Machala,-3.259,-79.961,198
+#EC,Esmeraldas
+Esmeraldas,0.959,-79.654,165
+#EC,Guayas
+Milagro,-2.134,-79.594,134
+Guayaquil,-2.196,-79.886,1952
+Eloy Alfaro,-2.176,-79.855,168
+#EC,Imbabura
+Ibarra,0.352,-78.122,133
+#EC,Loja
+Loja,-3.993,-79.204,118
+#EC,Los Ríos
+Quevedo,-1.029,-79.464,119
+#EC,Manabí
+Portoviejo,-1.055,-80.454,170
+Manta,-0.962,-80.713,183
+#EC,Pichincha
+Quito,-0.230,-78.525,1400
+Tutamandahostel,-0.197,-78.498,140
+#EC,Santo Domingo de los Tsáchilas
+Santo Domingo de los Colorados,-0.253,-79.175,200
+#EC,Tungurahua Province
+Ambato,-1.249,-78.617,154
+#EE,Harjumaa
+Tallinn,59.437,24.754,394
+#EE,Tartu
+Tartu,58.381,26.725,101
+#EG,Alexandria
+Alexandria,31.202,29.916,3812
+#EG,Aswan
+Idfū,24.979,32.877,133
+Aswan,24.091,32.899,241
+#EG,Asyut
+Asyūţ,27.181,31.184,421
+#EG,Beheira
+Kafr ad Dawwār,31.134,30.130,267
+Idkū,31.307,30.298,211
+Damanhūr,31.034,30.468,228
+#EG,Beni Suweif
+Banī Suwayf,29.074,31.098,190
+#EG,Cairo
+Ḩalwān,29.841,31.301,230
+Cairo,30.063,31.250,7735
+New Cairo,30.030,31.470,200
+#EG,Dakahlia
+Ţalkhā,31.054,31.378,158
+Dikirnis,31.089,31.595,138
+Bilqās,31.215,31.358,104
+Al Manşūrah,31.036,31.381,420
+#EG,Faiyum
+Al Fayyūm,29.310,30.842,306
+#EG,Gharbia
+Tanda,30.788,31.002,405
+Al Maḩallah al Kubrá,30.971,31.167,431
+#EG,Giza
+Giza,30.009,31.209,2443
+Al Ḩawāmidīyah,29.900,31.250,107
+#EG,Ismailia
+Ismailia,30.604,32.272,285
+#EG,Kafr el-Sheikh
+Kafr ash Shaykh,31.112,30.940,144
+Disūq,31.133,30.648,102
+#EG,Luxor
+Luxor,25.699,32.642,422
+#EG,Minya
+Mallawī,27.733,30.841,143
+Al Minyā,28.092,30.758,227
+#EG,Monufia
+Shibīn al Kawm,30.553,31.009,186
+#EG,North Sinai
+Arish,31.132,33.798,129
+#EG,Port Said
+Port Said,31.265,32.302,538
+#EG,Qalyubia
+Qalyūb,30.179,31.206,100
+Banhā,30.460,31.184,167
+#EG,Qena
+Qinā,26.164,32.727,235
+#EG,Sharqia
+Bilbays,30.420,31.562,129
+Zagazig,30.588,31.502,285
+Abū Kabīr,30.725,31.671,101
+#EG,Sohag
+Sohag,26.557,31.695,209
+Jirjā,26.338,31.892,128
+#EG,Suez
+Suez,29.974,32.526,488
+#EH,
+Laayoune,27.142,-13.188,196
+#ER,Maekel
+Asmara,15.338,38.932,564
+#ES,Andalusia
+Sevilla,37.383,-5.973,703
+Marbella,36.515,-4.886,135
+Málaga,36.720,-4.420,568
+Jerez de la Frontera,36.686,-6.136,208
+Jaén,37.769,-3.790,117
+Huelva,37.266,-6.940,149
+Granada,37.188,-3.607,234
+Dos Hermanas,37.283,-5.921,123
+Córdoba,37.892,-4.773,328
+Cadiz,36.527,-6.289,127
+Almería,36.838,-2.460,189
+Algeciras,36.133,-5.451,116
+#ES,Aragon
+Zaragoza,41.656,-0.877,674
+#ES,Asturias
+Oviedo,43.360,-5.845,224
+Gijón,43.536,-5.662,278
+#ES,Balearic Islands
+Palma,39.569,2.650,401
+#ES,Basque Country
+Gasteiz / Vitoria,42.850,-2.673,236
+Donostia / San Sebastián,43.313,-1.975,185
+Bilbao,43.263,-2.925,355
+#ES,Canary Islands
+Telde,27.992,-15.419,100
+Santa Cruz de Tenerife,28.468,-16.255,222
+La Laguna,28.485,-16.320,151
+Las Palmas de Gran Canaria,28.100,-15.413,382
+#ES,Cantabria
+Santander,43.465,-3.804,183
+#ES,Castille and León
+Valladolid,41.655,-4.724,318
+Salamanca,40.969,-5.664,156
+León,42.600,-5.570,134
+Burgos,42.341,-3.702,179
+#ES,Castille-La Mancha
+Albacete,38.994,-1.856,170
+#ES,Catalonia
+Terrassa,41.567,2.017,211
+Tarragona,41.117,1.250,140
+Santa Coloma de Gramenet,41.452,2.208,120
+Sabadell,41.543,2.109,206
+Reus,41.156,1.107,107
+Mataró,41.542,2.445,122
+Lleida,41.617,0.622,136
+L'Hospitalet de Llobregat,41.360,2.100,257
+Barcelona,41.389,2.159,1622
+Badalona,41.450,2.247,220
+Sant Martí,41.418,2.199,236
+#ES,Extremadura
+Badajoz,38.878,-6.971,148
+#ES,Galicia
+Vigo,42.233,-8.723,297
+Ourense,42.337,-7.864,108
+A Coruña,43.371,-8.396,246
+#ES,La Rioja
+Logroño,42.467,-2.450,152
+#ES,Madrid
+Torrejón de Ardoz,40.455,-3.470,118
+Parla,40.236,-3.768,116
+Móstoles,40.322,-3.865,206
+Madrid,40.416,-3.703,3256
+Leganés,40.327,-3.764,186
+Getafe,40.306,-3.733,167
+Fuenlabrada,40.284,-3.794,198
+Ciudad Lineal,40.445,-3.651,228
+Chamartín,40.462,-3.677,140
+Alcorcón,40.346,-3.825,168
+Alcobendas,40.547,-3.642,108
+Alcalá de Henares,40.482,-3.360,205
+#ES,Murcia
+Murcia,37.987,-1.130,437
+Cartagena,37.605,-0.986,212
+#ES,Navarre
+Pamplona,42.817,-1.643,198
+#ES,Valencia
+Valencia,39.470,-0.377,814
+Torrevieja,37.979,-0.682,102
+Elche,38.262,-0.701,230
+Castelló de la Plana,39.986,-0.049,180
+Alicante,38.345,-0.481,335
+#ET,
+Hawassa,7.062,38.476,133
+#ET,Addis Ababa
+Addis Ababa,9.025,38.747,2758
+#ET,Amhara
+Gondar,12.600,37.467,154
+Desē,11.133,39.633,136
+Bahir Dar,11.594,37.391,169
+#ET,Dire Dawa
+Dire Dawa,9.593,41.866,252
+#ET,Oromiya
+Nazrēt,8.550,39.267,214
+Jimma,7.673,36.834,128
+Bishoftu,8.752,38.978,104
+#ET,Tigray
+Mek'ele,13.497,39.475,216
+#FI,North Ostrobothnia
+Oulu,65.012,25.468,129
+#FI,Pirkanmaa
+Tampere,61.499,23.787,203
+#FI,Southwest Finland
+Turku,60.451,22.269,176
+#FI,Uusimaa
+Vantaa,60.294,25.041,190
+Helsinki,60.170,24.935,558
+Espoo,60.205,24.652,257
+#FR,Auvergne-Rhône-Alpes
+Villeurbanne,45.766,4.880,131
+Saint-Étienne,45.434,4.390,176
+Lyon,45.748,4.847,472
+Grenoble,45.179,5.715,159
+Clermont-Ferrand,45.780,3.087,139
+#FR,Bourgogne-Franche-Comté
+Dijon,47.317,5.017,150
+Besançon,47.249,6.018,128
+#FR,Brittany
+Rennes,48.112,-1.674,209
+Brest,48.390,-4.486,145
+#FR,Centre-Val de Loire
+Tours,47.395,0.704,142
+Orléans,47.903,1.904,124
+#FR,Grand Est
+Strasbourg,48.584,7.746,275
+Reims,49.265,4.029,197
+Nancy,48.684,6.185,105
+Mulhouse,47.752,7.329,111
+Metz,49.119,6.173,124
+#FR,Hauts-de-France
+Lille,50.633,3.059,228
+Amiens,49.900,2.300,143
+#FR,New Aquitaine
+Limoges,45.834,1.248,141
+Bordeaux,44.840,-0.581,232
+#FR,Normandy
+Rouen,49.443,1.099,113
+Le Havre,49.494,0.108,186
+Caen,49.186,-0.359,111
+#FR,Occitanie
+Toulouse,43.604,1.444,433
+Perpignan,42.698,2.895,111
+Nîmes,43.834,4.360,148
+Montpellier,43.611,3.877,248
+#FR,Pays de la Loire
+Nantes,47.217,-1.553,277
+Le Mans,48.000,0.205,145
+Angers,47.474,-0.548,168
+#FR,Provence-Alpes-Côte d'Azur
+Toulon,43.124,5.928,169
+Nice,43.703,7.266,339
+Marseille,43.297,5.381,795
+Aix-en-Provence,43.528,5.450,147
+#FR,Île-de-France
+Paris,48.853,2.349,2139
+Boulogne-Billancourt,48.835,2.241,109
+Argenteuil,48.948,2.247,101
+Saint-Quentin-en-Yvelines,48.772,2.019,147
+Cergy-Pontoise,49.039,2.078,183
+#GA,Estuaire
+Libreville,0.392,9.454,578
+#GA,Ogooué-Maritime
+Port-Gentil,-0.719,8.782,109
+#GB,England
+York,53.958,-1.083,154
+Worcester,52.189,-2.220,102
+Wolverhampton,52.585,-2.123,253
+Woking,51.319,-0.559,104
+Wigan,53.543,-2.637,175
+City of Westminster,51.498,-0.136,248
+West Bromwich,52.519,-1.994,136
+Watford,51.655,-0.396,126
+Warrington,53.393,-2.580,165
+Walsall,52.585,-1.984,172
+Swindon,51.558,-1.781,186
+Sutton Coldfield,52.567,-1.817,107
+Sutton,51.350,-0.200,188
+Sunderland,54.905,-1.382,335
+Stoke-on-Trent,53.004,-2.185,373
+Stockport,53.410,-2.158,139
+Southend-on-Sea,51.538,0.714,295
+Southampton,50.904,-1.404,246
+Slough,51.509,-0.595,164
+Sheffield,53.383,-1.466,685
+Saint Peters,51.367,1.417,125
+St Helens,53.450,-2.733,103
+Rotherham,53.430,-1.357,118
+Reading,51.456,-0.971,318
+Preston,53.763,-2.705,313
+Portsmouth,50.799,-1.091,194
+Poole,50.714,-1.985,150
+Plymouth,50.372,-4.143,260
+Peterborough,52.574,-0.248,163
+Oxford,51.752,-1.256,171
+Oldham,53.541,-2.118,105
+Nottingham,52.954,-1.150,730
+Norwich,52.628,1.298,213
+Northampton,52.250,-0.883,216
+Newcastle upon Tyne,54.973,-1.614,192
+Milton Keynes,52.042,-0.756,230
+Middlesbrough,54.576,-1.235,143
+Mansfield,53.133,-1.200,172
+Manchester,53.481,-2.237,396
+Maidstone,51.267,0.517,108
+Luton,51.880,-0.417,258
+London,51.509,-0.126,7557
+Liverpool,53.411,-2.978,864
+Lincoln,53.227,-0.538,115
+Leicester,52.639,-1.132,509
+Leeds,53.796,-1.548,455
+Kingston upon Hull,53.745,-0.335,314
+Islington,51.536,-0.103,319
+Ipswich,52.059,1.155,179
+Huddersfield,53.649,-1.784,149
+High Wycombe,51.629,-0.749,133
+Hastings,50.855,0.573,133
+Grimsby,53.565,-0.076,134
+Gloucester,51.866,-2.243,150
+Gillingham,51.389,0.549,101
+Exeter,50.724,-3.528,118
+Enfield Town,51.651,-0.085,104
+Eastbourne,50.769,0.285,118
+Dudley,52.500,-2.083,199
+Doncaster,53.523,-1.131,158
+Derby,52.923,-1.477,270
+Dagenham,51.550,0.167,108
+Croydon,51.383,-0.100,173
+Crawley,51.113,-0.183,181
+Coventry,52.407,-1.512,359
+Colchester,51.889,0.904,122
+Chesterfield,53.250,-1.417,113
+Cheltenham,51.900,-2.080,116
+Chelmsford,51.736,0.470,112
+Cambridge,52.200,0.117,158
+Burton upon Trent,52.807,-1.643,122
+Burnley,53.800,-2.233,149
+Bristol,51.455,-2.597,617
+Brighton,50.828,-0.139,139
+Bradford,53.794,-1.752,299
+Bournemouth,50.720,-1.879,164
+Bolton,53.583,-2.433,141
+Blackpool,53.817,-3.050,239
+Blackburn,53.750,-2.483,147
+Birmingham,52.481,-1.900,984
+Birkenhead,53.393,-3.015,325
+Bexley,51.442,0.149,228
+Bedford,52.135,-0.466,107
+Basingstoke,51.262,-1.087,108
+Basildon,51.568,0.458,145
+Telford,52.677,-2.449,148
+Archway,51.567,-0.134,216
+#GB,Northern Ireland
+Belfast,54.597,-5.925,275
+#GB,Scotland
+Glasgow,55.865,-4.258,592
+Edinburgh,55.952,-3.196,465
+Dundee,56.469,-2.975,148
+Aberdeen,57.144,-2.098,197
+#GB,Wales
+Swansea,51.621,-3.943,300
+Newport,51.588,-2.998,307
+Cardiff,51.480,-3.180,447
+#GE,Adjara
+Batumi,41.642,41.634,122
+#GE,Imereti
+Kutaisi,42.268,42.695,178
+#GE,Tbilisi
+Tbilisi,41.694,44.834,1049
+#GH,Ashanti
+Obuase,6.202,-1.668,138
+Kumasi,6.688,-1.624,1469
+#GH,Central
+Cape Coast,5.105,-1.247,143
+#GH,Greater Accra
+Tema,5.670,-0.017,156
+Medina Estates,5.666,-0.163,101
+Atsiaman,5.698,-0.328,203
+Accra,5.556,-0.197,1963
+#GH,Northern
+Tamale,9.401,-0.839,361
+#GH,Western
+Takoradi,4.898,-1.760,233
+Sekondi-Takoradi,4.927,-1.758,139
+#GM,Banjul
+Serekunda,13.438,-16.678,340
+#GN,Conakry
+Conakry,9.538,-13.677,1767
+Camayenne,9.535,-13.688,1871
+#GN,Kankan Region
+Kankan,10.385,-9.306,114
+#GN,Kindia
+Kindia,10.057,-12.866,117
+#GN,Nzérékoré Region
+Nzérékoré,7.756,-8.818,133
+#GQ,Bioko Norte
+Malabo,3.756,8.782,156
+#GQ,Litoral
+Bata,1.864,9.766,173
+#GR,Attica
+Piraeus,37.942,23.646,164
+Peristéri,38.015,23.692,140
+Kallithéa,37.950,23.700,101
+Athens,37.984,23.728,664
+#GR,Central Macedonia
+Thessaloníki,40.644,22.931,354
+#GR,Crete
+Irákleion,35.328,25.143,137
+#GR,Thessaly
+Lárisa,39.637,22.418,145
+#GR,West Greece
+Pátra,38.244,21.734,168
+#GT,Escuintla
+Escuintla,14.301,-90.786,103
+#GT,Guatemala
+Villa Nueva,14.525,-90.585,407
+Villa Canales,14.483,-90.534,122
+San Juan Sacatepéquez,14.719,-90.644,137
+Petapa,14.502,-90.562,141
+Mixco,14.631,-90.607,473
+Guatemala City,14.641,-90.513,995
+#GT,Quetzaltenango
+Quetzaltenango,14.835,-91.518,132
+#GW,Bissau
+Bissau,11.864,-15.598,388
+#GY,Demerara-Mahaica
+Georgetown,6.804,-58.155,235
+#HK,Central and Western
+Hong Kong,22.278,114.175,7013
+#HK,Kowloon City
+Kowloon,22.317,114.183,2020
+#HK,Tsuen Wan
+Tsuen Wan,22.371,114.113,289
+#HK,Yuen Long
+Yuen Long Kau Hui,22.450,114.033,142
+#HN,Atlántida Department
+La Ceiba,15.760,-86.782,130
+#HN,Cortés Department
+San Pedro Sula,15.504,-88.025,489
+Choloma,15.614,-87.953,139
+#HN,Francisco Morazán Department
+Tegucigalpa,14.082,-87.207,851
+#HN,Yoro Department
+El Progreso,15.400,-87.800,101
+#HR,Primorje-Gorski Kotar
+Rijeka,45.327,14.442,141
+#HR,Split-Dalmatia
+Split,43.509,16.439,176
+#HR,Zagreb
+Zagreb,45.814,15.978,699
+#HT,Nord
+Okap,19.759,-72.198,135
+#HT,Nord-Ouest
+Port-de-Paix,19.940,-72.830,250
+#HT,Ouest
+Port-au-Prince,18.543,-72.339,1235
+Tigwav,18.431,-72.865,118
+Pétionville,18.512,-72.285,283
+Léogâne,18.511,-72.633,134
+Delmas 73,18.545,-72.303,383
+Croix-des-Bouquets,18.577,-72.226,229
+#HT,Sud
+Les Cayes,18.193,-73.746,126
+#HT,Sud-Est
+Jacmel,18.234,-72.535,138
+#HU,Baranya
+Pécs,46.072,18.231,157
+#HU,Borsod-Abaúj-Zemplén
+Miskolc,48.103,20.778,173
+#HU,Budapest
+Budapest,47.498,19.040,1741
+#HU,Bács-Kiskun
+Kecskemét,46.906,19.691,110
+#HU,Csongrád
+Szeged,46.253,20.148,165
+#HU,Fejér
+Székesfehérvár,47.190,18.410,102
+#HU,Győr-Moson-Sopron
+Győr,47.683,17.635,128
+#HU,Hajdú-Bihar
+Debrecen,47.532,21.624,204
+#HU,Szabolcs-Szatmár-Bereg
+Nyíregyháza,47.955,21.717,116
+#ID,Aceh
+Banda Aceh,5.542,95.333,251
+#ID,Bali
+Singaraja,-8.112,115.088,134
+Denpasar,-8.650,115.217,835
+#ID,Bangka–Belitung Islands
+Pangkalpinang,-2.129,106.114,126
+#ID,Banten
+Tangerang,-6.178,106.630,1372
+Serang,-6.115,106.154,165
+Rangkasbitung,-6.359,106.249,127
+Curug,-6.266,106.556,191
+South Tangerang,-6.289,106.718,1304
+#ID,Bengkulu
+Bengkulu,-3.800,102.266,310
+#ID,Central Java
+Ungaran,-7.140,110.405,128
+Tegal,-6.869,109.140,237
+Surakarta,-7.556,110.832,555
+Semarang,-6.993,110.421,1288
+Salatiga,-7.332,110.493,173
+Purwokerto,-7.421,109.234,217
+Purwodadi,-7.087,110.916,150
+Pemalang,-6.892,109.383,184
+Pekalongan,-6.889,109.675,258
+Pati,-6.756,111.038,123
+Magelang,-7.471,110.218,111
+Klaten,-7.706,110.606,127
+Kedungwuni,-6.970,109.648,117
+Grogol,-7.601,110.819,101
+Batang,-6.485,110.708,116
+Adiwerna,-6.938,109.132,134
+#ID,Central Kalimantan
+Palangkaraya,-2.208,113.917,148
+#ID,Central Sulawesi
+Palu,-0.908,119.871,282
+#ID,East Java
+Surabaya,-7.249,112.751,2375
+Situbondo,-7.706,114.010,600
+Sidoarjo,-7.448,112.718,139
+Probolinggo,-7.754,113.216,182
+Pasuruan,-7.645,112.907,159
+Mojokerto,-7.466,112.434,113
+Malang,-7.980,112.630,747
+Madiun,-7.630,111.524,186
+Lumajang,-8.133,113.225,124
+Lawang,-7.835,112.695,159
+Kediri,-7.817,112.017,235
+Jombang,-7.546,112.233,126
+Jember,-8.172,113.700,299
+Blitar,-8.098,112.168,132
+Banyuwangi,-8.232,114.358,108
+Bangil,-7.599,112.819,120
+#ID,East Kalimantan
+Samarinda,-0.492,117.146,355
+Loa Janan,-0.583,117.095,213
+Bontang,0.132,117.485,102
+Balikpapan,-1.268,116.829,434
+City of Balikpapan,-1.242,116.894,700
+#ID,East Nusa Tenggara
+Labuan Bajo,-8.496,119.888,189
+Kupang,-10.171,123.607,282
+#ID,Gorontalo
+Gorontalo,0.537,123.063,144
+#ID,Jakarta
+Jakarta,-6.215,106.845,8540
+#ID,Jambi
+Jambi City,-1.600,103.617,420
+#ID,Lampung
+Bandar Lampung,-5.429,105.261,800
+Metro,-5.113,105.307,150
+#ID,Maluku
+Ambon,-3.696,128.183,356
+#ID,North Maluku
+Ternate,0.791,127.384,102
+#ID,North Sulawesi
+Manado,1.482,124.849,452
+#ID,North Sumatra
+Tebingtinggi,3.329,99.162,118
+Tanjungbalai,2.967,99.800,143
+Sunggal,3.576,98.615,158
+Rantauprapat,2.100,99.833,103
+Percut,3.625,98.864,311
+Perbaungan,3.568,98.956,157
+Pematangsiantar,2.959,99.069,210
+Padangsidempuan,1.380,99.271,101
+Medan,3.583,98.667,1751
+Kisaran,2.985,99.616,130
+Binjai,3.600,98.485,229
+Belawan,3.776,98.683,103
+#ID,Papua
+Jayapura,-2.534,140.718,135
+#ID,Riau
+Pekanbaru,0.517,101.442,704
+Dumai,1.667,101.443,144
+Batam,1.149,104.025,1164
+#ID,Riau Islands
+Tanjung Pinang,0.917,104.458,192
+#ID,South Kalimantan
+Martapura,-3.411,114.864,131
+Banjarmasin,-3.320,114.591,573
+#ID,South Sulawesi
+Makassar,-5.149,119.432,1322
+Parepare,-4.013,119.626,140
+Palopo,-2.993,120.197,129
+#ID,South Sumatra
+Prabumulih,-3.434,104.231,103
+Palembang,-2.917,104.746,1442
+Lubuklinggau,-3.295,102.861,148
+Baturaja,-4.129,104.167,135
+#ID,Southeast Sulawesi
+Kendari,-3.978,122.515,195
+#ID,West Java
+Weru,-6.711,108.504,139
+Tasikmalaya,-7.327,108.221,271
+Sumedang,-6.859,107.916,200
+Sukabumi,-6.918,106.927,276
+Soreang,-7.033,107.518,151
+Sepatan,-6.119,106.575,118
+Sawangan,-6.403,106.774,114
+Rengasdengklok,-6.159,107.298,201
+Purwakarta,-6.557,107.443,216
+Plumbon,-6.705,108.473,167
+Paseh,-7.103,107.764,126
+Pasarkemis,-6.170,106.530,154
+Parung,-6.421,106.733,194
+Pamulang,-6.343,106.738,175
+Pamanukan,-6.284,107.811,114
+Lembang,-6.812,107.618,183
+Kresek,-6.131,106.380,110
+Indramayu,-6.326,108.320,123
+Depok,-6.400,106.819,1198
+Citeureup,-6.486,106.882,110
+Cirebon,-6.706,108.557,254
+Ciputat,-6.237,106.696,208
+Cimahi,-6.872,107.543,494
+Cileunyi,-6.939,107.753,111
+Cileungsir,-6.395,106.959,202
+Cikarang,-6.261,107.153,106
+Cikampek,-6.420,107.456,146
+Cibinong,-6.482,106.854,189
+Ciamis,-7.326,108.353,124
+Ciampea,-6.555,106.701,207
+Bogor,-6.594,106.789,800
+Bekasi,-6.235,106.990,1520
+Banjaran,-7.045,107.588,165
+Bandung,-6.922,107.607,1700
+Astanajapura,-6.802,108.631,148
+Arjawinangun,-6.645,108.410,106
+Padalarang,-6.838,107.473,125
+Cikupa,-6.236,106.508,174
+Teluknaga,-6.099,106.638,128
+#ID,West Kalimantan
+Singkawang,0.909,108.985,102
+Pontianak,-0.032,109.325,455
+#ID,West Nusa Tenggara
+Mataram,-8.583,116.117,319
+#ID,West Papua
+Sorong,-0.880,131.261,126
+#ID,West Sumatra
+Payakumbuh,-0.216,100.633,122
+Padang,-0.949,100.354,840
+#ID,Yogyakarta
+Yogyakarta,-7.801,110.365,637
+Depok,-7.763,110.432,105
+#IE,Leinster
+Dublin,53.333,-6.249,1024
+#IE,Munster
+Cork,51.898,-8.471,190
+#IL,Central District
+Rishon LeẔiyyon,31.971,34.789,220
+Reẖovot,31.894,34.812,133
+Petaẖ Tiqwa,32.087,34.887,200
+Netanya,32.333,34.860,172
+#IL,Haifa
+Haifa,32.818,34.989,267
+#IL,Jerusalem
+Jerusalem,31.769,35.216,801
+#IL,Southern District
+Beersheba,31.252,34.791,187
+Ashkelon,31.669,34.571,106
+Ashdod,31.792,34.650,225
+#IL,Tel Aviv
+Tel Aviv,32.081,34.781,433
+Ramat Gan,32.082,34.811,128
+H̱olon,32.010,34.779,166
+Bnei Brak,32.081,34.834,154
+Bat Yam,32.024,34.752,129
+#IN,Andaman and Nicobar
+Port Blair,11.666,92.746,112
+#IN,Andhra Pradesh
+Vizianagaram,18.117,83.411,179
+Visakhapatnam,17.680,83.202,1063
+Vijayawada,16.507,80.647,875
+Tirupati,13.636,79.420,251
+Tadepallegudem,16.815,81.527,108
+Srikakulam,18.299,83.898,118
+Rajahmundry,17.005,81.778,305
+Proddatur,14.750,78.548,178
+Ongole,15.504,80.045,173
+Nellore,14.450,79.987,404
+Nandyal,15.478,78.484,165
+Madanapalle,13.550,78.503,109
+Machilipatnam,16.187,81.139,193
+Kurnool,15.829,78.036,460
+Kakinada,16.960,82.238,293
+Hindupur,13.828,77.491,133
+Guntur,16.300,80.457,531
+Guntakal Junction,15.171,77.362,121
+Gudivada,16.435,80.996,116
+Ellore,16.713,81.104,183
+Dharmavaram,14.414,77.720,114
+Cuddapah,14.480,78.823,127
+Bhimavaram,16.541,81.523,143
+Anantapur,14.678,77.608,240
+Adoni,15.628,77.275,164
+Gajuwaka,17.700,83.217,259
+#IN,Assam
+Silchar,24.827,92.798,152
+Guwahati,26.184,91.746,899
+Dibrugarh,27.480,94.908,122
+#IN,Bihar
+Siwan,26.221,84.356,119
+Saharsa,25.875,86.596,146
+Purnia,25.779,87.474,198
+Patna,25.594,85.136,1600
+Muzaffarpur,26.123,85.391,333
+Monghyr,25.375,86.475,203
+Mothihari,26.649,84.917,112
+Katihar,25.539,87.570,193
+Jamalpur,25.313,86.489,101
+Hajipur,25.685,85.210,134
+Gaya,24.797,85.004,424
+Dehri,24.902,84.182,130
+Darbhanga,26.152,85.897,287
+Dinapore,25.637,85.048,153
+Chapra,25.780,84.747,202
+Bihar Sharif,25.201,85.524,244
+Bhagalpur,25.244,86.972,362
+Bettiah,26.802,84.503,127
+Begusarai,25.419,86.134,103
+Bagaha,27.099,84.090,104
+Arrah,25.556,84.663,224
+#IN,Chandigarh
+Chandigarh,30.736,76.788,961
+#IN,Chhattisgarh
+Raj-Nandgaon,21.097,81.029,151
+Raipur,21.233,81.633,680
+Raigarh,21.898,83.397,121
+Korba,22.346,82.696,419
+Durg,21.191,81.276,255
+Bilaspur,22.080,82.155,283
+Bhilai,21.209,81.428,625
+#IN,Delhi
+New Delhi,28.636,77.224,318
+Narela,28.853,77.093,800
+Nangloi Jat,28.680,77.068,194
+Najafgarh,28.609,76.980,1365
+Delhi,28.652,77.231,10928
+Deoli,28.503,77.231,120
+#IN,Goa
+Vasco da Gama,15.396,73.816,100
+Mormugao,15.389,73.815,102
+#IN,Gujarat
+Veraval,20.908,70.368,163
+Vejalpur,22.690,73.563,122
+Vadodara,22.299,73.208,1409
+Surendranagar,22.727,71.649,180
+Surat,21.196,72.830,2895
+Rajkot,22.292,70.793,1177
+Porbandar,21.642,69.609,139
+Patan,23.851,72.130,118
+Palanpur,24.171,72.438,123
+Navsari,20.942,72.925,171
+Nadiad,22.694,72.862,202
+Morbi,22.817,70.838,118
+Junagadh,21.520,70.460,184
+Jetpur,21.755,70.623,118
+Jamnagar,22.473,70.067,492
+Gondal,21.961,70.803,102
+Godhra,22.775,73.615,132
+Gandhinagar,23.217,72.683,196
+Gandhidham,23.083,70.133,166
+Botad,22.169,71.667,117
+Bilimora,20.770,72.961,511
+Bhuj,23.254,69.669,133
+Bhavnagar,21.763,72.153,555
+Bharuch,21.695,72.981,154
+Anand,22.553,72.955,138
+Amreli,21.600,71.212,100
+Ahmedabad,23.026,72.587,3720
+#IN,Haryana
+Yamunanagar,30.128,77.284,209
+Thanesar,29.973,76.832,138
+Sonipat,28.995,77.019,251
+Sirsa,29.535,75.029,182
+Rohtak,28.894,76.589,317
+Rewari,28.199,76.618,112
+Panipat,29.387,76.968,293
+Palwal,28.145,77.325,122
+Karnal,29.692,76.984,225
+Kaithal,29.802,76.400,141
+Jind,29.316,76.315,161
+Jagadhri,30.167,77.304,101
+Hisar,29.154,75.723,296
+Gurgaon,28.460,77.026,197
+Gorakhpur,29.448,75.672,1325
+Faridabad,28.411,77.313,1220
+Bhiwani,28.793,76.140,191
+Bahadurgarh,28.693,76.936,154
+Ambala,30.361,76.798,147
+Panchkula,30.695,76.850,200
+#IN,Himachal Pradesh
+Shimla,31.104,77.167,174
+#IN,Jammu and Kashmir
+Srinagar,34.086,74.806,976
+Jammu,32.736,74.869,466
+Soyibug,34.077,74.706,104
+#IN,Jharkhand
+Ranchi,23.343,85.309,846
+Jamshedpur,22.803,86.185,616
+Hazaribagh,23.992,85.362,140
+Dhanbad,23.802,86.443,220
+Chas,23.636,86.167,112
+Bokaro,23.787,85.956,419
+#IN,Karnataka
+Yelahanka,13.101,77.596,116
+Udupi,13.335,74.746,165
+Tumkur,13.341,77.102,307
+Shimoga,13.932,75.568,320
+Robertsonpet,12.956,78.275,135
+Raichur,16.205,77.356,226
+Mysore,12.298,76.639,868
+Mangalore,12.917,74.856,417
+Mandya,12.522,76.897,135
+Kolar,13.138,78.130,126
+Hubli,15.348,75.134,840
+Hospet,15.270,76.387,198
+Hassan,13.007,76.096,129
+Gulbarga,17.336,76.838,484
+Gangawati,15.431,76.529,106
+Gadag,15.430,75.630,163
+Davangere,14.467,75.927,435
+Chitradurga,14.223,76.400,139
+Chikmagalur,13.322,75.774,121
+Bijapur,16.824,75.715,271
+Bidar,17.908,77.515,204
+Bhadravati,13.848,75.705,164
+Bellary,15.142,76.924,337
+Belgaum,15.852,74.504,429
+Bengaluru,12.972,77.594,5104
+Gadag-Betageri,15.417,75.617,173
+#IN,Kerala
+Thiruvananthapuram,8.486,76.949,784
+Thrissur,10.517,76.217,325
+Kollam,8.881,76.585,394
+Ponnani,10.767,75.925,106
+Palghat,10.773,76.654,133
+Kozhikode,11.248,75.780,440
+Cochin,9.940,76.260,605
+Alappuzha,9.490,76.326,177
+#IN,Madhya Pradesh
+Vidisha,23.526,77.811,140
+Ujjain,23.182,75.776,457
+Shivpuri,25.424,77.662,164
+Seoni,22.085,79.550,101
+Satna,24.577,80.827,258
+Saugor,23.839,78.739,247
+Rewa,24.533,81.292,208
+Ratlam,23.330,75.040,237
+Punasa,22.235,76.393,350
+Nagda,23.458,75.418,104
+Murwara,23.838,80.394,196
+Morena,26.499,77.995,152
+Mandsaur,24.072,75.070,125
+Khandwa,21.824,76.351,183
+Jabalpur,23.167,79.950,1030
+Itarsi,22.615,77.762,101
+Indore,22.718,75.833,1837
+Hoshangabad,22.747,77.727,109
+Gwalior,26.230,78.173,882
+Guna,24.647,77.311,154
+Dewas,22.966,76.055,261
+Damoh,23.833,79.442,119
+Chhindwara,22.057,78.940,135
+Chhatarpur,24.918,79.589,112
+Burhanpur,21.309,76.230,203
+Bhopal,23.255,77.403,1600
+Bhind,26.567,78.787,174
+Singrauli,24.200,82.675,186
+#IN,Maharashtra
+Yavatmal,20.393,78.132,128
+Wardha,20.739,78.598,114
+Virar,19.456,72.811,150
+Ulhasnagar,19.217,73.150,517
+Udgir,18.393,77.118,101
+Thane,19.197,72.964,1262
+Solapur,17.672,75.910,997
+Satara,17.686,73.993,113
+Sangli,16.854,74.564,601
+Pune,18.520,73.855,2936
+Pimpri,18.623,73.807,1285
+Parbhani,19.269,76.771,290
+Panvel,18.989,73.110,128
+Nashik,19.997,73.791,1289
+Nandurbar,21.367,74.241,101
+Nanded,19.160,77.315,551
+Nagpur,21.146,79.085,2228
+Malegaon,20.550,74.535,435
+Latur,18.397,76.568,349
+Kolhapur,16.696,74.232,516
+Kalyan,19.244,73.136,1262
+Jalna,19.841,75.886,262
+Jalgaon,21.003,75.566,429
+Ichalkaranji,16.691,74.461,274
+Gondia,21.460,80.192,125
+Dombivli,19.217,73.083,1193
+Dhulia,20.901,74.777,367
+Chanda,19.951,79.295,328
+Borivli,19.235,72.860,610
+Mumbai,19.073,72.883,12692
+Bhusaval,21.044,75.785,183
+Bhiwandi,19.300,73.059,707
+Bhayandar,19.302,72.851,520
+Barsi,18.235,75.693,111
+Badlapur,19.155,73.266,105
+Aurangabad,19.878,75.342,1016
+Amravati,20.933,77.750,604
+Amarnath,19.200,73.167,218
+Akola,20.710,76.998,429
+Ahmadnagar,19.095,74.738,367
+Achalpur,21.257,77.510,111
+Airoli,19.151,72.996,100
+#IN,Manipur
+Imphal,24.808,93.944,224
+#IN,Meghalaya
+Shillong,25.569,91.883,133
+#IN,Mizoram
+Aizawl,23.729,92.718,265
+#IN,Nagaland
+Dimapur,25.912,93.722,136
+#IN,Odisha
+Sambalpur,21.465,83.976,163
+Raurkela,22.225,84.864,536
+Puri,19.798,85.825,171
+Nowrangapur,19.231,82.548,1221
+Cuttack,20.465,85.879,580
+Brahmapur,19.312,84.793,325
+Bhubaneshwar,20.272,85.834,762
+Balasore,21.493,86.933,114
+#IN,Puducherry
+Puducherry,11.934,79.830,227
+#IN,Punjab
+Phagwara,31.225,75.774,100
+Patiala,30.336,76.392,329
+Pathankot,32.275,75.653,174
+Moga,30.814,75.169,131
+Maler Kotla,30.531,75.879,114
+Ludhiana,30.912,75.854,1545
+Khanna,30.705,76.222,117
+Jalandhar,31.326,75.579,785
+Hoshiarpur,31.537,75.913,158
+Ferozepore,30.926,74.613,102
+Bathinda,30.207,74.939,243
+Batala,31.809,75.203,145
+Barnala,30.375,75.549,105
+Amritsar,31.622,74.875,1092
+Abohar,30.145,74.196,131
+Mohali,30.680,76.722,123
+#IN,Rajasthan
+Udaipur,24.586,73.713,423
+Tonk,26.166,75.788,151
+Sujangarh,27.700,74.467,184
+Sikar,27.612,75.140,200
+Sawai Madhopur,26.023,76.344,109
+Pali,25.773,73.323,210
+Kota,25.183,75.839,763
+Kishangarh,26.590,74.854,132
+Jodhpur,26.268,73.006,921
+Jhunjhunun,28.126,75.398,113
+Jaipur,26.920,75.788,2712
+Hanumangarh,29.582,74.329,156
+Gangapur,26.472,76.717,120
+Ganganagar,29.920,73.875,232
+Dhaulpur,26.693,77.880,102
+Churu,28.304,74.967,104
+Chittaurgarh,24.890,74.624,107
+Bikaner,28.018,73.315,576
+Bhilwara,25.347,74.641,326
+Bharatpur,27.217,77.490,229
+Beawar,26.101,74.320,131
+Alwar,27.562,76.625,283
+Ajmer,26.452,74.639,518
+#IN,Tamil Nadu
+Vellore,12.918,79.133,177
+Tiruvottiyur,13.158,80.302,248
+Tiruvannamalai,12.227,79.075,138
+Tiruppur,11.115,77.355,398
+Tirunelveli,8.727,77.684,1436
+Tiruchirappalli,10.816,78.697,775
+Tanjore,10.785,79.139,220
+Tambaram,12.925,80.127,175
+Salem,11.654,78.155,778
+Rajapalaiyam,9.453,77.553,124
+Pudukkottai,10.381,78.821,112
+Pallavaram,12.968,80.150,157
+Nagercoil,8.179,77.432,214
+Madurai,9.919,78.120,910
+Chennai,13.088,80.278,4328
+Kumbakonam,10.962,79.391,139
+Kanchipuram,12.835,79.700,155
+Hosur,12.736,77.833,104
+Erode,11.343,77.727,147
+Dindigul,10.369,77.980,201
+Cuddalore,11.756,79.767,159
+Coimbatore,11.006,76.966,960
+Avadi,13.115,80.110,250
+Ambur,12.792,78.716,110
+Ambattur,13.098,80.162,341
+Thoothukudi,8.767,78.134,411
+#IN,Telangana
+Warangal,18.000,79.583,558
+Uppal Kalan,17.406,78.559,118
+Suriapet,17.141,79.620,112
+Secunderabad,17.504,78.543,204
+Ramgundam,18.801,79.452,452
+Nizamabad,18.672,78.099,305
+Nalgonda,17.054,79.267,122
+Mirialguda,16.872,79.562,101
+Mahbubnagar,16.744,77.986,136
+Kukatpalli,17.485,78.414,342
+Khammam,17.248,80.144,171
+Karimnagar,18.439,79.129,229
+Hyderabad,17.384,78.456,3598
+Adilabad,19.672,78.536,119
+Lal Bahadur Nagar,17.348,78.558,262
+Malkajgiri,17.448,78.526,150
+Quthbullapur,17.501,78.458,226
+Serilingampalle,17.493,78.302,151
+Ramagundam,18.755,79.474,235
+#IN,Tripura
+Agartala,23.836,91.279,203
+#IN,Uttar Pradesh
+Varanasi,25.317,83.010,1164
+Unnao,26.547,80.488,162
+Sultanpur,26.258,82.073,110
+Sitapur,27.562,80.683,164
+Shikohabad,27.108,78.587,100
+Shahjanpur,27.882,79.909,320
+Sambhal,28.585,78.570,196
+Saharanpur,29.968,77.545,485
+Rampur,28.810,79.027,296
+Raebareli,26.231,81.233,186
+Pilibhit,28.631,79.804,131
+Orai,25.990,79.453,158
+Muzaffarnagar,29.471,77.703,350
+Moradabad,28.839,78.777,721
+Mirzapur,25.145,82.565,220
+Meerut,28.980,77.706,1223
+Mau,25.942,83.561,246
+Mathura,27.503,77.672,331
+Lucknow,26.839,80.923,2472
+Loni,28.751,77.290,165
+Lalitpur,24.690,78.419,126
+Lakhimpur,27.948,80.779,140
+Khurja,28.254,77.855,106
+Kanpur,26.465,80.350,2823
+Jhansi,25.459,78.580,413
+Jaunpur,25.754,82.687,170
+Hathras,27.596,78.052,127
+Hardoi,27.395,80.132,123
+Hapur,28.730,77.781,243
+Gorakhpur,26.766,83.369,674
+Gonda City,27.132,81.953,134
+Ghazipur,25.583,83.585,103
+Ghaziabad,28.665,77.439,1199
+Firozabad,27.151,78.398,306
+Fatehpur,25.928,80.813,166
+Farrukhabad,27.391,79.579,241
+Fyzabad,26.775,82.150,153
+Etawah,26.776,79.021,257
+Deoria,26.502,83.779,130
+Chanduasi,28.452,78.783,113
+Bulandshahr,28.404,77.858,199
+Budaun,28.038,79.127,162
+Basti,26.788,82.716,115
+Bareilly,28.367,79.432,745
+Banda,25.478,80.335,152
+Bahraigh,27.574,81.595,182
+Azamgarh,26.068,83.184,117
+Amroha,28.903,78.470,176
+Allahabad,25.445,81.843,1073
+Aligarh,27.881,78.075,753
+Agra,27.183,78.017,1430
+Greater Noida,28.496,77.536,294
+Noida,28.580,77.330,294
+#IN,Uttarakhand
+Roorkee,29.866,77.891,104
+Kashipur,29.214,78.957,103
+Haridwar,29.948,78.160,186
+Haldwani,29.223,79.529,139
+Dehra Dun,30.324,78.034,522
+#IN,West Bengal
+Titagarh,22.743,88.373,128
+Shyamnagar,22.833,88.367,442
+Shrirampur,22.753,88.342,226
+Siliguri,26.710,88.429,516
+Shantipur,23.247,88.433,150
+Rishra,22.724,88.346,117
+Raniganj,23.616,87.131,131
+Raiganj,25.613,88.124,170
+Puruliya,23.331,86.363,123
+Panihati,22.691,88.374,379
+Navadwip,23.407,88.369,111
+Naihati,22.894,88.415,253
+Medinipur,22.421,87.323,153
+Madhyamgram,22.689,88.446,161
+Kulti,23.732,86.844,305
+Krishnanagar,23.406,88.491,146
+Khardah,22.719,88.378,128
+Kharagpur,22.340,87.325,220
+Kamarhati,22.671,88.375,333
+Kanchrapara,22.960,88.428,137
+Jamuria,23.705,87.079,160
+Jalpaiguri,26.517,88.733,108
+Ingraj Bazar,25.004,88.146,170
+Hugli,22.909,88.397,177
+Haora,22.577,88.319,1028
+Halisahar,22.932,88.419,128
+Habra,22.842,88.656,139
+Gosaba,22.165,88.801,223
+Durgapur,23.516,87.308,519
+Dam Dam,22.633,88.423,123
+Darjiling,27.033,88.267,124
+Chandannagar,22.862,88.368,181
+Kolkata,22.563,88.363,4631
+Bhatpara,22.866,88.401,483
+Bhadreswar,22.824,88.338,122
+Barddhaman,23.256,87.857,302
+Barasat,22.722,88.482,298
+Barasat,22.225,88.451,238
+Barakpur,22.766,88.363,148
+Bansbaria,22.954,88.401,108
+Bankura,23.232,87.072,134
+Bangaon,23.046,88.831,112
+Balurghat,25.221,88.777,141
+Bali,22.649,88.341,297
+Baidyabati,22.785,88.326,116
+Baharampur,24.105,88.252,181
+Asansol,23.683,86.983,504
+Haldia,22.060,88.110,171
+Nangi,22.508,88.215,441
+Jaigaon,26.848,89.376,159
+Ashoknagar Kalyangarh,22.864,88.637,111
+Kultali,21.900,88.400,188
+#IQ,Al-Qadisiyah
+Ad Dīwānīyah,31.993,44.926,319
+#IQ,Anbar
+Ramadi,33.421,43.308,275
+Al Fallūjah,33.349,43.786,190
+#IQ,Babil
+Al Ḩillah,32.464,44.420,290
+#IQ,Baghdad
+Baghdad,33.341,44.401,7216
+Abū Ghurayb,33.306,44.185,900
+#IQ,Basra
+Umm Qaşr,30.036,47.920,108
+Az Zubayr,30.392,47.702,123
+Al Fāw,29.974,48.473,105
+Basrah,30.509,47.780,2600
+#IQ,Dhi Qar
+Nasiriyah,31.058,46.257,400
+#IQ,Diyala
+Baqubah,33.754,44.605,153
+#IQ,Duhok
+Sīnah,36.809,43.039,129
+Dihok,36.867,42.988,284
+#IQ,Erbil
+Erbil,36.183,44.012,933
+Soran,36.653,44.544,125
+#IQ,Karbala
+Karbala,32.616,44.025,434
+#IQ,Kirkuk
+Kirkuk,35.468,44.392,601
+#IQ,Maysan
+Al ‘Amārah,31.836,47.145,323
+#IQ,Muthanna
+As Samawah,31.332,45.294,153
+#IQ,Najaf
+Najaf,32.026,44.346,483
+Kufa,32.051,44.440,110
+#IQ,Nineveh
+Mosul,36.335,43.119,1740
+#IQ,Salah ad Din
+Sāmarrā’,34.196,43.886,159
+#IQ,Sulaymaniyah
+As Sulaymānīyah,35.565,45.433,723
+#IQ,Wasit
+Al Kūt,32.513,45.818,315
+#IR,Alborz Province
+Naz̧arābād,35.954,50.606,213
+Karaj,35.833,50.992,1448
+#IR,Ardabil Province
+Pārsābād,39.648,47.917,102
+Ardabīl,38.250,48.293,411
+#IR,Bushehr
+Bushehr,28.969,50.837,165
+#IR,Chaharmahal and Bakhtiari
+Shahr-e Kord,32.326,50.857,129
+#IR,East Azerbaijan
+Tabriz,38.080,46.292,1425
+Marand,38.433,45.775,124
+#IR,Fars
+Shiraz,29.610,52.531,1250
+Marvdasht,29.874,52.803,149
+#IR,Gilan Province
+Rasht,37.276,49.589,595
+Bandar-e Anzalī,37.473,49.458,111
+#IR,Golestan
+Gorgān,36.843,54.444,245
+Gonbad-e Kāvūs,37.250,55.167,131
+#IR,Hamadan Province
+Āzādshahr,34.790,48.570,514
+Malāyer,34.302,48.822,177
+Hamadān,34.799,48.515,528
+Pasragad Branch,34.778,48.472,788
+#IR,Hormozgan
+Bandar Abbas,27.186,56.281,352
+#IR,Ilam Province
+Īlām,33.637,46.423,141
+#IR,Isfahan
+Najafābād,32.635,51.365,223
+Khomeynī Shahr,32.686,51.536,277
+Isfahan,32.652,51.675,1547
+#IR,Kerman
+Sirjan,29.451,55.681,208
+Rafsanjān,30.407,55.994,148
+Kerman,30.283,57.079,578
+#IR,Kermanshah Province
+Kahrīz,34.384,47.055,767
+Kermanshah,34.314,47.065,621
+#IR,Khuzestan
+Masjed Soleymān,31.936,49.304,112
+Khorramshahr,30.441,48.184,331
+Ahvaz,31.319,48.684,841
+Abadan,30.339,48.304,370
+#IR,Kurdistan Province
+Saqqez,36.250,46.273,151
+Sanandaj,35.315,46.999,349
+Bāneh,35.998,45.885,105
+#IR,Lorestan Province
+Kūhdasht,33.533,47.610,100
+Khorramabad,33.488,48.356,330
+Borūjerd,33.897,48.752,252
+#IR,Markazi
+Sāveh,35.021,50.357,176
+Arāk,34.095,49.698,504
+#IR,Māzandarān
+Sari,36.563,53.060,255
+Bābol,36.551,52.679,203
+Āmol,36.470,52.351,199
+#IR,North Khorasan
+Bojnūrd,37.475,57.329,192
+#IR,Qazvin Province
+Qazvin,36.269,50.004,334
+#IR,Qom Province
+Qom,34.640,50.876,900
+#IR,Razavi Khorasan
+Torbat-e Ḩeydarīyeh,35.274,59.219,126
+Sabzevar,36.213,57.682,226
+Qūchān,37.106,58.510,112
+Neyshābūr,36.213,58.796,221
+Mashhad,36.316,59.568,2307
+#IR,Semnan
+Semnan,35.577,53.392,125
+Shahrud,36.418,54.976,132
+#IR,Sistan and Baluchestan
+Zābol,31.031,61.495,122
+Zahedan,29.496,60.863,552
+Iranshahr,27.202,60.685,131
+#IR,South Khorasan Province
+Bīrjand,32.866,59.221,197
+#IR,Tehran
+Qarchak,35.429,51.575,252
+Varāmīn,35.324,51.646,180
+Tehran,35.694,51.422,7153
+#IR,West Azerbaijan
+Orūmīyeh,37.553,45.076,577
+Mīāndoāb,36.967,46.110,133
+Mahābād,36.763,45.722,162
+Khowy,38.550,44.952,175
+Būkān,36.521,46.209,213
+#IR,Yazd Province
+Yazd,31.897,54.367,478
+#IR,Zanjan
+Zanjān,36.676,48.496,357
+#IS,Capital Region
+Reykjavík,64.135,-21.895,119
+#IT,Abruzzo
+Pescara,42.458,14.203,117
+#IT,Apulia
+Taranto,40.464,17.247,181
+Foggia,41.458,15.552,137
+Bari,41.121,16.870,277
+#IT,Calabria
+Reggio Calabria,38.110,15.661,169
+#IT,Campania
+Salerno,40.675,14.793,126
+Naples,40.852,14.268,959
+#IT,Emilia-Romagna
+Rimini,44.058,12.565,119
+Reggio nell'Emilia,44.698,10.631,133
+Parma,44.799,10.326,146
+Modena,44.648,10.925,159
+Bologna,44.494,11.339,366
+#IT,Friuli Venezia Giulia
+Trieste,45.650,13.777,187
+#IT,Lazio
+Rome,41.892,12.511,2319
+Acilia-Castel Fusano-Ostia Antica,41.763,12.331,129
+#IT,Liguria
+Genoa,44.405,8.944,580
+#IT,Lombardy
+Monza,45.580,9.272,120
+Milan,45.464,9.190,1237
+Brescia,45.536,10.215,185
+Bergamo,45.696,9.667,114
+#IT,Piedmont
+Turin,45.070,7.687,870
+#IT,Sardinia
+Cagliari,39.231,9.119,149
+#IT,Sicily
+Palermo,38.132,13.336,648
+Messina,38.194,15.553,220
+Catania,37.492,15.070,291
+#IT,Tuscany
+Prato,43.880,11.097,182
+Livorno,43.544,10.326,154
+Florence,43.779,11.246,349
+#IT,Umbria
+Perugia,43.112,12.389,120
+#IT,Veneto
+Vicenza,45.547,11.547,107
+Verona,45.430,10.984,219
+Padova,45.408,11.886,204
+Mestre,45.492,12.245,148
+#JM,Kingston
+Kingston,17.997,-76.794,938
+#JM,Saint Catherine Parish
+Spanish Town,17.991,-76.957,145
+Portmore,17.950,-76.882,103
+#JO,Ajloun
+‘Ajlūn,32.333,35.753,126
+#JO,Amman
+Wādī as Sīr,31.954,35.818,181
+Amman,31.955,35.945,1276
+#JO,Irbid
+Irbid,32.556,35.850,307
+#JO,Zarqa
+Zarqa,32.073,36.088,793
+Russeifa,32.018,36.046,268
+#JP,Aichi
+Toyota,35.083,137.150,362
+Toyokawa,34.817,137.400,121
+Toyohashi,34.767,137.383,378
+Seto,35.233,137.100,134
+Okazaki,34.950,137.167,352
+Nishio,34.867,137.050,103
+Nagoya,35.181,136.906,2191
+Kōnan,35.332,136.870,100
+Komaki,35.283,136.917,151
+Kasugai,35.248,136.972,299
+Kariya,34.983,136.983,139
+Inazawa,35.250,136.783,102
+Ichinomiya,35.300,136.800,280
+Handa,34.883,136.933,116
+Anjō,34.958,137.081,178
+#JP,Akita
+Akita,39.717,140.117,320
+#JP,Aomori
+Hirosaki,40.593,140.472,175
+Hachinohe,40.500,141.500,239
+Aomori,40.817,140.733,298
+#JP,Chiba
+Noda,35.949,139.868,121
+Nagareyama,35.856,139.903,156
+Matsudo,35.780,139.901,470
+Kisarazu,35.383,139.933,123
+Kashiwa,35.862,139.977,340
+Sakura,35.717,140.233,183
+Narita,35.783,140.317,101
+Ichihara,35.517,140.083,284
+Chiba,35.600,140.117,920
+Abiko,35.867,140.017,132
+#JP,Ehime
+Niihama,33.960,133.305,123
+Matsuyama,33.839,132.766,443
+#JP,Fukui
+Fukui-shi,36.064,136.223,249
+#JP,Fukuoka
+Ōmuta,33.033,130.450,132
+Kurume,33.317,130.517,238
+Kitakyushu,33.852,130.850,998
+Fukuoka,33.600,130.417,1392
+Chikushino-shi,33.496,130.516,100
+#JP,Fukushima
+Kōriyama,37.400,140.383,341
+Iwaki,37.050,140.883,357
+Fukushima,37.750,140.467,294
+#JP,Gifu
+Tajimi,35.317,137.133,108
+Ōgaki,35.350,136.617,151
+Kakamigahara,35.417,136.867,132
+Gifu-shi,35.423,136.760,398
+#JP,Gunma
+Takasaki,36.333,139.017,241
+Ōta,36.300,139.367,152
+Maebashi,36.400,139.083,283
+Kiryū,36.400,139.333,110
+Isesaki,36.317,139.200,131
+#JP,Hiroshima
+Kure,34.232,132.567,197
+Hiroshima,34.400,132.450,1144
+Fukuyama,34.483,133.367,383
+#JP,Hokkaido
+Tomakomai,42.637,141.603,175
+Sapporo,43.067,141.350,1883
+Otaru,43.189,141.002,144
+Obihiro,42.917,143.204,174
+Kushiro,42.975,144.375,184
+Kitami,43.803,143.891,113
+Hakodate,41.776,140.737,276
+Ebetsu,43.108,141.551,134
+Asahikawa,43.771,142.365,357
+#JP,Hyōgo
+Akashi,34.655,135.007,297
+Takarazuka,34.799,135.357,220
+Sandachō,34.884,135.227,133
+Nishinomiya-hama,34.716,135.332,469
+Kobe,34.691,135.183,1528
+Kawanishi,34.817,135.417,161
+Kakogawachō-honmachi,34.769,134.829,272
+Itami,34.784,135.401,194
+Himeji,34.817,134.700,481
+Amagasaki,34.717,135.417,442
+#JP,Ibaraki
+Tsukuba,36.200,140.100,176
+Mito,36.350,140.450,247
+Katsuta,36.383,140.533,156
+Hitachi,36.600,140.650,186
+Hitachi-Naka,36.397,140.535,157
+#JP,Ishikawa
+Komatsu,36.403,136.451,109
+Kanazawa,36.600,136.617,459
+#JP,Iwate
+Morioka,39.700,141.150,295
+#JP,Kagawa
+Takamatsu,34.333,134.050,334
+#JP,Kagoshima
+Kagoshima,31.567,130.550,555
+#JP,Kanagawa
+Atsugi,35.443,139.369,229
+Zama,35.488,139.391,135
+Yokosuka,35.284,139.667,429
+Yokohama,35.433,139.650,3574
+Odawara,35.256,139.160,203
+Minamirinkan,35.495,139.443,224
+Kawasaki,35.521,139.717,1307
+Kamakura,35.309,139.550,166
+Isehara,35.399,139.310,103
+Hiratsuka,35.328,139.337,259
+Hadano,35.371,139.224,174
+Fujisawa,35.349,139.477,395
+Chigasaki,35.336,139.404,232
+#JP,Kochi
+Kochi,33.550,133.533,336
+#JP,Kumamoto
+Honmachi,32.504,130.600,104
+Kumamoto,32.806,130.692,680
+#JP,Kyoto
+Uji,34.890,135.803,193
+Kyoto,35.021,135.754,1460
+#JP,Mie
+Yokkaichi,34.967,136.617,296
+Tsu,34.733,136.517,163
+Suzuka,34.883,136.583,191
+Kuwana,35.052,136.670,140
+#JP,Miyagi
+Sendai,38.267,140.867,1063
+Ishinomaki,38.417,141.300,117
+#JP,Miyazaki
+Nobeoka,32.583,131.667,122
+Miyazaki,31.917,131.417,311
+Miyakonojō,31.733,131.067,131
+#JP,Nagano
+Ueda,36.403,138.282,127
+Nagano,36.650,138.183,360
+Matsumoto,36.233,137.967,211
+Iida,35.520,137.821,107
+#JP,Nagasaki
+Sasebo,33.168,129.725,237
+Nagasaki,32.750,129.883,410
+#JP,Nara
+Nara-shi,34.685,135.805,367
+Kashihara-shi,34.509,135.793,125
+Ikoma,34.683,135.700,118
+#JP,Niigata
+Niigata,37.886,139.006,505
+Nagaoka,37.450,138.850,195
+Jōetsu,37.148,138.236,204
+#JP,Oita
+Ōita,33.233,131.600,449
+Beppu,33.279,131.498,125
+#JP,Okayama
+Okayama,34.650,133.933,640
+Kurashiki,34.583,133.767,438
+#JP,Okinawa
+Naha,26.217,127.683,301
+Okinawa,26.336,127.801,125
+#JP,Osaka
+Yao,34.617,135.600,273
+Toyonaka,34.782,135.469,384
+Tondabayashichō,34.501,135.602,133
+Takatsuki,34.848,135.617,354
+Suita,34.761,135.516,352
+Sakai,34.583,135.467,782
+Osaka,34.694,135.502,2592
+Moriguchi,34.733,135.567,148
+Mino,34.827,135.471,129
+Matsubara,34.567,135.550,131
+Kishiwada,34.467,135.367,206
+Kadoma,34.738,135.574,132
+Izumisano,34.417,135.317,101
+Izumi,34.483,135.433,189
+Ibaraki,34.816,135.568,274
+Hirakata,34.814,135.649,406
+Daitōchō,34.714,135.620,130
+Neyagawa,34.766,135.628,239
+#JP,Saga
+Saga,33.233,130.300,165
+#JP,Saitama
+Yono,35.883,139.633,1078
+Tokorozawa,35.799,139.469,339
+Sōka,35.836,139.800,231
+Kumagaya,36.135,139.390,156
+Koshigaya,35.890,139.789,317
+Kawaguchi,35.805,139.711,469
+Kawagoe,35.909,139.485,338
+Kasukabe,35.983,139.750,207
+Iwatsuki,35.965,139.696,109
+Fukayachō,36.200,139.283,107
+Ageoshimo,35.971,139.614,219
+Sayama,35.853,139.412,161
+Asaka,35.805,139.602,128
+Shimotoda,35.815,139.685,119
+Saitama,35.908,139.657,1193
+#JP,Shiga
+Ōtsu,35.000,135.867,298
+Kusatsu,35.017,135.967,128
+Hikone,35.250,136.250,111
+#JP,Shimane
+Matsue,35.483,133.050,157
+#JP,Shizuoka
+Yaizu,34.869,138.320,121
+Shizuoka,34.983,138.383,702
+Numazu,35.100,138.867,204
+Mishima,35.117,138.917,113
+Hamamatsu,34.700,137.733,605
+Fujinomiya,35.217,138.617,122
+Fujieda,34.867,138.267,133
+Fuji,35.167,138.683,240
+#JP,Tochigi
+Utsunomiya,36.567,139.883,450
+Oyama,36.300,139.800,160
+Ashikaga,36.333,139.450,160
+#JP,Tokushima
+Tokushima,34.067,134.567,267
+#JP,Tokyo
+Urayasu,35.671,139.889,144
+Tokyo,35.690,139.692,8337
+Nishi-Tokyo-shi,35.725,139.538,195
+Ōme,35.784,139.243,149
+Musashino,35.706,139.559,137
+Machida,35.540,139.451,400
+Kokubunji,35.702,139.476,119
+Hino,35.673,139.400,172
+Hachiōji,35.656,139.324,579
+Chōfu,35.659,139.548,213
+Higashimurayama,35.755,139.469,151
+#JP,Tottori
+Yonago,35.433,133.333,141
+Tottori,35.500,134.233,154
+#JP,Toyama
+Toyama,36.700,137.217,326
+Takaoka,36.750,137.017,170
+#JP,Wakayama
+Minato,34.215,135.150,375
+Wakayama,34.233,135.167,351
+#JP,Yamagata
+Tsuruoka,38.722,139.822,100
+Sakata,38.917,139.855,100
+Yamagata,38.233,140.367,255
+#JP,Yamaguchi
+Yamaguchi,34.183,131.467,146
+Ube,33.943,131.251,174
+Tokuyama,34.050,131.817,101
+Shimonoseki,33.950,130.950,246
+Iwakuni,34.163,132.220,104
+Hōfu,34.050,131.567,117
+#JP,Yamanashi
+Kōfu,35.667,138.567,190
+#KE,Kilifi County
+Malindi,-3.218,40.117,118
+#KE,Kisumu County
+Kisumu,-0.102,34.762,216
+#KE,Mombasa County
+Mombasa,-4.055,39.664,800
+#KE,Nairobi County
+Thika,-1.033,37.069,200
+Nairobi,-1.283,36.817,2751
+#KE,Nakuru County
+Nakuru,-0.307,36.072,260
+#KE,Uasin Gishu County
+Eldoret,0.520,35.270,218
+#KG,Bishkek
+Bishkek,42.870,74.590,900
+#KG,Osh Region
+Osh,40.528,72.799,200
+#KH,Battambang
+Battambang,13.103,103.198,150
+#KH,Phnom Penh
+Phnom Penh,11.562,104.916,1574
+#KH,Preah Sihanouk
+Sihanoukville,10.609,103.530,157
+#KH,Siem Reap
+Siem Reap,13.362,103.861,139
+#KH,Takeo
+Takeo,10.991,104.785,844
+#KP,Chagang
+Manp’o,41.155,126.289,117
+Kanggye,40.969,126.585,210
+#KP,Kangwŏn-do
+Wŏnsan,39.153,127.444,329
+#KP,North Hamgyong
+Chongjin,41.796,129.776,327
+#KP,North Hwanghae
+Songnim,38.754,125.645,152
+Sariwŏn,38.507,125.756,310
+#KP,P'yŏngan-bukto
+Sinŭiju,40.101,124.398,288
+#KP,Pyongyang
+Pyongyang,39.034,125.754,3222
+#KP,South Hamgyong
+Hŭngnam,39.832,127.619,346
+Hamhŭng,39.918,127.536,559
+#KP,South Hwanghae
+Kaesŏng,37.971,126.554,338
+Haeju,38.041,125.715,222
+#KP,South Pyongan
+Sunch’ŏn,39.432,125.933,437
+P’yŏngsŏng,39.246,125.872,100
+Namp’o,38.737,125.408,455
+#KP,Yanggang-do
+Hyesan,41.402,128.178,193
+#KR,Busan
+Busan,35.102,129.030,3679
+#KR,Chungcheongnam-do
+Cheonan,36.806,127.152,365
+#KR,Daegu
+Daegu,35.870,128.591,2567
+#KR,Daejeon
+Daejeon,36.349,127.385,1475
+#KR,Gangwon-do
+Wŏnju,37.351,127.945,243
+Gangneung,37.753,128.872,181
+Chuncheon,37.875,127.734,210
+Tonghae,37.544,129.107,101
+#KR,Gwangju
+Masan,35.127,126.831,434
+Gwangju,35.155,126.916,1417
+#KR,Gyeonggi-do
+Yangju,37.833,127.062,180
+Uijeongbu-si,37.742,127.047,479
+Suwon,37.291,127.009,1243
+Bucheon-si,37.499,126.783,851
+Osan,37.152,127.071,159
+Guri-si,37.599,127.139,195
+Goyang-si,37.656,126.835,1073
+Icheon-si,37.279,127.442,196
+Hwaseong-si,37.207,126.817,476
+Anyang-si,37.392,126.927,634
+Ansan-si,37.324,126.822,651
+Seongnam-si,37.439,127.138,1032
+Hanam,37.540,127.206,135
+Hwado,37.653,127.308,106
+Kwangmyŏng,37.477,126.866,358
+#KR,Gyeongsangbuk-do
+Pohang,36.029,129.365,500
+Gyeongsan-si,35.823,128.738,130
+Gyeongju,35.843,129.212,155
+Gumi,36.114,128.336,291
+Gimcheon,36.122,128.120,150
+Andong,36.566,128.723,129
+#KR,Gyeongsangnam-do
+Kimhae,35.234,128.881,356
+Chinju,35.193,128.085,307
+Changwon,35.228,128.681,550
+#KR,Incheon
+Incheon,37.456,126.705,2628
+#KR,Jeju-do
+Jeju City,33.510,126.522,408
+Seogwipo,33.253,126.562,156
+#KR,Jeollabuk-do
+Gunsan,35.979,126.711,243
+Iksan,35.944,126.954,284
+Jeonju,35.822,127.149,711
+Jeongeup,35.600,126.917,140
+#KR,Jeollanam-do
+Suncheon,34.950,127.488,231
+Mokpo,34.813,126.392,268
+Yeosu,34.761,127.662,296
+#KR,North Chungcheong
+Cheongju-si,36.637,127.490,635
+#KR,Sejong-si
+Sejong,36.592,127.292,230
+#KR,Seoul
+Seoul,37.566,126.978,10349
+#KR,Ulsan
+Ulsan,35.537,129.317,963
+#KW,Al Aḩmadī
+Al Aḩmadī,29.077,48.084,637
+#KW,Hawalli
+Ḩawallī,29.333,48.029,164
+#KW,Mubārak al Kabīr
+Şabāḩ as Sālim,29.257,48.057,139
+#KZ,Aktobe
+Aktobe,50.280,57.207,262
+#KZ,Almaty
+Almaty,43.257,76.929,2001
+#KZ,Almaty Region
+Taldykorgan,45.016,78.374,117
+#KZ,Aqmola
+Kokshetau,53.283,69.400,124
+#KZ,Astana
+Nur-Sultan,51.180,71.446,346
+#KZ,Atyrau Oblisi
+Atyrau,47.117,51.883,180
+#KZ,East Kazakhstan
+Semey,50.427,80.267,293
+Ust-Kamenogorsk,49.971,82.606,319
+#KZ,Karaganda
+Karagandy,49.802,73.102,452
+Zhezqazghan,47.783,67.767,104
+Temirtau,50.055,72.965,171
+#KZ,Kostanay
+Rudnyy,52.973,63.117,124
+Kostanay,53.214,63.625,210
+#KZ,Kyzylorda
+Kyzylorda,44.853,65.509,300
+#KZ,Mangystau
+Zhanaozen,43.341,52.862,104
+Aktau,43.650,51.167,147
+#KZ,North Kazakhstan
+Petropavl,54.867,69.150,201
+#KZ,Pavlodar Region
+Pavlodar,52.283,76.967,329
+Ekibastuz,51.724,75.323,121
+#KZ,Shymkent
+Shymkent,42.300,69.600,414
+#KZ,West Kazakhstan
+Oral,51.233,51.367,200
+#KZ,Zhambyl
+Taraz,42.900,71.367,358
+#LA,Vientiane Prefecture
+Vientiane,17.967,102.600,197
+#LB,Beirut
+Beirut,33.893,35.502,1916
+#LB,Nabatieh
+Nabatîyé et Tahta,33.379,35.484,120
+#LB,North Lebanon
+Tripoli,34.434,35.844,229
+#LB,South Governorate
+Tyre,33.273,35.194,135
+Sidon,33.558,35.371,164
+#LK,Central Province
+Kandy,7.291,80.634,112
+#LK,Eastern Province
+Trincomalee,8.578,81.229,108
+Kalmunai,7.409,81.835,100
+#LK,Northern Province
+Jaffna,9.668,80.007,169
+#LK,Western Province
+Pita Kotte,6.891,79.901,118
+Negombo,7.208,79.836,137
+Dehiwala-Mount Lavinia,6.840,79.871,220
+Moratuwa,6.773,79.882,185
+Sri Jayewardenepura Kotte,6.883,79.907,116
+Colombo,6.935,79.849,648
+#LR,Montserrado County
+Monrovia,6.301,-10.797,940
+#LS,Maseru District
+Maseru,-29.317,27.483,118
+#LT,Kaunas
+Kaunas,54.903,23.910,375
+#LT,Klaipėda County
+Klaipėda,55.707,21.139,192
+#LT,Panevėžys
+Panevėžys,55.733,24.350,117
+#LT,Siauliai
+Šiauliai,55.933,23.317,131
+#LT,Vilnius
+Vilnius,54.689,25.280,542
+#LV,
+Daugavpils,55.883,26.533,112
+#LV,Riga
+Riga,56.946,24.106,743
+#LY,Al Butnan
+Tobruk,32.090,23.954,121
+#LY,Al Marqab
+Tarhuna,32.435,13.633,211
+Al Khums,32.649,14.262,202
+#LY,Al Wahat
+Ajdabiya,30.755,20.226,134
+#LY,An Nuqat al Khams
+Al Ajaylat,32.757,12.376,131
+#LY,Az Zawiyah
+Şabrātah,32.793,12.488,102
+Zawiya,32.752,12.728,186
+Az Zāwīyah,32.757,12.728,200
+#LY,Banghazi
+Benghazi,32.115,20.069,651
+#LY,Misratah
+Zliten,32.467,14.569,110
+Mişrātah,32.375,15.093,386
+#LY,Sabha District
+Sabhā,27.038,14.428,130
+Al Jadīd,27.050,14.400,126
+#LY,Surt
+Sirte,31.209,16.589,128
+#LY,Tripoli
+Tripoli,32.887,13.187,1151
+Tagiura,32.882,13.351,100
+#MA,Beni Mellal-Khenifra
+Khouribga,32.881,-6.906,168
+Beni Mellal,32.337,-6.350,166
+#MA,Casablanca-Settat
+Settat,33.001,-7.617,119
+Mohammedia,33.686,-7.383,188
+El Jadid,33.257,-8.509,148
+Casablanca,33.588,-7.611,3145
+#MA,Fes-Meknes
+Taza,34.210,-4.010,142
+Meknès,33.894,-5.547,546
+Fès,34.033,-5.000,965
+#MA,Marrakesh-Safi
+Safi,32.299,-9.237,288
+Marrakesh,31.634,-8.000,839
+#MA,Oriental
+Oujda-Angad,34.681,-1.909,405
+Nador,35.168,-2.934,129
+#MA,Rabat-Salé-Kénitra
+Temara,33.929,-6.907,314
+Sale,34.053,-6.798,903
+Rabat,34.013,-6.833,1656
+Kenitra,34.261,-6.580,367
+Khemisset,33.824,-6.066,107
+Salé Al Jadida,33.997,-6.740,200
+#MA,Souss-Massa
+Agadir,30.420,-9.598,698
+#MA,Tanger-Tetouan-Al Hoceima
+Tétouan,35.578,-5.368,326
+Tangier,35.767,-5.800,688
+Larache,35.193,-6.156,109
+Ksar El Kebir,35.000,-5.904,109
+Al Hoceïma,35.252,-3.937,396
+#MD,Bender Municipality
+Bender,46.832,29.478,110
+#MD,Bălţi
+Bălţi,47.763,27.929,125
+#MD,Chișinău Municipality
+Chisinau,47.006,28.858,636
+#MD,Transnistria
+Tiraspol,46.843,29.629,157
+#ME,Podgorica
+Podgorica,42.441,19.264,136
+#MG,Analamanga
+Antananarivo,-18.914,47.536,1391
+#MG,Atsimo-Andrefana
+Toliara,-23.350,43.667,115
+#MG,Atsinanana
+Toamasina,-18.149,49.402,206
+#MG,Boeny
+Mahajanga,-15.717,46.317,155
+#MG,Upper Matsiatra
+Fianarantsoa,-21.453,47.086,167
+#MG,Vakinankaratra
+Antsirabe,-19.866,47.033,186
+#MK,Grad Skopje
+Skopje,41.996,21.431,475
+#ML,Bamako
+Bamako,12.650,-8.000,1297
+#ML,Mopti
+Mopti,14.484,-4.183,108
+#ML,Sikasso
+Sikasso,11.318,-5.667,145
+#MM,Ayeyarwady
+Hinthada,17.649,95.457,135
+Pathein,16.779,94.732,237
+#MM,Bago Region
+Taungoo,18.943,96.434,107
+Pyay,18.825,95.222,135
+Bago,17.335,96.481,244
+#MM,Kayin State
+Kyain Seikgyi Township,15.823,98.253,246
+#MM,Magway
+Yenangyaung,20.465,94.871,111
+Pakokku,21.335,95.084,127
+#MM,Mandalay Region
+Myingyan,21.460,95.388,142
+Meiktila,20.878,95.858,177
+Pyin Oo Lwin,22.035,96.457,117
+Mandalay,21.975,96.084,1208
+#MM,Mon
+Thaton,16.919,97.370,124
+Mawlamyine,16.491,97.628,439
+#MM,Nay Pyi Taw
+Nay Pyi Taw,19.745,96.130,925
+#MM,Rakhine
+Sittwe,20.146,92.898,178
+#MM,Sagaing Region
+Monywa,22.109,95.136,182
+#MM,Shan State
+Taunggyi,20.789,97.038,160
+Lashio,22.936,97.750,131
+#MM,Tanintharyi Region
+Dawei,14.082,98.192,137
+Myeik,12.440,98.600,173
+#MM,Yangon
+Yangon,16.805,96.156,4478
+#MN,Ulaanbaatar
+Ulan Bator,47.908,106.883,845
+#MO,
+Macau,22.201,113.546,520
+#MR,
+Nouakchott,18.086,-15.979,661
+#MU,Plaines Wilhems
+Vacoas,-20.298,57.478,110
+Beau Bassin-Rose Hill,-20.233,57.466,111
+#MU,Port Louis
+Port Louis,-20.162,57.499,155
+#MV,Kaafu Atoll
+Male,4.175,73.509,104
+#MW,Central Region
+Lilongwe,-13.967,33.787,647
+#MW,Northern Region
+Mzuzu,-11.466,34.021,175
+#MW,Southern Region
+Blantyre,-15.785,35.009,585
+#MX,Aguascalientes
+Aguascalientes,21.882,-102.283,722
+#MX,Baja California
+Tijuana,32.503,-117.004,1301
+Mexicali,32.628,-115.454,690
+Ensenada,31.871,-116.601,280
+#MX,Baja California Sur
+La Paz,24.144,-110.300,215
+#MX,Campeche
+Ciudad del Carmen,18.646,-91.830,169
+Campeche,19.844,-90.526,220
+#MX,Chiapas
+Tuxtla,16.760,-93.113,537
+Tapachula,14.904,-92.257,203
+San Cristóbal de las Casas,16.732,-92.641,158
+#MX,Chihuahua
+Parral,26.930,-105.666,105
+Cuauhtémoc,28.409,-106.863,114
+Juárez,31.720,-106.461,1321
+Ciudad Delicias,28.190,-105.470,118
+Chihuahua,28.635,-106.089,809
+#MX,Coahuila
+Torreón,25.544,-103.419,609
+Saltillo,25.423,-101.005,710
+Piedras Negras,28.700,-100.524,150
+Monclova,26.907,-101.421,215
+Ciudad Acuña,29.323,-100.952,134
+#MX,Colima
+Ciudad de Villa de Álvarez,19.267,-103.738,118
+Manzanillo,19.117,-104.342,130
+Colima,19.250,-103.727,137
+#MX,Durango
+Gómez Palacio,25.570,-103.496,257
+Victoria de Durango,24.020,-104.658,519
+#MX,Guanajuato
+Salamanca,20.572,-101.192,160
+León de los Aldama,21.129,-101.674,1239
+Irapuato,20.677,-101.356,381
+Celaya,20.524,-100.816,340
+#MX,Guerrero
+Iguala de la Independencia,18.345,-99.541,118
+Chilpancingo,17.551,-99.506,187
+Acapulco de Juárez,16.849,-99.909,673
+#MX,Hidalgo
+Tulancingo,20.084,-98.363,102
+Pachuca de Soto,20.117,-98.733,257
+#MX,Jalisco
+Zapopan,20.724,-103.385,1142
+Tonalá,20.624,-103.234,409
+Tlaquepaque,20.641,-103.293,576
+Puerto Vallarta,20.617,-105.230,203
+Guadalajara,20.667,-103.392,1495
+#MX,Mexico City
+Xochimilco,19.255,-99.104,408
+Gustavo Adolfo Madero,19.494,-99.111,1186
+Tlalpan,19.295,-99.162,575
+Tláhuac,19.287,-99.005,305
+Magdalena Contreras,19.332,-99.211,238
+Iztapalapa,19.355,-99.062,1816
+Iztacalco,19.395,-99.098,384
+Delegación Cuajimalpa de Morelos,19.369,-99.291,160
+Coyoacán,19.347,-99.162,620
+Mexico City,19.428,-99.128,12294
+Azcapotzalco,19.487,-99.186,415
+Benito Juarez,19.398,-99.158,355
+Miguel Hidalgo,19.434,-99.200,373
+Cuauhtémoc,19.445,-99.146,532
+#MX,Michoacán
+Zamora,19.985,-102.284,142
+Uruapan,19.411,-102.056,264
+Morelia,19.701,-101.184,598
+#MX,Morelos
+Jiutepec,18.881,-99.178,162
+Cuernavaca,18.926,-99.231,339
+Cuautla,18.811,-98.935,154
+#MX,México
+Xico,19.270,-98.951,356
+Toluca,19.288,-99.653,489
+Tlalnepantla,19.540,-99.195,653
+Texcoco de Mora,19.512,-98.883,105
+Cuautitlán Izcalli,19.644,-99.216,485
+Santa María Chimalhuacán,19.422,-98.950,612
+San Pablo de las Salinas,19.667,-99.095,156
+Nicolás Romero,19.642,-99.307,282
+Naucalpan de Juárez,19.479,-99.240,792
+Ixtapaluca,19.316,-98.883,322
+Ecatepec de Morelos,19.605,-99.061,1655
+Cuautitlán,19.671,-99.180,108
+Coacalco,19.629,-99.107,278
+Ciudad Nezahualcoyotl,19.401,-99.015,1105
+Chicoloapan,19.417,-98.902,173
+Chalco,19.262,-98.898,169
+Ciudad López Mateos,19.558,-99.257,489
+Tepexpan,19.614,-98.936,103
+Huixquilucan,19.360,-99.350,125
+Ojo de Agua,19.680,-99.010,242
+Buenavista,19.608,-99.169,206
+#MX,Nayarit
+Tepic,21.510,-104.896,333
+#MX,Nuevo León
+Santa Catarina,25.673,-100.458,268
+San Nicolás de los Garza,25.742,-100.302,443
+Monterrey,25.675,-100.318,1136
+Ciudad Benito Juárez,25.647,-100.096,152
+Guadalupe,25.677,-100.256,674
+Ciudad General Escobedo,25.797,-100.318,352
+San Pedro Garza García,25.660,-100.407,123
+Ciudad Apodaca,25.782,-100.188,467
+San Pedro Garza Garcia,25.657,-100.403,122
+#MX,Oaxaca
+Tuxtepec,18.088,-96.125,102
+Oaxaca,17.065,-96.724,255
+#MX,Puebla
+Tehuacán,18.464,-97.397,249
+Puebla,19.038,-98.203,1434
+#MX,Querétaro
+San Juan del Río,20.389,-99.996,139
+Santiago de Querétaro,20.588,-100.388,626
+#MX,Quintana Roo
+Playa del Carmen,20.627,-87.080,150
+Chetumal,18.514,-88.304,151
+Cancún,21.174,-86.847,628
+#MX,San Luis Potosí
+Ciudad Valles,21.996,-99.011,125
+Soledad de Graciano Sánchez,22.189,-100.938,255
+San Luis Potosí,22.150,-100.979,723
+#MX,Sinaloa
+Mazatlán,23.233,-106.406,382
+Los Mochis,25.793,-108.998,257
+Culiacán,24.790,-107.388,676
+#MX,Sonora
+San Luis Río Colorado,32.456,-114.772,158
+Navojoa,27.070,-109.444,114
+Nogales,31.309,-110.942,213
+Hermosillo,29.103,-110.977,715
+Heroica Guaymas,27.919,-110.898,113
+Ciudad Obregón,27.486,-109.941,299
+#MX,Tabasco
+Villahermosa,17.987,-92.930,354
+#MX,Tamaulipas
+Tampico,22.285,-97.878,309
+Reynosa,26.081,-98.288,589
+Nuevo Laredo,27.476,-99.516,374
+Miramar,22.361,-97.900,119
+Heroica Matamoros,25.880,-97.504,450
+Ciudad Victoria,23.742,-99.146,305
+Ciudad Madero,22.272,-97.836,197
+#MX,Veracruz
+Veracruz,19.181,-96.143,428
+Poza Rica de Hidalgo,20.533,-97.459,185
+Orizaba,18.852,-97.100,121
+Minatitlán,18.000,-94.557,112
+Xalapa de Enríquez,19.531,-96.916,425
+Córdoba,18.884,-96.926,141
+Coatzacoalcos,18.149,-94.445,236
+#MX,Yucatán
+Mérida,20.975,-89.617,778
+#MX,Zacatecas
+Zacatecas,22.768,-102.581,129
+Guadalupe,22.748,-102.519,125
+Fresnillo,23.181,-102.871,121
+#MY,Johor
+Batu Pahat,1.855,102.933,156
+Kampung Pasir Gudang Baru,1.473,103.878,146
+Johor Bahru,1.466,103.758,802
+Kluang,2.030,103.317,170
+Muar,2.044,102.569,128
+#MY,Kedah
+Kulim,5.365,100.562,171
+Sungai Petani,5.647,100.488,229
+Alor Setar,6.121,100.360,217
+#MY,Kelantan
+Kota Bharu,6.124,102.243,1460
+#MY,Kuala Lumpur
+Kuala Lumpur,3.141,101.687,1454
+#MY,Melaka
+Malacca,2.196,102.240,181
+#MY,Negeri Sembilan
+Seremban,2.730,101.938,373
+#MY,Pahang
+Kuantan,3.808,103.326,366
+#MY,Penang
+Butterworth,5.399,100.364,108
+Bukit Mertajam,5.363,100.467,212
+Tasek Glugor,5.480,100.498,136
+George Town,5.411,100.335,300
+Kampung Sungai Ara,5.327,100.273,141
+#MY,Perak
+Taiping,4.850,100.733,218
+Ipoh,4.584,101.083,673
+#MY,Sabah
+Kota Kinabalu,5.975,116.072,457
+Lahad Datu,5.023,118.329,106
+Sandakan,5.840,118.118,392
+Tawau,4.245,117.891,306
+#MY,Sarawak
+Kuching,1.550,110.333,570
+Sibu,2.300,111.817,198
+Bintulu,3.167,113.033,152
+Miri,4.399,113.992,228
+#MY,Selangor
+Shah Alam,3.085,101.533,482
+Klang,3.037,101.443,880
+Sepang,2.693,101.750,212
+Rawang,3.321,101.577,120
+Petaling Jaya,3.107,101.607,521
+Ampang,3.150,101.767,126
+Kampung Baru Subang,3.150,101.533,834
+#MY,Terengganu
+Kuala Terengganu,5.330,103.141,285
+#MZ,Cabo Delgado Province
+Pemba,-12.974,40.518,109
+#MZ,Gaza Province
+Xai-Xai,-25.052,33.644,127
+#MZ,Inhambane Province
+Maxixe,-23.860,35.347,120
+#MZ,Manica
+Chimoio,-19.116,33.483,257
+#MZ,Maputo City
+Maputo,-25.966,32.583,1192
+#MZ,Maputo Province
+Ressano Garcia,-25.443,31.995,110
+Matola,-25.962,32.459,675
+#MZ,Nampula
+Nampula,-15.116,39.267,389
+Nacala,-14.563,40.685,225
+#MZ,Niassa Province
+Mandimba,-14.352,35.651,119
+Lichinga,-13.313,35.241,110
+#MZ,Sofala
+Beira,-19.844,34.839,531
+#MZ,Tete
+Tete,-16.156,33.587,129
+#MZ,Zambezia Province
+Quelimane,-17.879,36.888,189
+#NA,Khomas Region
+Windhoek,-22.559,17.083,268
+#NE,Agadez
+Agadez,16.973,7.991,124
+#NE,Maradi Region
+Maradi,13.500,7.102,163
+#NE,Niamey
+Niamey,13.514,2.110,774
+#NE,Zinder Region
+Zinder,13.807,8.988,191
+#NG,Abia State
+Umuahia,5.525,7.495,265
+Amaigbo,5.789,7.838,127
+Aba,5.107,7.367,898
+#NG,Adamawa
+Mubi,10.269,13.267,226
+Jimeta,9.279,12.458,248
+#NG,Akwa Ibom State
+Uyo,5.051,7.934,437
+Ikot Ekpene,5.182,7.715,255
+Esuk Oron,4.803,8.253,112
+#NG,Anambra
+Onitsha,6.150,6.786,561
+Nnewi,6.020,6.917,194
+Nkpor,6.150,6.830,104
+Awka,6.213,7.072,168
+Atani,6.013,6.748,230
+#NG,Bauchi
+Bauchi,10.310,9.844,316
+Azare,11.675,10.191,106
+#NG,Benue State
+Makurdi,7.734,8.521,293
+#NG,Borno State
+Maiduguri,11.847,13.157,1112
+Bama,11.521,13.690,118
+#NG,Cross River State
+Ugep,5.809,8.081,200
+Calabar,4.959,8.327,462
+#NG,Delta
+Warri,5.517,5.750,536
+Sapele,5.894,5.677,162
+#NG,Ebonyi State
+Abakaliki,6.325,8.114,134
+#NG,Edo State
+Uromi,6.700,6.333,109
+Benin City,6.338,5.626,1125
+#NG,Ekiti State
+Ise-Ekiti,7.465,5.423,190
+Ikere-Ekiti,7.497,5.230,103
+Ijero-Ekiti,7.815,5.067,168
+Efon-Alaaye,7.656,4.922,279
+Ado-Ekiti,7.623,5.221,424
+#NG,Enugu State
+Nsukka,6.858,7.396,111
+Enugu,6.441,7.499,689
+#NG,FCT
+Abuja,9.058,7.495,590
+#NG,Gombe State
+Pindiga,9.984,10.952,106
+Gombe,10.290,11.167,250
+#NG,Imo State
+Owerri,5.484,7.033,215
+Okigwe,5.829,7.351,115
+#NG,Jigawa State
+Hadejia,12.453,10.041,111
+Chakwama,11.560,9.664,200
+#NG,Kaduna State
+Zaria,11.111,7.723,975
+Kaduna,10.526,7.439,1582
+#NG,Kano State
+Kano,12.000,8.517,3626
+#NG,Katsina State
+Katsina,12.991,7.602,432
+Funtua,11.524,7.312,137
+#NG,Kebbi
+Birnin Kebbi,12.454,4.197,108
+#NG,Kogi State
+Okene,7.551,6.236,479
+#NG,Kwara State
+Offa,8.149,4.721,114
+Lafiagi,8.853,5.416,103
+Ilorin,8.497,4.542,814
+#NG,Lagos
+Lekki,6.409,4.092,401
+Lagos,6.454,3.395,9000
+Ikeja,6.597,3.342,313
+Ebute Ikorodu,6.601,3.488,536
+#NG,Nasarawa State
+Lafia,8.494,8.515,127
+#NG,Niger State
+Suleja,9.181,7.179,162
+Minna,9.615,6.548,292
+Bida,9.080,6.010,172
+#NG,Ogun State
+Shagamu,6.848,3.646,215
+Ijebu-Ode,6.819,3.917,209
+Ijebu-Igbo,6.972,3.999,109
+Abeokuta,7.156,3.345,593
+#NG,Ondo State
+Owo,7.196,5.587,277
+Ondo,7.093,4.835,257
+Akure,7.253,5.193,421
+#NG,Osun State
+Osogbo,7.771,4.557,157
+Modakeke,7.383,4.260,120
+Iwo,7.635,4.182,250
+Inisa,7.849,4.330,164
+Ilobu,7.840,4.486,118
+Ilesa,7.628,4.742,278
+Ila Orangun,8.017,4.904,179
+Ikirun,7.913,4.667,134
+Ikire,7.370,4.186,222
+Gbongan,7.477,4.354,139
+Ejigbo,7.903,4.314,138
+#NG,Oyo State
+Saki,8.668,3.394,179
+Oyo,7.853,3.931,736
+Kisi,9.083,3.852,156
+Igboho,8.838,3.756,137
+Ibadan,7.378,3.906,3565
+#NG,Plateau State
+Jos,9.928,8.892,817
+#NG,Rivers State
+Port Harcourt,4.777,7.013,1149
+Okrika,4.742,7.084,133
+Buguma,4.736,6.862,135
+#NG,Sokoto
+Sokoto,13.063,5.243,564
+#NG,Taraba State
+Jalingo,8.894,11.360,118
+#NG,Yobe State
+Nguru,12.877,10.455,111
+Gashua,12.874,11.041,126
+#NG,Zamfara State
+Gusau,12.170,6.664,227
+#NI,Chinandega Department
+Chinandega,12.629,-87.131,126
+#NI,León Department
+León,12.438,-86.878,145
+#NI,Managua Department
+Managua,12.133,-86.250,973
+#NI,Masaya Department
+Masaya,11.974,-86.094,130
+#NI,Matagalpa Department
+Matagalpa,12.926,-85.917,109
+#NL,Flevoland
+Almere Stad,52.370,5.214,176
+#NL,Gelderland
+Nijmegen,51.843,5.853,159
+Arnhem,51.980,5.911,142
+Apeldoorn,52.210,5.969,137
+#NL,Groningen
+Groningen,53.219,6.567,181
+#NL,Limburg
+Maastricht,50.848,5.689,122
+#NL,North Brabant
+Tilburg,51.556,5.091,200
+'s-Hertogenbosch,51.699,5.304,135
+Eindhoven,51.441,5.478,210
+Breda,51.587,4.776,168
+#NL,North Holland
+Zaanstad,52.453,4.814,140
+Hoofddorp,52.303,4.689,133
+Haarlem,52.381,4.637,148
+Amsterdam,52.374,4.890,742
+#NL,Overijssel
+Zwolle,52.513,6.094,112
+Enschede,52.218,6.896,154
+#NL,South Holland
+Zoetermeer,52.057,4.493,116
+The Hague,52.077,4.299,474
+Rotterdam,51.922,4.479,598
+Leiden,52.158,4.493,120
+Dordrecht,51.810,4.674,119
+#NL,Utrecht
+Utrecht,52.091,5.122,291
+Amersfoort,52.155,5.388,140
+#NO,Oslo
+Oslo,59.913,10.746,580
+#NO,Rogaland
+Stavanger,58.970,5.733,122
+#NO,Trøndelag
+Trondheim,63.430,10.395,147
+#NO,Vestland
+Bergen,60.393,5.324,214
+#NP,Bagmati Province
+Patan,27.677,85.314,183
+Kathmandu,27.702,85.321,1442
+Bharatpur,27.677,84.436,107
+#NP,Gandaki Pradesh
+Pokhara,28.267,83.969,200
+#NP,Koshi
+Dharan,26.814,87.280,109
+Biratnagar,26.455,87.270,182
+#NP,Madhesh
+Birganj,27.017,84.881,133
+#NZ,Auckland
+Manukau City,-36.993,174.880,362
+Auckland,-36.849,174.763,418
+#NZ,Bay of Plenty
+Tauranga,-37.686,176.167,110
+#NZ,Canterbury
+Christchurch,-43.533,172.633,364
+#NZ,Otago
+Dunedin,-45.874,170.504,114
+#NZ,Waikato Region
+Hamilton,-37.783,175.283,153
+#NZ,Wellington Region
+Wellington,-41.287,174.776,382
+Lower Hutt,-41.217,174.917,101
+#OM,Ad Dhahirah
+‘Ibrī,23.226,56.516,102
+#OM,Al Batinah North
+Sohar,24.347,56.709,108
+As Suwayq,23.849,57.439,107
+#OM,Dhofar
+Şalālah,17.015,54.092,163
+#OM,Muscat
+Muscat,23.584,58.408,797
+Bawshar,23.578,58.400,159
+Seeb,23.670,58.189,238
+#PA,Panamá
+San Miguelito,9.050,-79.471,322
+Panamá,8.994,-79.520,408
+Juan Díaz,9.050,-79.450,101
+#PE,Ancash
+Chimbote,-9.085,-78.578,317
+#PE,Arequipa
+Arequipa,-16.399,-71.535,841
+#PE,Ayacucho
+Ayacucho,-13.159,-74.223,140
+#PE,Cajamarca Department
+Cajamarca,-7.164,-78.500,135
+#PE,Callao
+Callao,-12.057,-77.118,813
+#PE,Cuzco Department
+Cusco,-13.523,-71.967,312
+#PE,Huánuco Department
+Huánuco,-9.931,-76.242,148
+#PE,Ica
+Ica,-14.068,-75.729,247
+Chincha Alta,-13.410,-76.132,153
+#PE,Junin
+Huancayo,-12.065,-75.205,377
+#PE,La Libertad
+Trujillo,-8.116,-79.030,747
+#PE,Lambayeque
+Chiclayo,-6.771,-79.841,577
+#PE,Lima Province
+Lima,-12.043,-77.028,7737
+#PE,Loreto
+Iquitos,-3.749,-73.254,438
+#PE,Piura
+Sullana,-4.904,-80.685,161
+Piura,-5.194,-80.633,325
+#PE,Puno
+Puno,-15.842,-70.020,117
+Juliaca,-15.500,-70.133,246
+#PE,Tacna
+Tacna,-18.015,-70.254,280
+#PE,Tumbes
+Tumbes,-3.567,-80.452,109
+#PE,Ucayali
+Pucallpa,-8.379,-74.554,311
+#PG,National Capital
+Port Moresby,-9.477,147.151,284
+#PH,Autonomous Region in Muslim Mindanao
+Marawi City,8.003,124.284,144
+Jolo,6.052,121.002,101
+Cotabato,7.224,124.246,179
+Budta,7.204,124.440,1274
+#PH,Bicol Region
+Naga,13.619,123.181,175
+Legaspi,13.141,123.741,179
+#PH,Cagayan Valley
+Tuguegarao,17.616,121.723,115
+Santiago,16.688,121.549,108
+#PH,Calabarzon
+Taytay,14.559,121.133,231
+Silang,14.216,120.971,119
+Santa Rosa,14.312,121.111,217
+Santa Cruz,14.281,121.416,108
+San Pedro,14.360,121.047,270
+San Pablo,14.068,121.326,208
+San Mateo,14.698,121.124,134
+Pulong Santa Cruz,14.273,121.076,102
+Rodriguez,14.760,121.200,134
+Lucena,13.931,121.617,229
+Lipa City,13.941,121.163,212
+Imus,14.430,120.937,216
+Dasmariñas,14.329,120.937,442
+Cavite City,14.484,120.899,116
+Calamba,14.212,121.165,317
+Cainta,14.579,121.122,283
+Cabuyao,14.273,121.126,309
+Binangonan,14.465,121.193,219
+Biñan,14.343,121.081,300
+Batangas,13.757,121.058,237
+Bacoor,14.459,120.939,357
+Antipolo,14.626,121.123,550
+#PH,Caraga
+Libertad,8.944,125.502,250
+Butuan,8.949,125.544,310
+#PH,Central Luzon
+Tarlac City,15.480,120.598,184
+Santol,15.162,120.567,299
+San Jose del Monte,14.814,121.045,358
+San Fernando,15.034,120.684,251
+Olongapo,14.829,120.283,221
+Meycauayan,14.737,120.961,185
+Malolos,14.844,120.810,199
+Mabalacat City,15.223,120.571,188
+Hagonoy,14.834,120.733,124
+Guyong,14.836,120.978,155
+Cabanatuan City,15.486,120.966,220
+Bulaon,15.083,120.663,132
+Baliuag,14.955,120.897,136
+Angeles City,15.150,120.583,299
+#PH,Central Visayas
+Toledo,10.377,123.639,157
+Talisay,10.245,123.849,133
+Mandaue City,10.324,123.922,331
+Lapu-Lapu City,10.310,123.949,350
+Dumaguete,9.307,123.303,114
+Cebu City,10.317,123.891,799
+#PH,Cordillera
+Baguio,16.416,120.593,273
+#PH,Davao Region
+Magugpo Poblacion,7.447,125.805,233
+Mati,6.955,126.217,106
+Digos,6.750,125.357,116
+Davao,7.073,125.613,1213
+#PH,Eastern Visayas
+Tacloban,11.243,125.005,242
+Panalanoy,11.251,125.006,189
+Ormoc,11.006,124.608,191
+#PH,Ilocos
+Urdaneta,15.976,120.571,101
+Laoag,18.198,120.596,102
+Dagupan,16.043,120.333,171
+#PH,Mimaropa
+San Jose,12.353,121.068,119
+Puerto Princesa,9.739,118.735,223
+#PH,National Capital Region
+Tanza,14.675,120.939,106
+Taguig,14.524,121.079,644
+San Juan,14.600,121.033,121
+Quezon City,14.649,121.051,2762
+Pasay,14.537,121.001,417
+Navotas,14.667,120.950,249
+Manila,14.604,120.982,1600
+Mandaluyong City,14.583,121.041,306
+Makati City,14.550,121.033,510
+Las Piñas,14.451,120.983,590
+Caloocan City,14.650,120.968,1500
+Pasig City,14.587,121.061,617
+#PH,Northern Mindanao
+Mantampay,8.167,124.217,265
+Iligan,8.229,124.243,343
+Cagayan de Oro,8.482,124.647,445
+#PH,Soccsksargen
+Koronadal,6.503,124.847,126
+Iligan City,8.250,124.400,312
+General Santos,6.113,125.172,680
+Malingao,7.161,124.475,1122
+#PH,Western Visayas
+Roxas City,11.585,122.751,103
+Mansilingan,10.631,122.979,454
+Kabankalan,9.984,122.814,136
+Iloilo,10.697,122.564,388
+Cadiz,10.947,123.288,129
+Bago City,10.533,122.833,150
+Bacolod City,10.667,122.950,455
+#PH,Zamboanga Peninsula
+Zamboanga,6.910,122.074,458
+Pagadian,7.826,123.437,187
+Muricay,7.827,123.478,132
+#PK,Azad Kashmir
+New Mirpur,33.148,73.752,124
+Muzaffarabad,34.370,73.471,725
+Kotli,33.518,73.902,640
+Bhimbar,32.975,74.078,343
+#PK,Balochistan
+Quetta,30.184,67.001,734
+Khuzdar,27.812,66.611,141
+#PK,Islamabad
+Islamabad,33.721,73.043,602
+#PK,Khyber Pakhtunkhwa
+Tordher,33.990,72.286,150
+Peshawar,34.008,71.578,1219
+Mingora,34.779,72.363,280
+Mardan,34.198,72.050,300
+Kohat,33.582,71.449,151
+Dera Ismail Khan,31.831,70.902,102
+Battagram,34.677,73.023,700
+Abbottabad,34.146,73.212,120
+#PK,Punjab
+Wazirabad,32.443,74.120,102
+Vihari,30.044,72.356,113
+Sialkot,32.493,74.531,477
+Shekhupura,31.713,73.986,361
+Shahkot,31.571,73.485,200
+Sargodha,32.086,72.674,543
+Sahiwal,30.666,73.102,236
+Saddiqabad,28.309,70.127,190
+Rawalpindi,33.597,73.048,1743
+Rahim Yar Khan,28.420,70.303,789
+Pakpattan,30.343,73.389,127
+Okara,30.810,73.452,224
+Muzaffargarh,30.073,71.194,165
+Muridke,31.803,74.258,164
+Multan,30.197,71.478,1437
+Mandi Bahauddin,32.587,73.491,130
+Lahore,31.558,74.351,6311
+Kot Addu,30.469,70.967,104
+Khushab,32.297,72.353,103
+Khanpur,28.647,70.657,142
+Kasur,31.119,74.450,291
+Kamoke,31.975,74.223,200
+Kamalia,30.727,72.646,112
+Jhelum,32.934,73.731,145
+Jhang Sadr,31.270,72.317,341
+Jaranwala,31.333,73.419,120
+Hafizabad,32.071,73.688,154
+Gujrat,32.574,74.075,302
+Gujranwala,32.156,74.187,1384
+Gojra,31.149,72.683,140
+Faisalabad,31.416,73.090,2507
+Dera Ghazi Khan,30.046,70.640,236
+Chishtian,29.797,72.858,122
+Chiniot,31.721,72.978,202
+Chakwal,32.933,72.854,101
+Burewala,30.167,72.650,184
+Bahawalpur,29.398,71.675,553
+Bahawalnagar,29.998,73.253,127
+Ahmadpur East,29.143,71.258,117
+Bahawalnagar,30.551,73.391,127
+#PK,Sindh
+Khairpur Mir’s,27.529,68.759,125
+Tando Allahyar,25.460,68.717,127
+Tando Adam,25.768,68.662,126
+Sukkur,27.703,68.859,418
+Shikarpur,27.956,68.638,157
+Nawabshah,26.239,68.404,230
+Mirpur Khas,25.528,69.013,216
+Larkana,27.559,68.212,364
+Karachi,24.861,67.010,11624
+Jacobabad,28.282,68.438,171
+Hyderabad,25.392,68.374,1386
+Dadu,26.730,67.777,140
+#PL,Greater Poland
+Poznań,52.407,16.930,570
+Kalisz,51.761,18.091,109
+#PL,Kujawsko-Pomorskie
+Włocławek,52.648,19.068,120
+Toruń,53.014,18.598,209
+Bydgoszcz,53.123,18.008,366
+#PL,Lesser Poland
+Tarnów,50.014,20.987,118
+Kraków,50.061,19.937,755
+#PL,Lower Silesia
+Wrocław,51.100,17.033,635
+Wałbrzych,50.771,16.284,127
+Legnica,51.210,16.162,106
+#PL,Lublin
+Lublin,51.250,22.567,360
+#PL,Lubusz
+Zielona Góra,51.935,15.506,118
+Gorzów Wielkopolski,52.737,15.229,124
+#PL,Mazovia
+Wola,52.240,20.989,144
+Warsaw,52.230,21.012,1702
+Targówek,52.292,21.048,124
+Śródmieście,52.229,21.016,134
+Radom,51.403,21.147,227
+Mokotów,52.193,21.035,213
+Bielany,52.292,20.935,135
+Bemowo,52.255,20.908,102
+Płock,52.547,19.706,127
+Ursynów,52.151,21.050,148
+Praga Południe,52.244,21.085,188
+#PL,Opole Voivodeship
+Opole,50.672,17.925,128
+#PL,Podlasie
+Białystok,53.133,23.164,292
+#PL,Pomerania
+Gdynia,54.519,18.532,254
+Gdańsk,54.352,18.649,462
+#PL,Silesia
+Zabrze,50.325,18.786,192
+Tychy,50.137,18.966,130
+Sosnowiec,50.287,19.104,227
+Rybnik,50.097,18.542,143
+Ruda Śląska,50.258,18.856,146
+Katowice,50.258,19.028,317
+Gliwice,50.298,18.677,199
+Dąbrowa Górnicza,50.334,19.205,131
+Częstochowa,50.796,19.124,248
+Chorzów,50.306,18.974,113
+Bytom,50.348,18.933,189
+Bielsko-Biala,49.822,19.047,177
+#PL,Subcarpathia
+Rzeszów,50.041,21.999,158
+#PL,Warmia-Masuria
+Olsztyn,53.780,20.494,172
+Elbląg,54.152,19.409,128
+#PL,West Pomerania
+Szczecin,53.429,14.553,408
+Koszalin,54.194,16.172,107
+#PL,Łódź Voivodeship
+Łódź,51.771,19.474,769
+#PL,Świętokrzyskie
+Kielce,50.870,20.628,209
+#PR,Bayamón
+Bayamón,18.399,-66.156,203
+#PR,Carolina
+Carolina,18.381,-65.957,170
+#PR,Ponce
+Ponce,18.010,-66.624,153
+#PR,San Juan
+San Juan,18.466,-66.106,418
+#PS,Gaza Strip
+Rafaḩ,31.297,34.244,126
+Khān Yūnis,31.340,34.306,173
+Jabālyā,31.527,34.483,169
+Gaza,31.502,34.467,410
+#PS,West Bank
+Nablus,32.221,35.254,130
+Hebron,31.529,35.094,160
+#PT,Braga
+Braga,41.550,-8.420,121
+#PT,Coimbra
+Coimbra,40.206,-8.420,107
+#PT,Lisbon
+Queluz,38.757,-9.255,103
+Lisbon,38.717,-9.133,518
+Amadora,38.754,-9.231,179
+#PT,Madeira
+Funchal,32.666,-16.925,101
+#PT,Porto
+Porto,41.150,-8.611,250
+#PT,Setúbal
+Setúbal,38.524,-8.888,117
+#PY,Alto Paraná Department
+Ciudad del Este,-25.510,-54.611,321
+#PY,Asuncion
+Asunción,-25.286,-57.647,1482
+#PY,Central Department
+San Lorenzo,-25.340,-57.509,228
+Lambaré,-25.347,-57.606,126
+Fernando de la Mora,-25.339,-57.522,120
+Capiatá,-25.355,-57.445,199
+#QA,Baladiyat ad Dawhah
+Doha,25.285,51.531,345
+#QA,Baladiyat ar Rayyan
+Ar Rayyān,25.292,51.424,272
+#RE,Reunion
+Saint-Denis,-20.882,55.450,137
+#RO,Arad County
+Arad,46.183,21.317,169
+#RO,Arges
+Piteşti,44.850,24.867,168
+#RO,Bacău County
+Bacău,46.567,26.914,171
+#RO,Bihor County
+Oradea,47.046,21.918,207
+#RO,Botoșani County
+Botoşani,47.750,26.667,115
+#RO,Brașov County
+Braşov,45.649,25.606,276
+#RO,Brăila County
+Brăila,45.272,27.974,214
+#RO,Bucharest
+Bucharest,44.432,26.106,1877
+#RO,Buzău County
+Buzău,45.150,26.833,131
+#RO,Cluj County
+Cluj-Napoca,46.767,23.600,317
+#RO,Constanța County
+Constanţa,44.181,28.634,303
+#RO,Dolj
+Craiova,44.317,23.800,304
+#RO,Galați County
+Galaţi,45.437,28.050,294
+#RO,Iași County
+Iaşi,47.167,27.600,318
+#RO,Maramureş
+Baia Mare,47.657,23.568,137
+#RO,Mehedinți County
+Drobeta-Turnu Severin,44.627,22.653,102
+#RO,Mureș County
+Târgu-Mureş,46.542,24.557,147
+#RO,Neamț County
+Piatra Neamţ,46.917,26.333,103
+#RO,Prahova
+Ploieşti,44.950,26.017,229
+#RO,Satu Mare County
+Satu Mare,47.799,22.863,112
+#RO,Sibiu County
+Sibiu,45.800,24.150,152
+#RO,Suceava
+Suceava,47.633,26.250,106
+#RO,Timiș County
+Timişoara,45.754,21.226,315
+#RO,Vâlcea County
+Râmnicu Vâlcea,45.100,24.367,108
+#RS,Central Serbia
+Zemun,44.846,20.401,156
+Niš,43.325,21.903,250
+Kragujevac,44.017,20.917,147
+Čačak,43.891,20.350,117
+Belgrade,44.804,20.465,1274
+#RS,Vojvodina
+Subotica,46.100,19.667,100
+Novi Sad,45.252,19.837,215
+#RU,Adygeya Republic
+Maykop,44.608,40.106,144
+#RU,Altai Krai
+Rubtsovsk,51.515,81.206,161
+Biysk,52.536,85.207,215
+Barnaul,53.361,83.764,600
+#RU,Amur Oblast
+Blagoveshchensk,50.280,127.540,221
+#RU,Arkhangelskaya
+Severodvinsk,64.564,39.830,194
+Arkhangel’sk,64.540,40.543,356
+#RU,Astrakhan Oblast
+Astrakhan,46.350,48.041,503
+#RU,Bashkortostan Republic
+Ufa,54.743,55.968,1033
+Sterlitamak,53.625,55.950,267
+Salavat,53.384,55.908,160
+Oktyabr’skiy,54.481,53.471,108
+Neftekamsk,56.092,54.266,127
+#RU,Belgorod Oblast
+Staryy Oskol,51.297,37.842,227
+Belgorod,50.611,36.580,345
+#RU,Bryansk Oblast
+Bryansk,53.252,34.372,427
+#RU,Buryatiya Republic
+Ulan-Ude,51.827,107.606,360
+#RU,Chechnya
+Groznyy,43.312,45.689,226
+#RU,Chelyabinsk
+Zlatoust,55.171,59.651,191
+Magnitogorsk,53.419,59.047,413
+Miass,55.045,60.108,168
+Chelyabinsk,55.154,61.429,1063
+#RU,Chuvash Republic
+Novocheboksarsk,56.111,47.478,128
+Cheboksary,56.132,47.252,447
+#RU,Dagestan
+Makhachkala,42.976,47.502,498
+Khasavyurt,43.251,46.588,127
+Derbent,42.068,48.290,106
+#RU,Ingushetiya Republic
+Nazran’,43.226,44.773,164
+#RU,Irkutsk Oblast
+Ust’-Ilimsk,58.001,102.662,100
+Irkutsk,52.298,104.296,587
+Angarsk,52.537,103.886,243
+Bratsk,56.133,101.614,257
+#RU,Ivanovo Oblast
+Ivanovo,56.997,40.971,421
+#RU,Kabardino-Balkariya Republic
+Nal’chik,43.498,43.619,273
+#RU,Kaliningrad Oblast
+Kaliningrad,54.706,20.511,435
+#RU,Kalmykiya Republic
+Elista,46.308,44.256,107
+#RU,Kaluga Oblast
+Obninsk,55.097,36.610,107
+Kaluga,54.529,36.275,339
+#RU,Kamchatka
+Petropavlovsk-Kamchatsky,53.044,158.651,187
+#RU,Karachayevo-Cherkesiya Republic
+Cherkessk,44.223,42.058,116
+#RU,Karelia
+Petrozavodsk,61.785,34.347,265
+#RU,Khabarovsk
+Komsomolsk-on-Amur,50.550,137.010,276
+Khabarovsk,48.483,135.084,579
+#RU,Khakasiya Republic
+Abakan,53.716,91.429,167
+#RU,Khanty-Mansia
+Surgut,61.250,73.417,300
+Nizhnevartovsk,60.934,76.553,245
+Nefteyugansk,61.100,72.603,113
+#RU,Kirov Oblast
+Kirov,58.597,49.660,457
+#RU,Komi
+Ukhta,63.567,53.683,102
+Syktyvkar,61.664,50.815,230
+#RU,Kostroma Oblast
+Kostroma,57.766,40.927,278
+#RU,Krasnodar Krai
+Sochi,43.599,39.726,328
+Novorossiysk,44.724,37.768,242
+Krasnodar,45.045,38.976,650
+Armavir,44.989,41.123,200
+#RU,Krasnoyarsk Krai
+Norilsk,69.353,88.203,141
+Krasnoyarsk,56.018,92.867,927
+Kansk,56.202,95.718,102
+Achinsk,56.269,90.499,118
+#RU,Kurgan Oblast
+Kurgan,55.450,65.333,343
+#RU,Kursk Oblast
+Kursk,51.737,36.187,409
+#RU,Kuzbass
+Prokop’yevsk,53.906,86.719,219
+Novokuznetsk,53.756,87.110,540
+Mezhdurechensk,53.694,88.060,101
+Leninsk-Kuznetsky,54.657,86.174,109
+Kiselëvsk,53.990,86.662,104
+Kemerovo,55.333,86.083,477
+#RU,Lipetsk Oblast
+Yelets,52.624,38.502,116
+Lipetsk,52.603,39.571,516
+#RU,Mariy-El Republic
+Yoshkar-Ola,56.639,47.891,279
+#RU,Mordoviya Republic
+Saransk,54.184,45.175,303
+#RU,Moscow
+Zelenograd,55.983,37.181,216
+Troparëvo,55.656,37.485,118
+Novo-Peredelkino,55.645,37.336,116
+Moscow,55.752,37.616,10381
+Cherëmushki,55.665,37.561,107
+#RU,Moscow Oblast
+Zheleznodorozhnyy,55.744,38.017,142
+Shchelkovo,55.925,37.972,113
+Serpukhov,54.916,37.411,128
+Sergiyev Posad,56.300,38.133,109
+Pushkino,56.017,37.867,103
+Podolsk,55.424,37.555,179
+Orekhovo-Zuyevo,55.807,38.962,120
+Odintsovo,55.678,37.278,137
+Noginsk,55.866,38.444,116
+Mytishchi,55.912,37.731,161
+Lyubertsy,55.677,37.893,155
+Kolomna,55.079,38.778,148
+Khimki,55.897,37.430,240
+Korolev,55.914,37.826,140
+Elektrostal’,55.790,38.447,144
+Balashikha,55.809,37.958,150
+#RU,Murmansk
+Murmansk,68.979,33.093,319
+#RU,Nizhny Novgorod Oblast
+Nizhniy Novgorod,56.329,44.002,1284
+Dzerzhinsk,56.241,43.455,233
+Arzamas,55.395,43.840,109
+#RU,North Ossetia–Alania
+Vladikavkaz,43.037,44.668,317
+#RU,Novgorod Oblast
+Velikiy Novgorod,58.521,31.271,215
+#RU,Novosibirsk Oblast
+Novosibirsk,55.041,82.935,1419
+#RU,Omsk Oblast
+Omsk,54.992,73.369,1129
+#RU,Orenburg Oblast
+Orsk,51.205,58.567,247
+Orenburg,51.773,55.099,550
+Novotroitsk,51.203,58.327,106
+#RU,Oryol oblast
+Orël,52.965,36.078,324
+#RU,Penza Oblast
+Penza,53.201,45.005,513
+#RU,Perm Krai
+Solikamsk,59.632,56.769,101
+Perm,58.010,56.250,982
+Berezniki,59.409,56.820,168
+#RU,Primorye
+Vladivostok,43.106,131.874,587
+Ussuriysk,43.803,131.946,157
+Nakhodka,42.814,132.873,147
+Artëm,43.359,132.189,102
+#RU,Pskov Oblast
+Velikiye Luki,56.340,30.545,103
+Pskov,57.814,28.350,202
+#RU,Republic of Tyva
+Kyzyl,51.711,94.453,108
+#RU,Rostov
+Volgodonsk,47.514,42.151,168
+Taganrog,47.236,38.897,279
+Shakhty,47.709,40.214,221
+Rostov-na-Donu,47.231,39.723,1074
+Novocherkassk,47.421,40.092,167
+Bataysk,47.140,39.752,110
+#RU,Ryazan Oblast
+Ryazan’,54.627,39.692,520
+#RU,Sakha
+Yakutsk,62.034,129.733,236
+#RU,Sakhalin Oblast
+Yuzhno-Sakhalinsk,46.954,142.736,176
+#RU,Samara Oblast
+Tol’yatti,53.530,49.346,703
+Syzran’,53.158,48.468,189
+Samara,53.200,50.150,1135
+Novokuybyshevsk,53.096,49.946,112
+#RU,Saratov Oblast
+Saratov,51.541,46.009,864
+Engel’s,51.484,46.105,196
+Balakovo,52.028,47.801,200
+#RU,Smolensk Oblast
+Smolensk,54.782,32.040,321
+#RU,St. Petersburg
+Saint Petersburg,59.939,30.314,5028
+Kolpino,59.751,30.589,139
+#RU,Stavropol Kray
+Stavropol’,45.043,41.973,363
+Pyatigorsk,44.049,43.059,143
+Nevinnomyssk,44.633,41.944,134
+Kislovodsk,43.913,42.721,133
+#RU,Sverdlovsk Oblast
+Pervoural’sk,56.905,59.944,134
+Nizhny Tagil,57.919,59.965,381
+Yekaterinburg,56.852,60.612,1350
+Kamensk-Ural’skiy,56.419,61.933,183
+#RU,Tambov Oblast
+Tambov,52.732,41.443,291
+#RU,Tatarstan Republic
+Zelenodolsk,55.844,48.518,100
+Nizhnekamsk,55.637,51.824,234
+Naberezhnyye Chelny,55.725,52.411,510
+Kazan,55.789,49.122,1105
+Al’met’yevsk,54.904,52.315,140
+#RU,Tomsk Oblast
+Tomsk,56.498,84.974,486
+Seversk,56.601,84.886,110
+#RU,Tula Oblast
+Tula,54.196,37.618,469
+Novomoskovsk,54.011,38.285,131
+#RU,Tver Oblast
+Tver,56.858,35.901,400
+#RU,Tyumen Oblast
+Tyumen,57.152,65.527,519
+Tobol’sk,58.198,68.255,114
+#RU,Udmurtiya Republic
+Izhevsk,56.850,53.204,631
+Glazov,58.139,52.658,101
+#RU,Ulyanovsk
+Ulyanovsk,54.328,48.387,641
+Dimitrovgrad,54.214,49.618,132
+#RU,Vladimir Oblast
+Vladimir,56.137,40.397,310
+Murom,55.575,42.043,127
+Kovrov,56.357,41.319,154
+#RU,Volgograd Oblast
+Volzhskiy,48.786,44.780,323
+Volgograd,48.719,44.502,1011
+Kamyshin,50.098,45.416,129
+#RU,Vologda Oblast
+Vologda,59.224,39.884,315
+Cherepovets,59.133,37.900,316
+#RU,Voronezh Oblast
+Voronezh,51.672,39.184,849
+#RU,Yamalo-Nenets
+Noyabrsk,63.193,75.437,110
+#RU,Yaroslavl Oblast
+Yaroslavl,57.630,39.874,607
+Rybinsk,58.045,38.843,217
+#RU,Zabaykalskiy (Transbaikal) Kray
+Chita,52.032,113.501,309
+#RW,Kigali
+Kigali,-1.950,30.059,745
+#SA,'Asir Region
+Khamis Mushait,18.300,42.733,388
+Abha,18.216,42.505,211
+#SA,Al Jawf Region
+Sakakah,29.970,40.206,128
+Qurayyat,31.332,37.343,103
+#SA,Al-Qassim Region
+Buraydah,26.326,43.975,391
+#SA,Eastern Province
+Hafar Al-Batin,28.433,45.971,272
+Dhahran,26.289,50.114,100
+Al Mubarraz,25.408,49.590,291
+Khobar,26.279,50.208,166
+Al Jubayl,27.017,49.623,237
+Al Hufūf,25.365,49.588,293
+Dammam,26.434,50.103,769
+#SA,Ha'il Region
+Ha'il,27.522,41.691,267
+#SA,Jazan Region
+Jizan,16.889,42.551,105
+#SA,Mecca Region
+Mecca,21.427,39.826,1324
+Jeddah,21.490,39.186,2867
+Ta’if,21.270,40.416,531
+#SA,Medina Region
+Yanbu,24.090,38.062,200
+Sulţānah,24.493,39.586,947
+Medina,24.469,39.614,1300
+#SA,Najran Region
+Najrān,17.493,44.128,259
+#SA,Northern Borders Region
+Arar,30.975,41.038,149
+#SA,Riyadh Region
+Riyadh,24.688,46.722,4206
+Al Kharj,24.155,47.335,425
+#SA,Tabuk Region
+Tabuk,28.400,36.572,455
+#SD,Al Jazirah
+Wad Medani,14.401,33.520,333
+Al Manāqil,14.246,32.989,128
+#SD,Al Qaḑārif
+Al Qadarif,14.035,35.383,364
+#SD,Blue Nile
+Ad-Damazin,11.789,34.359,186
+#SD,Eastern Darfur
+El Daein,11.462,26.126,265
+#SD,Kassala
+Kassala,15.451,36.400,401
+#SD,Khartoum
+Omdurman,15.645,32.478,1200
+Khartoum,15.552,32.532,1975
+#SD,North Kordofan
+El Obeid,13.184,30.217,393
+#SD,Northern Darfur
+El Fasher,13.628,25.349,253
+#SD,Red Sea
+Port Sudan,19.617,37.216,490
+#SD,River Nile
+Atbara,17.702,33.986,108
+Ed Damer,17.599,33.972,104
+#SD,Sennar
+Singa,13.148,33.931,250
+Sinnar,13.569,33.567,130
+#SD,Southern Darfur
+Nyala,12.049,24.881,566
+Gereida,11.275,25.140,120
+#SD,West Kordofan
+An Nuhūd,12.700,28.433,108
+#SD,Western Darfur
+Geneina,13.453,22.447,163
+#SD,White Nile
+Rabak,13.181,32.740,135
+Kosti,13.163,32.663,345
+#SE,Skåne
+Malmö,55.606,13.001,302
+Helsingborg,56.047,12.694,104
+#SE,Stockholm
+Stockholm,59.329,18.069,1515
+Sollentuna,59.428,17.951,140
+#SE,Uppsala
+Uppsala,59.859,17.639,149
+#SE,Västmanland
+Västerås,59.616,16.553,118
+#SE,Västra Götaland
+Göteborg,57.707,11.967,573
+#SE,Örebro
+Örebro,59.274,15.207,116
+#SE,Östergötland
+Linköping,58.411,15.622,107
+#SG,
+Singapore,1.290,103.850,3548
+Woodlands,1.438,103.789,253
+#SI,Ljubljana
+Ljubljana,46.051,14.505,272
+#SK,Bratislava Region
+Bratislava,48.148,17.107,424
+#SK,Košice Region
+Košice,48.714,21.258,237
+#SL,Eastern Province
+Kenema,7.877,-11.190,143
+#SL,Southern Province
+Bo,7.965,-11.738,174
+#SL,Western Area
+Freetown,8.487,-13.236,803
+#SN,Dakar
+Pikine,14.765,-17.391,874
+Dakar,14.694,-17.444,2476
+#SN,Diourbel Region
+Touba,14.850,-15.883,529
+Tiébo,14.633,-16.233,100
+#SN,Kaolack
+Kaolack,14.152,-16.073,172
+#SN,Saint-Louis
+Saint-Louis,16.018,-16.490,176
+#SN,Thies
+Thiès Nones,14.783,-16.967,252
+Thiès,14.789,-16.926,320
+#SN,Ziguinchor
+Ziguinchor,12.568,-16.273,160
+#SO,Banaadir
+Mogadishu,2.037,45.344,2587
+#SO,Bay
+Baidoa,3.114,43.650,130
+#SO,Lower Juba
+Kismayo,-0.358,42.545,235
+Jamaame,0.070,42.745,185
+#SO,Lower Shabeelle
+Marka,1.716,44.772,230
+#SO,Woqooyi Galbeed
+Hargeysa,9.560,44.065,478
+Berbera,10.440,45.014,242
+#SR,Paramaribo District
+Paramaribo,5.866,-55.167,224
+#SS,
+Winejok,9.012,27.571,300
+Wau,7.701,27.990,127
+Malakal,9.533,31.660,161
+Juba,4.852,31.582,450
+#SV,La Libertad Department
+Santa Tecla,13.677,-89.280,125
+#SV,San Miguel Department
+San Miguel,13.483,-88.183,162
+#SV,San Salvador Department
+Soyapango,13.710,-89.140,330
+San Salvador,13.689,-89.187,526
+Mejicanos,13.724,-89.188,160
+Apopa,13.807,-89.179,112
+#SV,Santa Ana Department
+Santa Ana,13.994,-89.560,177
+#SY,Aleppo
+Aleppo,36.201,37.161,1602
+Al Bāb,36.371,37.516,131
+#SY,Damascus Governorate
+Damascus,33.510,36.291,1569
+#SY,Deir ez-Zor
+Deir ez-Zor,35.336,40.141,243
+#SY,Hama
+Ḩamāh,35.132,36.758,461
+#SY,Homs
+Homs,34.727,36.723,775
+#SY,Idlib
+Idlib,35.931,36.634,129
+#SY,Latakia
+Latakia,35.532,35.790,340
+#SY,Raqqa
+Ar Raqqah,35.953,39.008,178
+#SY,Rif-dimashq
+Douma,33.572,36.403,112
+#SZ,Manzini Region
+Manzini,-26.499,31.380,111
+#TD,Logone Occidental
+Moundou,8.567,16.083,135
+#TD,Moyen-Chari
+Sarh,9.143,18.392,103
+#TD,N’Djaména
+N'Djamena,12.107,15.044,721
+#TG,Centrale
+Sokodé,8.983,1.133,118
+#TG,Kara
+Kara,9.551,1.186,104
+#TG,Maritime
+Lomé,6.129,1.222,750
+#TH,Bangkok
+Bangkok,13.754,100.501,5104
+#TH,Chanthaburi
+Chanthaburi,12.610,102.104,100
+#TH,Chiang Mai
+Chiang Mai,18.790,98.985,201
+#TH,Chon Buri
+Si Racha,13.174,100.931,179
+Chon Buri,13.362,100.983,219
+#TH,Khon Kaen
+Khon Kaen,16.447,102.833,148
+#TH,Lampang
+Lampang,18.292,99.493,156
+#TH,Nakhon Pathom
+Nakhon Pathom,13.820,100.044,118
+#TH,Nakhon Ratchasima
+Nakhon Ratchasima,14.971,102.102,209
+#TH,Nakhon Si Thammarat
+Nakhon Si Thammarat,8.433,99.967,121
+#TH,Nonthaburi
+Pak Kret,13.913,100.499,183
+Mueang Nonthaburi,13.861,100.515,292
+#TH,Pathum Thani
+Khlong Luang,14.065,100.646,119
+#TH,Phitsanulok
+Phitsanulok,16.825,100.259,103
+#TH,Rayong
+Rayong,12.681,101.258,107
+#TH,Samut Prakan
+Samut Prakan,13.599,100.597,389
+Phra Pradaeng,13.659,100.534,171
+#TH,Songkhla
+Hat Yai,7.008,100.477,192
+#TH,Surat Thani
+Surat Thani,9.140,99.333,127
+#TH,Ubon Ratchathani
+Ubon Ratchathani,15.238,104.849,123
+#TH,Udon Thani
+Udon Thani,17.416,102.786,247
+#TJ,Dushanbe
+Dushanbe,38.536,68.779,679
+#TJ,Sughd
+Khujand,40.283,69.622,145
+#TL,Dili Municipality
+Dili,-8.559,125.574,150
+#TM,Ashgabat
+Ashgabat,37.950,58.383,728
+#TM,Dasoguz
+Daşoguz,41.836,59.967,167
+#TM,Lebap
+Türkmenabat,39.073,63.579,235
+#TM,Mary
+Mary,37.594,61.830,115
+#TN,Bizerte Governorate
+Bizerte,37.274,9.874,115
+#TN,Gabès Governorate
+Gabès,33.881,10.098,110
+#TN,Kairouan
+Kairouan,35.678,10.096,120
+#TN,Sfax Governorate
+Sfax,34.741,10.760,277
+#TN,Sousse Governorate
+Sousse,35.825,10.637,164
+#TN,Tunis Governorate
+Tunis,36.819,10.166,693
+#TR,Adana
+Adana,36.986,35.325,1249
+#TR,Adıyaman Province
+Adıyaman,37.764,38.276,224
+#TR,Afyonkarahisar Province
+Afyonkarahisar,38.757,30.543,146
+#TR,Aksaray
+Aksaray,38.373,34.025,152
+#TR,Ankara
+Ankara,39.920,32.854,3517
+Çankaya,39.918,32.863,792
+#TR,Antalya
+Antalya,36.908,30.696,758
+Alanya,36.544,32.000,113
+Muratpaşa,36.892,30.765,450
+#TR,Aydın
+Nazilli,37.916,28.322,119
+Aydın,37.845,27.840,163
+#TR,Balıkesir
+Balıkesir,39.649,27.886,238
+Bandırma,40.352,27.977,108
+#TR,Batman
+Batman,37.887,41.132,382
+#TR,Bursa Province
+Mustafakemalpaşa,40.038,28.409,101
+İnegol,40.078,29.513,134
+Bursa,40.196,29.060,1413
+#TR,Denizli
+Denizli,37.774,29.087,313
+Merkezefendi,37.805,29.042,280
+#TR,Diyarbakır Province
+Diyarbakır,37.914,40.217,645
+#TR,Edirne
+Edirne,41.677,26.556,126
+#TR,Elazığ
+Elazığ,38.674,39.223,298
+#TR,Erzincan
+Erzincan,39.739,39.490,114
+#TR,Erzurum
+Erzurum,39.909,41.277,421
+#TR,Eskişehir
+Eskişehir,39.777,30.521,515
+#TR,Gaziantep
+Gaziantep,37.059,37.383,1066
+#TR,Hatay
+İskenderun,36.587,36.173,160
+Antakya,36.207,36.157,210
+#TR,Isparta
+Isparta,37.764,30.552,172
+#TR,Istanbul
+Zeytinburnu,40.994,28.904,289
+Üsküdar,41.023,29.014,583
+Umraniye,41.016,29.125,573
+Şişli,41.060,28.987,315
+Maltepe,40.936,29.155,427
+Istanbul,41.014,28.950,14804
+Esenyurt,41.027,28.677,211
+Esenler,41.044,28.876,520
+Bağcılar,41.039,28.857,724
+Arnavutköy,41.184,28.740,198
+Ataşehir,40.983,29.117,362
+Başakşehir,41.093,28.802,194
+Beylikdüzü,40.982,28.640,122
+Büyükçekmece,41.021,28.585,163
+Bahçelievler,41.002,28.860,577
+Sultangazi,41.107,28.868,437
+Sultanbeyli,40.961,29.271,287
+Sancaktepe,41.002,29.232,241
+#TR,Kahramanmaraş
+Kahramanmaraş,37.585,36.926,376
+#TR,Karaman
+Karaman,37.181,33.215,120
+#TR,Kayseri
+Kayseri,38.732,35.485,593
+#TR,Kocaeli
+İzmit,40.765,29.929,197
+Gebze,40.803,29.431,281
+Derince,40.757,29.815,125
+#TR,Konya
+Konya,37.871,32.485,876
+#TR,Kütahya
+Kütahya,39.424,29.983,185
+#TR,Kırıkkale
+Kırıkkale,39.845,33.506,211
+#TR,Malatya
+Malatya,38.350,38.317,442
+#TR,Manisa
+Turgutlu,38.495,27.700,103
+Manisa,38.612,27.426,244
+#TR,Mardin
+Kızıltepe,37.188,40.577,150
+#TR,Mersin
+Tarsus,36.918,34.893,256
+Mersin,36.812,34.639,538
+#TR,Ordu
+Ordu,40.978,37.890,117
+#TR,Osmaniye
+Osmaniye,37.074,36.248,203
+#TR,Sakarya
+Adapazarı,40.781,30.403,287
+#TR,Samsun
+Samsun,41.280,36.336,394
+#TR,Siirt
+Siirt,37.929,41.941,114
+#TR,Sivas
+Sivas,39.748,37.016,264
+#TR,Tekirdağ
+Tekirdağ,40.978,27.511,122
+Çorlu,41.159,27.800,203
+#TR,Tokat Province
+Turhal,40.388,36.081,111
+Tokat,40.314,36.554,130
+#TR,Trabzon
+Trabzon,41.005,39.727,244
+#TR,Uşak
+Uşak,38.674,29.406,153
+#TR,Van
+Van,38.495,43.383,372
+#TR,Zonguldak Province
+Zonguldak,41.451,31.793,100
+#TR,Çorum
+Çorum,40.549,34.953,183
+#TR,İzmir Province
+İzmir,38.413,27.138,2501
+Karabağlar,38.374,27.135,458
+#TR,Şanlıurfa
+Viranşehir,37.223,39.755,154
+Şanlıurfa,37.167,38.794,450
+Siverek,37.755,39.317,175
+#TW,Taipei
+Banqiao,25.014,121.467,543
+#TW,Taiwan
+Douliu,23.709,120.543,105
+Yuanlin,23.957,120.576,125
+Taipei,25.048,121.532,7872
+Tainan,22.991,120.213,771
+Taichung,24.147,120.684,1041
+Nantou,23.916,120.664,106
+Hualien City,23.977,121.604,350
+Hsinchu,24.804,120.969,404
+Keelung,25.128,121.742,398
+Taoyuan City,24.994,121.297,402
+Taitung City,22.758,121.144,110
+#TW,Takao
+Kaohsiung,22.616,120.313,1520
+#TZ,Arusha
+Arusha,-3.367,36.683,341
+#TZ,Dar es Salaam Region
+Dar es Salaam,-6.823,39.270,2699
+#TZ,Dodoma
+Dodoma,-6.172,35.739,181
+#TZ,Iringa
+Iringa,-7.767,35.700,112
+#TZ,Kigoma
+Kigoma,-4.877,29.627,164
+#TZ,Kilimanjaro
+Moshi,-3.350,37.333,157
+#TZ,Mara
+Musoma,-1.500,33.800,121
+#TZ,Mbeya
+Mbeya,-8.900,33.450,292
+Katumba,-9.233,33.617,109
+#TZ,Morogoro
+Morogoro,-6.821,37.661,251
+#TZ,Mwanza
+Mwanza,-2.517,32.900,437
+#TZ,Ruvuma
+Songea,-10.683,35.650,126
+#TZ,Shinyanga
+Shinyanga,-3.664,33.421,107
+#TZ,Tabora
+Tabora,-5.016,32.827,145
+#TZ,Tanga
+Tanga,-5.069,39.099,225
+#TZ,Zanzibar Urban/West
+Zanzibar,-6.164,39.198,404
+#UA,Cherkasy
+Cherkasy,49.429,32.062,298
+#UA,Chernihiv Oblast
+Chernihiv,51.506,31.285,308
+#UA,Chernivtsi
+Chernivtsi,48.291,25.940,236
+#UA,Crimea
+Yevpatoriya,45.201,33.367,106
+Simferopol,44.957,34.111,336
+Kerch,45.357,36.475,149
+#UA,Dnipropetrovsk
+Pavlohrad,48.534,35.871,116
+Nikopol,47.571,34.396,131
+Kryvyi Rih,47.910,33.380,652
+Dnipro,48.459,35.039,1033
+Kamianske,48.511,34.602,249
+#UA,Donetsk
+Yenakiyeve,48.233,38.211,104
+Sloviansk,48.867,37.617,125
+Mariupol,47.095,37.541,482
+Makiyivka,48.048,37.926,377
+Kramators’k,48.723,37.556,174
+Horlivka,48.336,38.053,279
+Donetsk,48.023,37.802,1025
+#UA,Ivano-Frankivsk
+Ivano-Frankivsk,48.922,24.710,204
+#UA,Kharkiv
+Kharkiv,49.981,36.253,1431
+#UA,Kherson
+Kherson,46.656,32.618,320
+#UA,Khmelnytskyi
+Khmelnytskyi,49.422,26.997,398
+Kamianets-Podilskyi,48.684,26.586,100
+#UA,Kirovohrad
+Oleksandriya,48.670,33.116,103
+Kropyvnytskyi,48.513,32.260,249
+#UA,Kyiv City
+Kyiv,50.455,30.524,2798
+#UA,Kyiv Oblast
+Bila Tserkva,49.809,30.112,199
+#UA,Luhansk
+Syevyerodonets’k,48.948,38.492,130
+Luhansk,48.567,39.317,452
+Lysychans’k,48.905,38.442,112
+Alchevs’k,48.469,38.817,116
+#UA,Lviv
+Lviv,49.838,24.023,718
+#UA,Mykolaiv
+Mykolayiv,46.966,31.997,511
+#UA,Odesa
+Odessa,46.477,30.733,1002
+#UA,Poltava
+Poltava,49.594,34.541,318
+Kremenchuk,49.068,33.420,227
+#UA,Rivne Oblast
+Rivne,50.623,26.227,255
+#UA,Sevastopol City
+Sevastopol,44.608,33.521,416
+#UA,Sumy
+Sumy,50.922,34.800,294
+#UA,Ternopil
+Ternopil,49.553,25.589,236
+#UA,Vinnytsia
+Vinnytsia,49.233,28.481,352
+#UA,Volyn
+Lutsk,50.759,25.342,214
+#UA,Zakarpattia
+Uzhgorod,48.617,22.300,118
+#UA,Zaporizhzhia
+Zaporizhia,47.823,35.190,796
+Melitopol,46.849,35.365,158
+Berdyansk,46.766,36.799,118
+#UA,Zhytomyr Oblast
+Zhytomyr,50.265,28.677,282
+#UG,Central Region
+Kampala,0.316,32.582,1353
+#UG,Northern Region
+Lira,2.250,32.900,119
+Gulu,2.775,32.299,147
+#US,Alabama
+Birmingham,33.521,-86.802,212
+Huntsville,34.730,-86.586,191
+Mobile,30.694,-88.043,194
+Montgomery,32.367,-86.300,201
+#US,Alaska
+Anchorage,61.218,-149.900,299
+#US,Arizona
+Chandler,33.306,-111.841,261
+Deer Valley,33.684,-112.135,166
+Gilbert,33.353,-111.789,248
+Glendale,33.539,-112.186,240
+Maryvale,33.502,-112.178,208
+Mesa,33.422,-111.823,472
+Peoria,33.581,-112.237,171
+Phoenix,33.448,-112.074,1563
+Scottsdale,33.509,-111.899,237
+Surprise,33.631,-112.333,128
+Tempe,33.415,-111.909,176
+Tempe Junction,33.414,-111.943,158
+Tucson,32.222,-110.926,532
+Alhambra,33.498,-112.134,128
+#US,Arkansas
+Little Rock,34.746,-92.290,198
+#US,California
+Anaheim,33.835,-117.915,351
+Antioch,38.005,-121.806,111
+Bakersfield,35.373,-119.019,374
+Berkeley,37.872,-122.273,121
+Burbank,34.181,-118.309,105
+Carlsbad,33.158,-117.351,113
+Chula Vista,32.640,-117.084,266
+Clovis,36.825,-119.703,104
+Concord,37.978,-122.031,129
+Corona,33.875,-117.566,164
+Costa Mesa,33.641,-117.919,113
+Daly City,37.706,-122.462,107
+Downey,33.940,-118.133,114
+East Los Angeles,34.024,-118.172,126
+El Cajon,32.795,-116.963,104
+El Monte,34.069,-118.028,117
+Elk Grove,38.409,-121.372,167
+Escondido,33.119,-117.086,151
+Fairfield,38.249,-122.040,113
+Fontana,34.092,-117.435,207
+Fremont,37.548,-121.989,232
+Fresno,36.748,-119.772,520
+Fullerton,33.870,-117.925,141
+Garden Grove,33.774,-117.941,175
+Glendale,34.143,-118.255,201
+Hayward,37.669,-122.081,158
+Huntington Beach,33.660,-117.999,202
+Inglewood,33.962,-118.353,112
+Irvine,33.669,-117.823,257
+Lancaster,34.698,-118.137,161
+Long Beach,33.767,-118.189,474
+Los Angeles,34.052,-118.244,3972
+Modesto,37.639,-120.997,211
+Moreno Valley,33.938,-117.231,204
+Murrieta,33.554,-117.214,110
+Norwalk,33.902,-118.082,107
+Oakland,37.804,-122.271,419
+Oceanside,33.196,-117.379,176
+Ontario,34.063,-117.651,171
+Orange,33.788,-117.853,141
+Oxnard,34.197,-119.177,207
+Palmdale,34.579,-118.116,158
+Pasadena,34.148,-118.145,142
+Pomona,34.055,-117.752,153
+Rancho Cucamonga,34.106,-117.593,175
+Rialto,34.106,-117.370,103
+Richmond,37.936,-122.348,110
+Riverside,33.953,-117.396,322
+Roseville,38.752,-121.288,130
+Sacramento,38.582,-121.494,491
+Salinas,36.678,-121.656,157
+San Bernardino,34.108,-117.290,216
+San Diego,32.716,-117.165,1395
+San Francisco,37.775,-122.419,865
+San Jose,37.339,-121.895,1027
+San Mateo,37.563,-122.326,104
+Santa Ana,33.746,-117.868,335
+Santa Clara,37.354,-121.955,126
+Santa Clarita,34.392,-118.543,182
+Santa Maria,34.953,-120.436,105
+Santa Rosa,38.440,-122.714,175
+Simi Valley,34.269,-118.781,127
+Stockton,37.958,-121.291,306
+Sunnyvale,37.369,-122.036,152
+Temecula,33.494,-117.148,112
+Thousand Oaks,34.171,-118.838,129
+Torrance,33.836,-118.341,148
+Valencia,34.444,-118.610,148
+Vallejo,38.104,-122.257,121
+Victorville,34.536,-117.291,122
+Visalia,36.330,-119.292,130
+Vista,33.200,-117.243,101
+West Covina,34.069,-117.939,108
+#US,Colorado
+Arvada,39.803,-105.087,115
+Aurora,39.729,-104.832,359
+Centennial,39.579,-104.877,110
+Colorado Springs,38.834,-104.821,457
+Denver,39.739,-104.985,683
+Lakewood,39.705,-105.081,153
+Pueblo,38.254,-104.609,109
+Thornton,39.868,-104.972,133
+Westminster,39.837,-105.037,113
+Boulder,40.015,-105.271,107
+Fort Collins,40.585,-105.084,161
+Greeley,40.423,-104.709,101
+#US,Connecticut
+Hartford,41.764,-72.685,124
+New Haven,41.308,-72.928,130
+North Stamford,41.138,-73.543,121
+Stamford,41.053,-73.539,129
+Waterbury,41.558,-73.052,109
+Bridgeport,41.179,-73.189,148
+#US,District of Columbia
+Washington D.C.,38.895,-77.036,602
+#US,Florida
+Brandon,27.938,-82.286,103
+Cape Coral,26.563,-81.950,175
+Clearwater,27.966,-82.800,113
+Coral Springs,26.271,-80.271,129
+Davie,26.063,-80.233,101
+Fort Lauderdale,26.122,-80.143,179
+Gainesville,29.652,-82.325,130
+Hialeah,25.858,-80.278,237
+Hollywood,26.011,-80.149,150
+Jacksonville,30.332,-81.656,868
+Lakeland,28.039,-81.950,104
+Miami,25.774,-80.194,441
+Miami Gardens,25.942,-80.246,113
+Miramar,25.987,-80.232,137
+Orlando,28.538,-81.379,271
+Palm Bay,28.034,-80.589,108
+Pembroke Pines,26.003,-80.224,167
+Pompano Beach,26.238,-80.125,108
+Port Saint Lucie,27.294,-80.350,165
+St. Petersburg,27.771,-82.679,257
+Tallahassee,30.438,-84.281,190
+Tampa,27.948,-82.458,369
+West Palm Beach,26.715,-80.053,107
+#US,Georgia
+Athens,33.961,-83.378,117
+Atlanta,33.749,-84.388,464
+Columbus,32.461,-84.988,201
+Sandy Springs,33.924,-84.379,105
+Savannah,32.084,-81.100,146
+#US,Hawaii
+Honolulu,21.307,-157.858,372
+#US,Idaho
+Boise,43.614,-116.203,146
+#US,Illinois
+Springfield,39.802,-89.644,117
+Aurora,41.761,-88.320,201
+Chicago,41.850,-87.650,2721
+Elgin,42.037,-88.281,112
+Joliet,41.525,-88.083,148
+Naperville,41.786,-88.147,147
+North Peoria,40.718,-89.584,113
+Peoria,40.694,-89.589,115
+Rockford,42.271,-89.094,148
+#US,Indiana
+Evansville,37.975,-87.556,120
+Indianapolis,39.768,-86.158,830
+Fort Wayne,41.131,-85.129,260
+South Bend,41.683,-86.250,102
+#US,Iowa
+Cedar Rapids,42.008,-91.644,130
+Davenport,41.524,-90.578,103
+Des Moines,41.601,-93.609,210
+#US,Kansas
+Kansas City,39.114,-94.627,151
+Olathe,38.881,-94.819,134
+Overland Park,38.982,-94.671,187
+Topeka,39.048,-95.678,127
+Wichita,37.692,-97.338,390
+#US,Kentucky
+Ironville,38.456,-82.692,289
+Lexington,37.989,-84.478,225
+Lexington-Fayette,38.050,-84.459,314
+Louisville,38.254,-85.759,244
+Meads,38.413,-82.709,289
+#US,Louisiana
+Baton Rouge,30.443,-91.187,229
+Lafayette,30.224,-92.020,128
+Metairie,29.984,-90.153,138
+Metairie Terrace,29.979,-90.164,142
+New Orleans,29.955,-90.075,390
+Shreveport,32.525,-93.750,197
+#US,Maryland
+Baltimore,39.290,-76.612,622
+Columbia,39.240,-76.839,100
+#US,Massachusetts
+Boston,42.358,-71.060,667
+Cambridge,42.375,-71.106,110
+Lowell,42.633,-71.316,111
+Springfield,42.101,-72.590,154
+Worcester,42.263,-71.802,185
+#US,Michigan
+Ann Arbor,42.278,-83.741,117
+Clinton Township,42.587,-82.920,100
+Detroit,42.331,-83.046,677
+Grand Rapids,42.963,-85.668,195
+Lansing,42.733,-84.556,115
+Sterling Heights,42.580,-83.030,132
+Warren,42.490,-83.013,134
+#US,Minnesota
+Minneapolis,44.980,-93.264,411
+Rochester,44.022,-92.470,112
+Saint Paul,44.944,-93.093,285
+#US,Mississippi
+Jackson,32.299,-90.185,171
+#US,Missouri
+Columbia,38.952,-92.334,119
+East Independence,39.096,-94.355,111
+Independence,39.091,-94.416,117
+Kansas City,39.100,-94.579,475
+St. Louis,38.627,-90.198,316
+Springfield,37.215,-93.298,167
+#US,Montana
+Billings,45.783,-108.501,110
+#US,Nebraska
+Lincoln,40.800,-96.667,277
+Omaha,41.256,-95.940,444
+#US,Nevada
+Enterprise,36.025,-115.242,108
+Henderson,36.040,-114.982,286
+Las Vegas,36.175,-115.137,624
+North Las Vegas,36.199,-115.118,235
+Paradise,36.097,-115.147,223
+Reno,39.530,-119.814,241
+Spring Valley,36.108,-115.245,178
+Sunrise Manor,36.211,-115.073,189
+#US,New Hampshire
+Manchester,42.996,-71.455,110
+#US,New Jersey
+Edison,40.519,-74.412,103
+Elizabeth,40.664,-74.211,129
+Jersey City,40.728,-74.078,264
+Newark,40.736,-74.172,282
+Paterson,40.917,-74.172,148
+#US,New Mexico
+Albuquerque,35.084,-106.651,559
+Las Cruces,32.312,-106.778,102
+#US,New York
+Amherst,42.978,-78.800,122
+Astoria,40.772,-73.930,150
+Borough Park,40.634,-73.997,149
+The Bronx,40.850,-73.866,1385
+Brooklyn,40.650,-73.950,2301
+Buffalo,42.886,-78.878,258
+Bushwick,40.694,-73.919,113
+Corona,40.747,-73.860,110
+East Flatbush,40.654,-73.930,178
+Elmhurst,40.736,-73.878,113
+Gravesend,40.598,-73.965,112
+Jamaica,40.691,-73.806,217
+Manhattan,40.783,-73.966,1488
+New York City,40.714,-74.006,8175
+Queens,40.681,-73.837,2273
+Rochester,43.155,-77.616,210
+Sheepshead Bay,40.591,-73.945,123
+Staten Island,40.562,-74.140,469
+Syracuse,43.048,-76.147,144
+Washington Heights,40.850,-73.935,153
+Yonkers,40.931,-73.899,201
+East Harlem,40.795,-73.942,116
+#US,North Carolina
+Cary,35.792,-78.781,160
+Charlotte,35.227,-80.843,827
+Durham,35.994,-78.899,258
+Fayetteville,35.053,-78.878,202
+Greensboro,36.073,-79.792,285
+High Point,35.956,-80.005,110
+Raleigh,35.772,-78.639,451
+Wilmington,34.226,-77.945,116
+Winston-Salem,36.100,-80.244,241
+#US,North Dakota
+Fargo,46.877,-96.790,119
+#US,Ohio
+Cincinnati,39.127,-84.514,297
+Columbus,39.961,-82.999,850
+Dayton,39.759,-84.192,141
+Akron,41.081,-81.519,198
+Cleveland,41.499,-81.695,388
+Toledo,41.664,-83.555,280
+#US,Oklahoma
+Broken Arrow,36.053,-95.791,107
+Norman,35.223,-97.439,120
+Oklahoma City,35.468,-97.516,631
+Tulsa,36.154,-95.993,404
+#US,Oregon
+Eugene,44.052,-123.087,163
+Gresham,45.498,-122.431,111
+Hillsboro,45.523,-122.990,102
+Portland,45.523,-122.676,632
+Salem,44.943,-123.035,165
+#US,Pennsylvania
+Philadelphia,39.952,-75.164,1567
+Allentown,40.608,-75.490,120
+Pittsburgh,40.441,-79.996,304
+#US,Rhode Island
+Providence,41.824,-71.413,179
+#US,South Carolina
+Charleston,32.777,-79.931,133
+Columbia,34.001,-81.035,134
+North Charleston,32.855,-79.975,108
+#US,South Dakota
+Sioux Falls,43.550,-96.700,172
+#US,Tennessee
+Chattanooga,35.046,-85.310,177
+Clarksville,36.530,-87.359,149
+East Chattanooga,35.065,-85.249,154
+Knoxville,35.961,-83.921,185
+Memphis,35.150,-90.049,656
+Murfreesboro,35.846,-86.390,126
+Nashville,36.166,-86.784,531
+#US,Texas
+Abilene,32.449,-99.733,122
+Arlington,32.736,-97.108,388
+Austin,30.267,-97.743,932
+Beaumont,30.086,-94.102,118
+Brownsville,25.902,-97.497,184
+Carrollton,32.954,-96.890,133
+College Station,30.628,-96.334,108
+Corpus Christi,27.801,-97.396,324
+Dallas,32.783,-96.807,1300
+Denton,33.215,-97.133,131
+Fort Worth,32.725,-97.321,833
+Frisco,33.151,-96.824,154
+Garland,32.913,-96.639,237
+Grand Prairie,32.746,-96.998,188
+Houston,29.763,-95.363,2296
+Irving,32.814,-96.949,237
+Killeen,31.117,-97.728,141
+Laredo,27.506,-99.508,255
+Lewisville,33.046,-96.994,104
+McAllen,26.203,-98.230,140
+McKinney,33.198,-96.615,163
+Mesquite,32.767,-96.599,145
+Pasadena,29.691,-95.209,154
+Pearland,29.564,-95.286,109
+Plano,33.020,-96.699,284
+Richardson,32.948,-96.730,111
+Round Rock,30.508,-97.679,116
+San Antonio,29.424,-98.494,1470
+Tyler,32.351,-95.301,104
+Waco,31.549,-97.147,132
+Wichita Falls,33.914,-98.493,105
+Amarillo,35.222,-101.831,199
+El Paso,31.759,-106.487,681
+Lubbock,33.578,-101.855,249
+Midland,31.997,-102.078,133
+Odessa,31.846,-102.368,119
+San Angelo,31.464,-100.437,100
+#US,Utah
+Provo,40.234,-111.659,115
+Salt Lake City,40.761,-111.891,193
+West Jordan,40.610,-111.939,112
+West Valley City,40.692,-112.001,136
+#US,Virginia
+Alexandria,38.805,-77.047,154
+Arlington,38.881,-77.104,208
+Chesapeake,36.819,-76.275,235
+East Hampton,37.037,-76.332,148
+Hampton,37.030,-76.345,136
+Newport News,37.083,-76.470,182
+Norfolk,36.847,-76.285,246
+Richmond,37.554,-77.460,220
+Roanoke,37.271,-79.941,100
+Virginia Beach,36.853,-75.978,453
+#US,Washington
+Bellevue,47.610,-122.201,140
+Everett,47.979,-122.202,108
+Kent,47.381,-122.235,127
+Renton,47.483,-122.217,100
+Seattle,47.606,-122.332,684
+Spokane,47.660,-117.429,213
+Tacoma,47.253,-122.444,208
+Vancouver,45.639,-122.661,173
+#US,Wisconsin
+Green Bay,44.519,-88.020,105
+Kenosha,42.585,-87.821,100
+Madison,43.073,-89.401,249
+Milwaukee,43.039,-87.906,600
+#UY,Montevideo Department
+Montevideo,-34.903,-56.188,1271
+#UY,Salto Department
+Salto,-31.383,-57.967,100
+#UZ,Andijan Region
+Andijon,40.782,72.344,318
+#UZ,Bukhara
+Bukhara,39.775,64.429,248
+#UZ,Fergana
+Qo‘qon,40.529,70.942,187
+Marg‘ilon,40.472,71.725,133
+Fergana,40.384,71.784,164
+#UZ,Jizzakh Region
+Jizzax,40.123,67.828,153
+#UZ,Karakalpakstan
+Nukus,42.453,59.610,230
+#UZ,Namangan
+Namangan,40.998,71.673,432
+#UZ,Navoiy Region
+Navoiy,40.084,65.379,130
+#UZ,Qashqadaryo
+Qarshi,38.861,65.789,223
+#UZ,Samarqand Region
+Samarkand,39.654,66.960,319
+#UZ,Surxondaryo Region
+Tirmiz,37.224,67.278,140
+#UZ,Tashkent
+Tashkent,41.265,69.216,1978
+#UZ,Tashkent Region
+Olmaliq,40.845,69.598,121
+Chirchiq,41.469,69.582,168
+Angren,41.017,70.144,127
+#UZ,Xorazm Region
+Urganch,41.550,60.633,150
+#VE,Anzoátegui
+Anaco,9.430,-64.464,118
+Puerto La Cruz,10.214,-64.633,370
+El Tigre,8.889,-64.253,151
+Barcelona,10.136,-64.686,425
+#VE,Aragua
+Turmero,10.229,-67.474,345
+Palo Negro,10.174,-67.542,129
+Maracay,10.235,-67.591,1754
+El Limón,10.306,-67.632,148
+Cagua,10.186,-67.459,119
+#VE,Barinas
+Alto Barinas,8.593,-70.226,284
+Barinas,8.623,-70.207,353
+#VE,Bolívar
+Ciudad Guayana,8.351,-62.641,747
+Ciudad Bolívar,8.129,-63.541,338
+#VE,Carabobo
+Valencia,10.162,-68.008,1385
+Puerto Cabello,10.473,-68.013,174
+Mariara,10.295,-67.718,105
+Guacara,10.226,-67.877,152
+#VE,Distrito Federal
+Caracas,10.488,-66.879,3000
+#VE,Falcón
+Punto Fijo,11.692,-70.199,132
+Coro,11.405,-69.673,195
+#VE,Guárico
+Calabozo,8.924,-67.429,117
+#VE,Lara
+Barquisimeto,10.065,-69.357,809
+#VE,Miranda
+Santa Teresa del Tuy,10.233,-66.665,279
+Petare,10.477,-66.808,365
+Ocumare del Tuy,10.118,-66.775,166
+Los Teques,10.344,-67.043,141
+Guatire,10.474,-66.542,192
+Guarenas,10.470,-66.619,182
+Cúa,10.162,-66.882,183
+Charallave,10.242,-66.857,129
+Baruta,10.434,-66.876,244
+#VE,Monagas
+Maturín,9.746,-63.183,411
+#VE,Mérida
+Mucumpiz,8.417,-71.133,215
+Mérida,8.590,-71.156,300
+Ejido,8.547,-71.241,107
+#VE,Portuguesa
+Guanare,9.042,-69.742,112
+Acarigua,9.555,-69.196,144
+#VE,Sucre
+Cumaná,10.454,-64.183,258
+Carúpano,10.665,-63.254,112
+#VE,Táchira
+San Cristóbal,7.767,-72.225,247
+#VE,Vargas
+Catia La Mar,10.605,-67.032,107
+#VE,Zulia
+Maracaibo,10.667,-71.612,2225
+Cabimas,10.399,-71.452,201
+#VN,
+Yên Vinh,18.667,105.667,107
+Vũng Tàu,10.346,107.084,210
+Vĩnh Long,10.254,105.972,103
+Vinh,18.673,105.692,164
+Thanh Hóa,19.800,105.767,112
+Thái Nguyên,21.594,105.848,134
+Sóc Trăng,9.600,105.972,114
+Sa Dec,10.291,105.756,204
+Rạch Giá,10.012,105.081,228
+Pleiku,13.983,108.000,114
+Phan Thiết,10.929,108.102,161
+Nha Trang,12.245,109.194,283
+La Gi,10.660,107.772,161
+Hạ Long,20.950,107.073,148
+Hòa Bình,20.817,105.338,105
+Haiphong,20.865,106.683,603
+Đưc Trọng,11.736,108.373,161
+Da Nang,16.068,108.221,752
+Ðà Lạt,11.946,108.442,197
+Cần Thơ,10.037,105.788,260
+Cam Ranh,11.921,109.159,147
+Cẩm Phả Mines,21.017,107.300,135
+Cà Mau,9.177,105.152,112
+Buôn Ma Thuột,12.667,108.038,147
+Biên Hòa,10.945,106.824,407
+Bảo Lộc,11.548,107.808,152
+Bạc Liêu,9.294,105.728,108
+#VN,Bac Ninh
+Cần Giuộc,10.609,106.671,152
+#VN,Dak Lak
+Huế,16.462,107.595,287
+#VN,Dong Thap
+Nam Định,20.434,106.177,193
+#VN,Hanoi
+Long Xuyên,10.386,105.435,158
+#VN,Lạng Sơn Province
+Ho Chi Minh City,10.823,106.630,3467
+#VN,Ninh Binh
+Mỹ Tho,10.360,106.360,122
+#VN,Quang Tri
+Hanoi,21.024,105.841,1431
+#VN,Thừa Thiên Huế Province
+Qui Nhon,13.776,109.224,210
+#XK,Mitrovica
+Mitrovicë,42.883,20.867,107
+#XK,Pristina
+Pristina,42.673,21.167,550
+#XK,Prizren
+Prizren,42.214,20.740,171
+#YE,Aden
+Aden,12.779,45.037,551
+#YE,Al Hudaydah
+Al Ḩudaydah,14.798,42.955,618
+#YE,Dhamār
+Dhamār,14.543,44.405,160
+#YE,Ibb Governorate
+Ibb,13.967,44.183,235
+#YE,Muhafazat Hadramaout
+Mukalla,14.542,49.124,258
+#YE,Sanaa Governorate
+Sanaa,15.355,44.207,1937
+#YE,Ta‘izz
+Ta‘izz,13.580,44.021,615
+#ZA,Eastern Cape
+Uitenhage,-33.758,25.397,229
+Queenstown,-31.898,26.875,105
+Port Elizabeth,-33.961,25.615,968
+East London,-33.015,27.912,479
+Bhisho,-32.847,27.442,137
+#ZA,Free State
+Welkom,-27.977,26.735,432
+Virginia,-28.104,26.866,123
+Kroonstad,-27.650,27.235,104
+Botshabelo,-29.267,26.726,310
+Bloemfontein,-29.121,26.214,463
+#ZA,Gauteng
+Roodepoort,-26.163,27.872,225
+Westonaria,-26.319,27.649,157
+Vereeniging,-26.673,27.926,475
+Vanderbijlpark,-26.712,27.838,247
+Tembisa,-25.996,28.227,512
+Soweto,-26.268,27.858,1695
+Randfontein,-26.184,27.702,134
+Randburg,-26.094,28.001,337
+Pretoria,-25.745,28.188,1619
+Nigel,-26.431,28.477,141
+Krugersdorp,-26.086,27.775,379
+Johannesburg,-26.202,28.044,2026
+Carletonville,-26.361,27.398,182
+Brakpan,-26.237,28.369,306
+Boksburg,-26.212,28.260,445
+Benoni,-26.188,28.321,605
+Alberton,-26.268,28.122,122
+Midrand,-25.990,28.128,173
+Centurion,-25.859,28.186,233
+#ZA,KwaZulu-Natal
+Vryheid,-27.770,30.792,150
+Richards Bay,-28.783,32.038,253
+Pietermaritzburg,-29.617,30.393,751
+Newcastle,-27.758,29.932,405
+Mpumalanga,-29.813,30.636,140
+Durban,-29.858,31.029,3120
+#ZA,Limpopo
+Mokopane,-24.194,29.010,101
+Polokwane,-23.904,29.469,124
+Phalaborwa,-23.943,31.141,109
+#ZA,Mpumalanga
+Witbank,-25.871,29.233,262
+Nelspruit,-25.474,30.970,110
+Middelburg,-25.775,29.465,155
+eMbalenhle,-26.533,29.067,142
+Bethal,-26.458,29.466,102
+#ZA,North West
+Rustenburg,-25.668,27.242,124
+Potchefstroom,-26.717,27.100,124
+Orkney,-26.980,26.673,146
+Klerksdorp,-26.852,26.667,179
+Brits,-25.635,27.780,122
+#ZA,Northern Cape
+Kimberley,-28.732,24.762,142
+#ZA,Western Cape
+Worcester,-33.647,19.449,128
+Paarl,-33.734,18.975,190
+Cape Town,-33.926,18.423,3433
+#ZM,Central Province
+Kabwe,-14.447,28.446,189
+#ZM,Copperbelt
+Ndola,-12.959,28.637,395
+Mufulira,-12.550,28.241,121
+Luanshya,-13.137,28.417,113
+Kitwe,-12.802,28.213,401
+Chingola,-12.529,27.884,149
+#ZM,Lusaka Province
+Lusaka,-15.407,28.287,1267
+#ZM,Southern Province
+Livingstone,-17.842,25.854,109
+#ZW,Bulawayo
+Bulawayo,-20.150,28.583,699
+#ZW,Harare
+Harare,-17.828,31.053,1543
+Chitungwiza,-18.013,31.076,340
+#ZW,Manicaland
+Mutare,-18.971,32.671,184
+#ZW,Midlands Province
+Gweru,-19.450,29.817,146

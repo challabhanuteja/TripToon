@@ -2,18 +2,9 @@
 // so there are no model files to download or license.
 // Model space: x = forward, y = left, z = up. Each vehicle sits on z = 0.
 import * as THREE from '../vendor/three.min.mjs';
+import { VEHICLES } from './vehicle-list.js';
 
-export const VEHICLES = [
-  { id: 'car', label: 'Car' },
-  { id: 'bike', label: 'Motorbike' },
-  { id: 'auto', label: 'Auto' },
-  { id: 'bus', label: 'Bus' },
-  { id: 'train', label: 'Train' },
-  { id: 'plane', label: 'Plane' },
-  { id: 'boat', label: 'Boat' },
-  { id: 'bicycle', label: 'Bicycle' },
-  { id: 'walk', label: 'Walk' },
-];
+export { VEHICLES };
 
 const INK = '#22343c', GLASS = '#2b4a5a', WHITE = '#ffffff', SKIN = '#c98a5e';
 const materials = new Map();
@@ -254,7 +245,8 @@ export class VehicleRenderer {
     this.renderer.render(this.scene, this.camera);
     return this.canvas;
   }
-  // Small pictures for the buttons.
+  // Small pictures for the buttons. The page uses ready-made copies in data/vehicles/,
+  // made with tools/make-pictures.mjs, so it can show them before this file has loaded.
   thumbnails(px = 192) {
     const was = this.px, out = {}, c = document.createElement('canvas');
     this.resize(px * 2);

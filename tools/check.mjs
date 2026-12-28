@@ -135,6 +135,7 @@ async function editing() {
     const before = JSON.stringify(await trip());
     await page.reload();
     await page.waitForFunction(() => window.mapAnimator?.film);
+    await page.evaluate(() => window.mapAnimator.loaded.then(() => true));      // the map comes after the page
     must(JSON.stringify(await trip()) === before, 'The trip changed');
   });
   await step('Every part of the film draws', async () => {

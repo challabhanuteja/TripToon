@@ -11,7 +11,8 @@
 
 import { loadPlaces } from './places.js';
 import { buildRecap, defaultYear, tripsInYear, yearsOf } from './recap.js';
-import { readTimeline, TimelineError } from './timeline-read.js';
+import { readTimeline } from './timeline-background.js';
+import { TimelineError } from './timeline-read.js';
 import { buildTrips, dateRange, suggestTrips } from './timeline-trip.js';
 
 const html = (recap) => `
@@ -266,6 +267,7 @@ export function mountImporter(element, { onTrip, recap = false }) {
     go('file', false);
     say('file', 'Reading your file. Big files can take a minute.');
     await new Promise((r) => setTimeout(r, 30)); // let the message appear first
+    loadPlaces().catch(() => {}); // meanwhile; a problem is reported below
     try {
       const read = await readTimeline(files);
       const towns = await loadPlaces().catch(() => {
@@ -273,6 +275,8 @@ export function mountImporter(element, { onTrip, recap = false }) {
       });
       if (mine !== turn) return;
       [history, places, shown] = [read, towns, AT_ONCE];
+      await new Promise((r) => setTimeout(r)); // a breath between two bigger jobs
+      if (mine !== turn) return;
       if (recap) return startRecap();
       trips = suggestTrips(history, places);
       picked = new Set(trips.length === 1 ? trips : []);

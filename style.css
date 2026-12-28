@@ -20,7 +20,8 @@ button { cursor: pointer; border: 0; background: none; padding: 0; touch-action:
 .app { display: grid; grid-template-columns: minmax(0, 1fr) 420px; height: 100dvh; }
 .stage { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 14px; min-height: 0; padding: 20px; }
 .screen { position: relative; flex: 0 1 auto; min-height: 0; display: grid; place-items: center; border-radius: 22px; overflow: hidden; background: #c9e9f3; box-shadow: 0 0 0 5px #fff, 0 18px 40px -18px rgba(12, 55, 72, .55); }
-.screen canvas { display: block; width: 100%; height: 100%; }
+.screen canvas { display: block; width: 100%; height: 100%; background: url(data/world.webp) center / cover; }
+.screen.waiting:has(.hello[hidden])::after { content: 'Getting the map…'; position: absolute; bottom: 10%; padding: 5px 14px; border-radius: 30px; background: var(--paper); font-weight: 700; font-size: 15px; white-space: nowrap; }
 .bigplay { position: absolute; width: 84px; height: 84px; border-radius: 50%; background: var(--yellow); box-shadow: 0 6px 0 rgba(12, 37, 48, .2); }
 .bigplay svg { width: 44px; margin: 4px 0 0 4px; fill: var(--ink); }
 .hello { position: absolute; left: 20px; right: 20px; padding: 20px; border-radius: 20px; background: var(--paper); text-align: center; }

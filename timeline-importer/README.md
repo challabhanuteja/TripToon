@@ -12,7 +12,8 @@ Run the tests with `node --test`.
 | `timeline-trip.js` | `suggestTrips(history, places)` finds trips away from home, `buildTrips(...)` joins the chosen ones into one |
 | `recap.js` | `buildRecap(history, places, ranges, { year })` joins a year of trips into one with chapters. `mountImporter(element, { onTrip, recap: true })` shows it |
 | `trip.js` | Edits a trip: add, remove, move, rename or merge stops, change vehicles |
-| `places.js`, `places.csv` | Finds towns by name or position, offline |
+| `timeline-background.js`, `timeline-worker.js` | The same `readTimeline`, run in the background so the page never freezes |
+| `places.js`, `places.csv` | Finds towns by name or position, offline. `places-big.csv` has just the bigger towns, to answer typing at once |
 | `samples/` | Made-up files, written by `tools/make-samples.mjs` |
 
 ## Good to know

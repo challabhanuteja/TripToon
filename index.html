@@ -22,6 +22,22 @@
 <meta name="twitter:card" content="summary_large_image">
 <link rel="stylesheet" href="vendor/maplibre-gl.css">
 <link rel="stylesheet" href="style.css">
+<!-- Everything the page needs to be usable, asked for at once. The map comes after (js/stage-later.js). -->
+<link rel="preload" href="fonts/baloo-2-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="modulepreload" href="js/app.js">
+<link rel="modulepreload" href="config.js">
+<link rel="modulepreload" href="js/stage-later.js">
+<link rel="modulepreload" href="js/exporter.js">
+<link rel="modulepreload" href="js/tiles.js">
+<link rel="modulepreload" href="js/film.js">
+<link rel="modulepreload" href="js/geo.js">
+<link rel="modulepreload" href="js/routes.js">
+<link rel="modulepreload" href="js/mapstyle.js">
+<link rel="modulepreload" href="js/search.js">
+<link rel="modulepreload" href="js/vehicle-list.js">
+<link rel="modulepreload" href="timeline-importer/places.js">
+<link rel="modulepreload" href="timeline-importer/trip.js">
+<link rel="preconnect" href="https://tiles.openfreemap.org" crossorigin>
 </head>
 <body>
 <main class="app">
