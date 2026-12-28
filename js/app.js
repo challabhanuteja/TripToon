@@ -1,7 +1,7 @@
 // The page: the list of places, the pop-ups and the player.
 import * as maplibregl from '../vendor/maplibre-gl.mjs';
 import { SITE_NAME } from '../config.js';
-import { nearestPlace, plain, searchPlaces } from '../timeline-importer/places.js';
+import { nearestPlace, plain, searchPlaces, similarPlaces } from '../timeline-importer/places.js';
 import { addStop, emptyTrip, mergeStop, moveStop, removeStop, setVehicle, updateStop } from '../timeline-importer/trip.js';
 import { canSave, saveVideo } from './exporter.js';
 import { SHAPES, buildFilm } from './film.js';
@@ -244,10 +244,18 @@ function finder(input, list, onPick, last = () => null) {
   const search = async () => {
     const text = input.value.trim(), mine = ++run;
     if (text.length < 2) return close();
-    let found = [], note = '';
-    try { found = nearestTwin(await searchPlaces(text, 12), last()).slice(0, 5).map((p, i) => (i ? p : asTyped(p, text))); if (!found.length) note = 'We don’t know that town. Check the spelling, or search online.'; } catch { note = 'The town list could not load. Try searching online.'; }
+    let found = [], note = '', guesses = false;
+    try {
+      found = nearestTwin(await searchPlaces(text, 12), last()).slice(0, 5).map((p, i) => (i ? p : asTyped(p, text)));
+      if (!found.length) {
+        found = await similarPlaces(text, 3, last());
+        guesses = found.length > 0;
+        note = guesses ? 'Did you mean one of these?' : 'We don’t know that town. Check the spelling, or search online.';
+      }
+    } catch { note = 'The town list could not load. Try searching online.'; }
     if (mine !== run) return;
-    on = 0;
+    // Enter only takes a guess when it is a big town, one letter away. Otherwise it searches online.
+    on = guesses && !(found[0].edits < 2 && found[0].population >= 50000) ? found.length : 0;
     items = [...found, { name: `Search online for “${text}”`, online: true }];
     draw(note);
   };
@@ -319,7 +327,7 @@ function editStop(id) {
   // A typed name is kept however the pop-up is closed.
   const keepName = () => { if (trip.stops.find(s => s.id === id)?.name !== typed()) commit(); };
   finder(find, list, place => { name.value = place.name; leave(); commit(place); }, () => trip.stops[trip.stops.findIndex(s => s.id === id) - 1]);
-  name.onkeydown = e => { if (e.key === 'Enter') { leave(); keepName(); } };
+  name.onkeydown = e => { if (e.key === 'Enter') { e.preventDefault(); leave(); keepName(); } };
   // Moving keeps the pop-up open, so a place can go several steps in a row.
   const spot = el('p', { aria: { live: 'polite' } }), order = el('div', { className: 'part', hidden: trip.stops.length < 2 });
   const steps = [['Go earlier', -1], ['Go later', 1]].map(([label, by]) => el('button', { className: 'btn plain', onclick: () => {
