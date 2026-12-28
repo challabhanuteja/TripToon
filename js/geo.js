@@ -13,6 +13,8 @@ export function km(a, b) {
   const h = Math.sin((b.lat - a.lat) * D / 2) ** 2 + Math.cos(a.lat * D) * Math.cos(b.lat * D) * Math.sin((b.lng - a.lng) * D / 2) ** 2;
   return 12742 * Math.asin(Math.min(1, Math.sqrt(h)));
 }
+// A distance the way people read it: 1,240 or, for short ones, 4.2
+export const kmText = d => (d >= 10 ? Math.round(d).toLocaleString('en-IN') : d.toFixed(1));
 
 // The same tilted camera MapLibre uses, so drawings land exactly on the map.
 // cam = { x, y (world), zoom, pitch, bearing }, size = [w, h] in map pixels.

@@ -60,7 +60,7 @@ async function visit() {
     if (url.host === 'routing.openstreetmap.de') {
       if (roadDelay) await new Promise(r => setTimeout(r, roadDelay));
       const [a, b] = url.pathname.split('/').pop().split(';').map(p => p.split(',').map(Number)), middle = [(a[0] + b[0]) / 2 + 0.05, (a[1] + b[1]) / 2];
-      return route.fulfill({ headers, json: { routes: [{ distance: 1000, geometry: { coordinates: [a, middle, b] } }] } });
+      return route.fulfill({ headers, json: { routes: [{ distance: Math.hypot(a[0] - b[0], a[1] - b[1]) * 130e3, geometry: { coordinates: [a, middle, b] } }] } });
     }
     if (url.host === 'nominatim.openstreetmap.org') return route.fulfill({ headers, json: [{ name: 'Tiny Village', address: { country: 'India' }, lat: '15.1', lon: '75.1' }] });
     return route.abort('internetdisconnected');

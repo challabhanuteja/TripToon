@@ -1,6 +1,6 @@
 // The film as a pure function of time: film.at(seconds) says where the camera
 // and the vehicle are. The preview and the saved video both use it.
-import { TILE, clamp, km, lerp, smooth, toWorld } from './geo.js';
+import { TILE, clamp, lerp, smooth, toWorld } from './geo.js';
 import { buildRecap } from './recap.js';
 import { legPath } from './routes.js';
 
@@ -49,10 +49,8 @@ export function buildFilm(trip, shape = 'tall', { seconds = 0, together = false 
   const first = toWorld(stops[0].lng, stops[0].lat), places = [first], legs = [];
   let distance = 0;
   for (let i = 0; i < stops.length - 1; i++) {
-    const { points, real } = legPath(stops[i], stops[i + 1], trip.legs[i].vehicle, places[i][0], i);
-    const path = new Path(points), b = bounds(points), straight = km(stops[i], stops[i + 1]);
-    const ends = Math.hypot(points[0][0] - points[points.length - 1][0], points[0][1] - points[points.length - 1][1]);
-    const long = straight * (ends > 0 && real ? clamp(path.length / ends, 1, 6) : 1);
+    const { points, km: long } = legPath(stops[i], stops[i + 1], trip.legs[i].vehicle, places[i][0], i);
+    const path = new Path(points), b = bounds(points);
     distance += long;
     // Close enough to see the vehicle move, far enough to see where it goes.
     const fit = Math.min(Math.log2(W * 0.7 / (TILE * Math.max(b[2] - b[0], 1e-7))), Math.log2(H * 0.6 / (TILE * Math.max(b[3] - b[1], 1e-7))));

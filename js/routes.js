@@ -56,11 +56,13 @@ export async function loadRoad(a, b, vehicle, stillWanted = () => true) {
       const route = (await r.json()).routes?.[0];
       const line = route?.geometry?.coordinates;
       // A detour many times longer than the straight line looks wrong, so skip it.
-      cache.set(key, line?.length > 1 && route.distance / 1000 < km(a, b) * 6 + 5 ? tidy(line) : null);
+      cache.set(key, line?.length > 1 && route.distance / 1000 < km(a, b) * 6 + 5 ? Object.assign(tidy(line), { km: route.distance / 1000 }) : null);
       return Boolean(cache.get(key));
     } catch { return false; }
   });
 }
+
+const lineKm = line => line.slice(1).reduce((sum, [lng, lat], i) => sum + km({ lng: line[i][0], lat: line[i][1] }, { lng, lat }), 0);
 
 function greatCircle(a, b, n = 96) {
   const v = p => [Math.cos(p.lat * D) * Math.cos(p.lng * D), Math.cos(p.lat * D) * Math.sin(p.lng * D), Math.sin(p.lat * D)];
@@ -74,6 +76,8 @@ function greatCircle(a, b, n = 96) {
 
 // World points for one leg. startX keeps the line on the same copy of the world
 // as the leg before it, so trips across the Pacific go the short way round.
+// km is the one distance used everywhere: what the road service says, else the length of
+// the sea route, else the straight way over the globe.
 export function legPath(a, b, vehicle, startX, index) {
   const road = roadNow(a, b, vehicle);
   let line = road ? [[a.lng, a.lat], ...road, [b.lng, b.lat]] : null;
@@ -88,5 +92,5 @@ export function legPath(a, b, vehicle, startX, index) {
     out.length = 0;
     for (let i = 0; i <= 60; i++) { const t = i / 60, u = 1 - t; out.push([u * u * A[0] + 2 * u * t * cx + t * t * B[0], u * u * A[1] + 2 * u * t * cy + t * t * B[1]]); }
   }
-  return { points: out, real: Boolean(road) };
+  return { points: out, km: road ? road.km ?? lineKm(line) : km(a, b) };
 }

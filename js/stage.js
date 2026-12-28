@@ -1,7 +1,7 @@
 // Draws one frame of the film: map, route, vehicle, names and credits.
 import * as maplibregl from '../vendor/maplibre-gl.mjs';
 import { MAP_CREDIT, SITE_URL } from '../config.js';
-import { TILE, clamp, lerp, projector, smooth, toLngLat } from './geo.js';
+import { TILE, clamp, kmText, lerp, projector, smooth, toLngLat } from './geo.js';
 import { mapStyle, useBundledSea } from './mapstyle.js';
 import { keepTiles, keptTile } from './tiles.js';
 import { VehicleRenderer } from './vehicles.js';
@@ -239,8 +239,8 @@ export class Stage {
       c.globalAlpha = titleIn;
       if (title) this.text(title, W / 2, top - (1 - titleIn) * 14 * k, 50 * k, { weight: 800, halo: 11 * k, max: W * 0.86 });
       if (f.scene === 'end') {
-        const n = new Set(film.trip.stops.map(s => s.name)).size, km = film.distance >= 10 ? Math.round(film.distance).toLocaleString('en-IN') : film.distance.toFixed(1);
-        this.text(`${n} ${n === 1 ? 'place' : 'places'} · ${km} km`, W / 2, top + 42 * k, 25 * k, { weight: 700, halo: 7 * k, max: W * 0.8 });
+        const n = new Set(film.trip.stops.map(s => s.name)).size;
+        this.text(`${n} ${n === 1 ? 'place' : 'places'} · ${kmText(film.distance)} km`, W / 2, top + 42 * k, 25 * k, { weight: 700, halo: 7 * k, max: W * 0.8 });
       }
       c.globalAlpha = 1;
     }

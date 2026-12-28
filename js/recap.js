@@ -27,8 +27,7 @@ export function buildRecap(trip, shape, { seconds: chosen = 0, together = false 
   const places = [toWorld(stops[0].lng, stops[0].lat)], legs = [], owner = legChapters(trip);
   let distance = 0;
   stops.slice(1).forEach((s, i) => {
-    const { points, real } = legPath(stops[i], s, trip.legs[i].vehicle, places[i][0], i), path = new Path(points), straight = km(stops[i], s);
-    const ends = Math.hypot(points[0][0] - points.at(-1)[0], points[0][1] - points.at(-1)[1]), long = straight * (ends > 0 && real ? clamp(path.length / ends, 1, 6) : 1);
+    const { points, km: long } = legPath(stops[i], s, trip.legs[i].vehicle, places[i][0], i), path = new Path(points), straight = km(stops[i], s);
     distance += long;
     legs.push({ path, straight, km: long, vehicle: trip.legs[i].vehicle, box: bounds(points), i });
     places.push(points.at(-1));
