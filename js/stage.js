@@ -196,7 +196,7 @@ export class Stage {
       if (title) this.text(title, W / 2, top - (1 - titleIn) * 14 * k, 50 * k, { weight: 800, halo: 11 * k, max: W * 0.86 });
       if (f.scene === 'end') {
         const n = new Set(film.trip.stops.map(s => s.name)).size, km = film.distance >= 10 ? Math.round(film.distance).toLocaleString('en-IN') : film.distance.toFixed(1);
-        this.text(`${n} places · ${km} km`, W / 2, top + 42 * k, 25 * k, { weight: 700, halo: 7 * k, max: W * 0.8 });
+        this.text(`${n} ${n === 1 ? 'place' : 'places'} · ${km} km`, W / 2, top + 42 * k, 25 * k, { weight: 700, halo: 7 * k, max: W * 0.8 });
       }
       c.globalAlpha = 1;
     }
