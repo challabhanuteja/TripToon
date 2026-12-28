@@ -97,8 +97,14 @@ Vehicles: `car`, `bike` (motorbike), `bicycle`, `auto`, `bus`, `train`, `plane`,
 
 ## Privacy
 
-Trips and photos stay in the browser. Photos are kept as small copies without their hidden details, such as
-where they were taken, and are deleted when you open the page after removing them. What goes out: requests for map pieces around the route, the
+The Timeline file is read in the browser and is never uploaded or kept. The trip made from it is remembered
+in that browser only, until "Start again" is pressed. A welcome says this on the first visit, and "Your privacy" on the page
+opens it again. Its text is in `js/app.js`; keep it true when you change what the site does.
+
+Photos stay in that browser too, as small copies without hidden details such as where they were taken.
+Removed photos are deleted about a minute later, or when the page is opened again.
+
+What goes out: requests for map pieces around the route, the
 start and end of each road leg (to find the road), and the words you search for only when you choose
 "Search online".
 

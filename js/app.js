@@ -67,6 +67,7 @@ function change(next, { keepTime = false } = {}) {
   render();
   rebuild(keepTime);
   options(); soundButton();
+  forgetLater();
   roads = fetchRoads();
 }
 /** Loads a whole trip, for example from the Timeline importer. */
@@ -238,6 +239,15 @@ function setPhotos(id, photos) {
   const { photos: _, ...stop } = trip.stops.find(s => s.id === id);
   change({ ...trip, stops: trip.stops.map(s => (s.id === id ? { ...stop, ...(photos.length && { photos }) } : s)) }, { keepTime: true });
 }
+// Deletes photos that were taken out, once "Undo" can't bring them back.
+let forgetting = 0;
+const forgetLater = () => { clearTimeout(forgetting); forgetting = setTimeout(forgetPhotos, 60000); };
+function forgetPhotos() {
+  if (reading || !$('toast').hidden || dialog.open) return forgetLater();
+  let other = null;                            // the trip may have been changed in another tab
+  try { other = JSON.parse(localStorage.getItem(STORE))?.trip; } catch { /* private mode */ }
+  tidyPhotos(new Set([trip, other].flatMap(t => t?.stops || []).flatMap(s => s?.photos || [])));
+}
 const picker = $('photos');
 let pickFor = null;
 function pickPhotos(id) { pickFor = id; picker.value = ''; picker.click(); }
@@ -383,15 +393,17 @@ $('find').addEventListener('blur', () => setTimeout(() => { if (document.activeE
 // ---------- pop-ups ----------
 const dialog = $('dialog');
 let onClose = null, keepOpen = false;          // keepOpen: a click outside does not close it
-function open(title, content, { wide = false, closed = null, keep = false } = {}) {
+function open(title, content, { wide = false, closed = null, keep = false, about = '' } = {}) {
   pause();
   if (dialog.open) shut();
   dialog.className = wide ? 'wide' : '';
   dialog.replaceChildren(el('div', { className: 'head' }, el('h2', { id: 'dialog-title' }, title), el('button', { className: 'icon', aria: { label: 'Close' }, onclick: () => dialog.close() }, icon(X))), ...content.filter(Boolean));
+  // about: the id of a text that screen readers read out as soon as the pop-up opens.
+  if (about) dialog.setAttribute('aria-describedby', about); else dialog.removeAttribute('aria-describedby');
   onClose = closed;
   keepOpen = keep;
   dialog.showModal();
-  dialog.querySelector('[data-first]')?.focus();
+  dialog.querySelector('[data-first]')?.focus({ preventScroll: true });
 }
 function shut() { const f = onClose; onClose = null; dialog.close(); f?.(); }
 dialog.onclose = () => { if (dialog.open) return; const f = onClose; onClose = null; f?.(); };
@@ -661,6 +673,24 @@ function showVideo(result, fileName) {
   video.play().catch(e => { if (e.name !== 'NotAllowedError') return; video.muted = true; return video.play(); }).catch(() => {});
 }
 
+// ---------- welcome ----------
+// Bhanu approved this text word for word. Every sentence must stay true: see "Privacy" in the README.
+const WELCOMED = 'triptoon-welcomed';
+function welcome() {
+  open(el('span', {}, `Welcome to ${SITE_NAME}!\u00a0`, el('span', { aria: { hidden: 'true' } }, '👋')), [
+    el('div', { id: 'welcome', className: 'welcome' },
+      el('p', {}, el('b', {}, 'Your trips stay yours.'), ' Your Timeline file is opened right here in your browser, and your video is made here too. We never upload your file or keep a copy.'),
+      el('p', {}, `To draw the map and roads, ${SITE_NAME} asks free map services about the places on your route. They never get your Timeline file.`),
+      el('p', {}, `We made ${SITE_NAME} so anyone can turn their trips into a fun video to share. No editing skills needed!`)),
+    el('div', { className: 'row stay' }, el('button', { className: 'btn main', data: { first: '' }, onclick: () => dialog.close() }, 'Let’s go!')),
+  ], { about: 'welcome', keep: true, closed: () => keep(WELCOMED, 'yes') });
+}
+$('privacy').onclick = welcome;
+function welcomeOnce() {
+  try { if (localStorage.getItem(WELCOMED)) return; } catch { /* private mode: say it every time */ }
+  welcome();
+}
+
 // ---------- go ----------
 $('brand').textContent = SITE_NAME;
 // In January and February people look back at the year before.
@@ -671,8 +701,9 @@ try { render(); rebuild(false); } catch (e) {
   trip = emptyTrip(''); shape = 'tall';
   shapes(); render(); rebuild(false);
 }
-tidyPhotos(new Set(trip.stops.flatMap(s => s.photos || [])));
+forgetPhotos();
 roads = fetchRoads();
+welcomeOnce();
 stage.ready.then(show, () => toast('The map could not load. Check your internet, then open this page again.'));
 document.fonts.load('700 20px "Baloo 2"').then(() => document.fonts.load('800 20px "Baloo 2"')).then(() => { if (!playing) stage.onmap?.(); });
 window.mapAnimator = { setTrip, getTrip: () => structuredClone(trip), loaded: stage.loaded, get stage() { return stage.real || stage; }, get film() { return film; }, seek(t) { pause(); time = t; stage.draw(film, t); tick(); } };

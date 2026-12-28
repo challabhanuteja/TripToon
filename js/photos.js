@@ -23,7 +23,8 @@ async function store(mode, job) {
     deal.onerror = deal.onabort = () => fail(deal.error);
   });
 }
-const read = async id => memory.get(id) || store('readonly', s => s.get(id)).catch(() => null);
+// Kept as plain bytes, because Safari can't keep files in a private window.
+const read = async id => memory.get(id) || store('readonly', s => s.get(id)).then(b => b && new Blob([b], { type: 'image/jpeg' })).catch(() => null);
 /** Throws away photos that no place uses any more. */
 export async function tidyPhotos(used) {
   try { for (const id of await store('readonly', s => s.getAllKeys())) if (!used.has(id)) await store('readwrite', s => s.delete(id)); } catch { /* nothing kept */ }
@@ -85,7 +86,8 @@ export async function addPhoto(file) {
   c.width = 0;                                  // iPhones are slow to give this memory back by themselves
   if (!blob) throw new Error('This picture could not be made smaller');
   const id = `p${Date.now().toString(36)}${(count++).toString(36)}${Math.random().toString(36).slice(2, 6)}`;
-  await store('readwrite', s => s.put(blob, id)).catch(() => memory.set(id, blob));
+  const bytes = await blob.arrayBuffer();
+  await store('readwrite', s => s.put(bytes, id)).catch(() => memory.set(id, blob));
   return id;
 }
 

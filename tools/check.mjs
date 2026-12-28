@@ -94,6 +94,12 @@ async function visit() {
     await page.waitForFunction(() => window.mapAnimator, null, { timeout: 30000 });
     await page.evaluate(() => window.mapAnimator.stage.ready);
   });
+  await step('The privacy welcome shows on a first visit, and closes', async () => {
+    must(await page.locator('#dialog').evaluate(d => d.open), 'The welcome did not show');
+    must(/Your trips stay yours/.test(await page.locator('#dialog').innerText()), 'The welcome has the wrong text');
+    await page.keyboard.press('Enter');          // the button has the keyboard already
+    must(!(await page.locator('#dialog').evaluate(d => d.open)), 'The welcome did not close');
+  });
   return { page, sent, trip, colours, step };
 }
 
@@ -139,6 +145,13 @@ async function editing() {
     await page.waitForFunction(() => window.mapAnimator?.film);
     await page.evaluate(() => window.mapAnimator.loaded.then(() => true));      // the map comes after the page
     must(JSON.stringify(await trip()) === before, 'The trip changed');
+  });
+  await step('The privacy welcome shows once, and “Your privacy” opens it again', async () => {
+    must(!(await page.locator('#dialog').evaluate(d => d.open)), 'The welcome came back on the second visit');
+    await page.click('#privacy');
+    must(/Your trips stay yours/.test(await page.locator('#dialog').innerText()), 'The link does not open the text');
+    await page.keyboard.press('Escape');
+    must(await page.evaluate(() => !document.getElementById('dialog').open && document.activeElement.id === 'privacy'), 'Closing it should lead back to the link');
   });
   await step('Every part of the film draws', async () => {
     const bad = await page.evaluate(() => {
@@ -210,7 +223,7 @@ async function editing() {
     await page.evaluate(() => window.mapAnimator.loaded.then(() => true));
     must(await photos() === 3, 'The photos were gone after a reload');
     await page.locator('.photo').nth(1).click();
-    await page.locator('#dialog img').nth(2).evaluate(i => i.decode());
+    await until(() => page.locator('#dialog img').nth(2).evaluate(i => i.naturalWidth > 0), 'The kept photos do not open');
     await page.getByRole('button', { name: 'Remove photo 1' }).click();
     must(await photos() === 2, 'The photo was not removed');
     await page.locator('#toast button').click();
