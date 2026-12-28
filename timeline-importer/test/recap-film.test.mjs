@@ -155,3 +155,15 @@ test('a trip stays in one piece, and a trip without a ride is not counted', () =
     assert.deepEqual(new Set(owner), new Set(moved.recap.chapters.map(c => c.id)));
   }
 });
+
+test('a vehicle that goes back the way it came turns round smoothly', () => {
+  const stops = [['Bengaluru', 12.97, 77.59], ['Mysuru', 12.3, 76.65, 'a'], ['Bengaluru', 12.97, 77.59], ['Chennai', 13.08, 80.27, 'b'], ['Bengaluru', 12.97, 77.59]].map(([name, lat, lng, chapter], i) => ({ id: `s${i}`, name, lat, lng, ...(chapter && { chapter }) }));
+  const trip = { title: '', stops, legs: stops.slice(1).map((s, i) => ({ from: stops[i].id, to: s.id, vehicle: 'car' })), recap: { year: 2026, chapters: ['a', 'b'].map(id => ({ id, name: id, from: '2026-03-01', to: '2026-03-02' })) } };
+  const film = buildFilm(trip, 'tall', { seconds: 60 });
+  let last = null;
+  for (let t = 0; t < film.duration; t += 1 / 120) {
+    const v = film.at(t).vehicle, way = v && ((v.heading - (last?.heading ?? v.heading) + 540) % 360 + 360) % 360 - 180;
+    if (v) assert.ok(Math.abs(way) < 40, `turns ${way} at ${t}`);
+    last = v;
+  }
+});

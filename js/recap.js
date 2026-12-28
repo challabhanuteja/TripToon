@@ -219,6 +219,12 @@ export function buildRecap(trip, shape, { seconds: chosen = 0, together = false 
           const home = projector(all.camAt(t), size).point(...places[0]);
           return r && r[0] - side / 2 > 6 * k && r[0] + side / 2 < W - 6 * k && r[1] - side / 2 > H * 0.235 && r[1] + side / 2 < H - 26 * k
             && !(home && Math.abs(home[0] - r[0]) < side / 2 && Math.abs(home[1] - r[1]) < side / 2) && !signs.some(n => t > n.from - 0.1 && t < n.till + 0.5 && hits(signBox(n, projector(all.camAt(t), size))))
+            && !chapters.some(o => {        // nor a vehicle of another trip
+              const l = o !== c && o.legs.findLast(l => t >= l.start - 0.1);
+              if (!l || t > o.legs.at(-1).end) return false;
+              const q = projector(all.camAt(t), size).point(...l.path.point(progress(l, t) * l.path.length));
+              return q && hits([q[0], q[1], 44 * k, 44 * k]);
+            })
             && !album.some(o => t > o.from - 0.1 && t < o.to + 0.1 && hits(o.rect(t)));
         });
         if (!free) continue;
@@ -266,11 +272,13 @@ export function buildRecap(trip, shape, { seconds: chosen = 0, together = false 
     const i = clamp(route.findLastIndex(l => t >= l.start), 0, route.length - 1), l = route[i], p = progress(l, t), d = p * l.path.length, [x, y] = l.path.point(d), a = t - l.start, b = l.end + (l.stays || 0) - t;
     const prev = route[i - 1], next = route[i + 1], calm = 0.16;
     let scale = 0.84, way = heading(l, d, zoom);
+    // One angle for both halves of a turn, so a vehicle that goes back the way it came never flips over.
+    const bend = (from, to) => turn(0, heading(to, 0, zoom) - heading(from, from.path.length, zoom), 1);
     // At a stop the vehicle turns round, or makes room for the next one.
     if (!prev || prev.vehicle !== l.vehicle) scale *= smooth(a / calm);
-    else if (a < calm) way = turn(way, heading(prev, prev.path.length, zoom), 0.5 - a / calm / 2);
+    else if (a < calm) way -= bend(prev, l) * (0.5 - a / calm / 2);
     if (!next || next.vehicle !== l.vehicle) scale *= smooth(b / calm);
-    else if (b < calm) way = turn(way, heading(next, 0, zoom), 0.5 - b / calm / 2);
+    else if (b < calm) way += bend(l, next) * (0.5 - b / calm / 2);
     const px = l.path.length * TILE * 2 ** zoom, u = clamp(a / (l.end - l.start), 0, 1);
     return { leg: l.i, done: d, kind: l.vehicle, x, y, scale, moving: smooth(Math.min(u, 1 - u) / 0.15), heading: way, up: l.vehicle === 'plane' ? Math.min(110, px * 0.16) * Math.sin(Math.PI * p) ** 0.8 : 0 };
   }
@@ -414,7 +422,7 @@ export function tidyRecap(trip) {
   const stops = [], legs = [];
   trip.stops.forEach((s, i) => {
     const last = stops.at(-1);
-    if (last && !last.chapter && !s.chapter && last.name === s.name && km(last, s) < 15) return;
+    if (last && !last.chapter && !s.chapter && (last.name === s.name || (last.home && s.home)) && km(last, s) < 15) return;
     if (last) legs.push({ from: last.id, to: s.id, vehicle: trip.legs[i - 1].vehicle });
     stops.push(s);
   });

@@ -30,7 +30,7 @@ const SUN = 'M12 7.500a4.500 4.500 0 1 0 0 9a4.500 4.500 0 1 0 0-9zM12 2v2M12 20
 const SOUND_ON = 'M4 9.500h3.500L12 5.500v13l-4.500-4H4zM15.500 9a4.200 4.200 0 0 1 0 6M18 6.500a7.800 7.800 0 0 1 0 11', SOUND_OFF = 'M4 9.500h3.500L12 5.500v13l-4.500-4H4zM16 9.500l5 5M21 9.500l-5 5';
 const EXAMPLE = {
   title: 'My India trip',
-  stops: [['Delhi', 28.6448, 77.2167], ['Agra', 27.1767, 78.0081], ['Jaipur', 26.9124, 75.7873], ['Mumbai', 18.9388, 72.8354], ['Goa', 15.4989, 73.8278], ['Hampi', 15.335, 76.46]].map(([name, lat, lng], i) => ({ id: `e${i}`, name, lat, lng })),
+  stops: [['Delhi', 28.6448, 77.2167], ['Agra', 27.1767, 78.0081], ['Jaipur', 26.9124, 75.7873], ['Mumbai', 18.9388, 72.8354], ['Goa', 15.4989, 73.8278], ['Hampi', 15.335, 76.46]].map(([name, lat, lng], i) => ({ id: `e${i}`, name, lat, lng, country: 'IN' })),
   legs: ['auto', 'train', 'plane', 'boat', 'bike'].map((vehicle, i) => ({ from: `e${i}`, to: `e${i + 1}`, vehicle })),
 };
 const STORE = 'triptoon-trip';
@@ -251,9 +251,10 @@ function removeTrip(c) {
   toast(`Removed ${c.name}`, 'Undo', () => back());
 }
 function join(stop, into) {
-  const back = bookmark();
+  const back = bookmark(), count = () => trip.stops.reduce((n, s) => n + (s.photos?.length || 0), 0), had = count();
   change(retitle(mergeStop(trip, stop.id, into.id), stop, into.home ? '' : into.name));
-  toast(`${stop.name} is now part of ${into.name}`, 'Undo', () => { back(); focusOn(`name-${stop.id}`); });
+  const lost = had - count();
+  toast(`${stop.name} is now part of ${into.name}${lost ? `. A place can show ${MOST} photos, so ${lost} ${lost === 1 ? 'was' : 'were'} left out` : ''}`, 'Undo', () => { back(); focusOn(`name-${stop.id}`); });
 }
 function remove(stop) {
   const back = bookmark();
@@ -307,8 +308,10 @@ picker.onchange = async () => {
   // Shows the new photo in the video right away.
   const spot = film?.album?.find(p => p.id === added[0]);
   if (spot && !busy) { time = Math.min(spot.from + 0.7, spot.to - 0.35); stage.draw(film, time); tick(); }
+  const fit = added.filter(id => film?.album?.some(p => p.id === id)).length, all = added.length;
   toast(bad ? `${bad} ${bad === 1 ? 'picture' : 'pictures'} didn’t open. The others are in.` : files.length > room ? `A place can show ${MOST} photos, so we took the first ${added.length}.`
-    : film && !spot ? 'No room for this photo. Make the video longer under “Video options”.' : 'Photo added. It stays on your device.');
+    : film && !fit ? `No room for ${all === 1 ? 'this photo' : 'these photos'}. Make the video longer under “Video options”.`
+    : film && fit < all && !allAtOnce() ? `Only ${fit} of ${all} photos fit. Make the video longer under “Video options”.` : all === 1 ? 'Photo added. It stays on your device.' : `${all} photos added. They stay on your device.`);
 };
 function showPhotos(id) {
   const stop = trip.stops.find(s => s.id === id), photos = photosOf(id);
@@ -362,7 +365,8 @@ async function nearestTwin(found, last) {
   if (!last || !found.length) return found;
   const name = plain(found[0].name), twins = found.filter(p => plain(p.name) === name && p.population >= found[0].population / 10);
   if (twins.length < 2) return found;
-  const country = last.country || (allTownsLoaded() && (await nearestPlace(last.lat, last.lng).catch(() => null))?.countryCode);
+  const country = last.country || last.town?.split('|')[2] || (allTownsLoaded() && (await nearestPlace(last.lat, last.lng).catch(() => null))?.countryCode);
+  if (!country && !allTownsLoaded()) return found;      // the biggest one, until the whole list is here
   const rank = p => (trip.stops.some(s => km(s, p) < 5) ? 0 : p.countryCode === country ? 1 : 2);
   const [best] = twins.sort((a, b) => rank(a) - rank(b) || km(last, a) - km(last, b));
   return best ? [best, ...found.filter(p => p !== best)] : found;
@@ -609,7 +613,8 @@ function setLength(done) {
   rebuild(true);
   if (done) options();
 }
-slider.oninput = () => {                       // the words follow the finger, the film follows a moment later
+slider.oninput = () => {
+  if (undoing) hideToast();                       // the words follow the finger, the film follows a moment later
   lengthText.textContent = inWords(slider.value);
   slider.setAttribute('aria-valuetext', inWords(slider.value));
   slider.style.setProperty('--part', `${(slider.value - SHORTEST) / (LONGEST - SHORTEST) * 100}%`);
@@ -623,7 +628,7 @@ function options() {
   while (lengthRow.nextSibling) lengthRow.nextSibling.remove();
   $('option-rows').append(...[
     optionRow('Video colours', [['light', 'Light'], ['dark', 'Dark']], look, setLook),
-    year?.chapters.length > 1 ? optionRow('Show my trips', [['no', 'One by one'], ['yes', 'All together']], together ? 'yes' : 'no', s => { together = s === 'yes'; rebuild(false); soundButton(); if (!audible()) sound.stop(); else if (playing) startSound(); }) : null,
+    year?.chapters.length > 1 ? optionRow('Show my trips', [['no', 'One by one'], ['yes', 'All together']], together ? 'yes' : 'no', s => { if (undoing) hideToast(); together = s === 'yes'; rebuild(false); soundButton(); if (!audible()) sound.stop(); else if (playing) startSound(); }) : null,
     optionRow('Quality', [['auto', 'Auto'], ...Object.keys(QUALITIES).map(q => [q, `${q}p`])], quality, setQuality,
       quality === 'auto' ? 'Auto picks the best quality that saves quickly on your device.' : wait > TOO_LONG ? `Saving may take ${minutes(wait)} on this device. Auto is quicker.` : 'A bigger number looks sharper and takes longer to save.'),
   ].filter(Boolean));
