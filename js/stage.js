@@ -1,7 +1,7 @@
 // Draws one frame of the film: map, route, vehicle, names and credits.
 import * as maplibregl from '../vendor/maplibre-gl.mjs';
 import { MAP_CREDIT, SITE_URL } from '../config.js';
-import { TILE, clamp, projector, smooth, toLngLat } from './geo.js';
+import { TILE, clamp, lerp, projector, smooth, toLngLat } from './geo.js';
 import { mapStyle, useBundledSea } from './mapstyle.js';
 import { keepTiles, keptTile } from './tiles.js';
 import { VehicleRenderer } from './vehicles.js';
@@ -10,6 +10,7 @@ maplibregl.addProtocol('kept', keptTile);
 const FONT = '"Baloo 2", "Noto Sans", system-ui, sans-serif', INK = '#17303a', ROUTE = '#ff3d5a', YELLOW = '#ffc61a';
 const VEHICLE = 172;                          // size of the vehicle sprite's box, relative to a 540 wide frame
 const pop = t => { t = clamp(t, 0, 1); return t === 0 ? 0 : 1 + 2.4 * (t - 1) ** 3 + 1.4 * (t - 1) ** 2; };
+const mix = (a, b, t) => `rgb(${[1, 3, 5].map(i => Math.round(lerp(parseInt(a.slice(i, i + 2), 16), parseInt(b.slice(i, i + 2), 16), t))).join()})`;
 
 export class Stage {
   constructor(canvas, host) {
@@ -145,39 +146,75 @@ export class Stage {
     this.text(label, x, y + size * 0.07, size, { weight, color });
     return [w, h];
   }
+  // In the far view a name sits below (1) or above (-1) its place, or stays away (0).
+  // Decided once for the whole film, so names don't hop about while the camera moves.
+  sides(film, k) {
+    const c = this.ctx, cam = film.at(film.duration).cam, pr = projector(cam, this.size), n = film.places.length, taken = [], sides = [], seen = [], W = this.size[0];
+    for (const i of film.places.map((_, i) => i).sort((a, b) => first(a) - first(b))) {
+      const q = pr.point(...film.places[i]), name = film.trip.stops[i].name || 'Stop', size = 17 * k;
+      sides[i] = 0;
+      if (!q || seen.some(o => o[2] === name && Math.hypot(o[0] - q[0], o[1] - q[1]) < 30 * k)) continue;
+      seen.push([q[0], q[1], name]);
+      c.font = `700 ${size}px ${FONT}`;
+      const w = Math.min(c.measureText(name).width, W * 0.62) + size * 1.4, h = size * 1.8, x = clamp(q[0], w / 2 + 14 * k, W - w / 2 - 14 * k);
+      sides[i] = [1, -1].find(d => !taken.some(b => Math.abs(b[0] - x) < (b[2] + w) / 2 + 3 && Math.abs(b[1] - q[1] - d * 25 * k) < (b[3] + h) / 2 + 2)) || 0;
+      if (sides[i]) taken.push([x, q[1] + sides[i] * 25 * k, w, h]);
+    }
+    function first(i) { return i === 0 ? -2 : i === n - 1 ? -1 : i; }
+    return sides;
+  }
   pins(film, f, pr, k) {
-    const c = this.ctx, wide = ['intro', 'dive', 'rise', 'end'].includes(f.scene), taken = [], [W, H] = this.size, n = film.places.length;
+    const c = this.ctx, taken = [], [W, H] = this.size, n = film.places.length;
+    // 1 in the far view, 0 up close, and in between while the camera dives or rises.
+    const far = { intro: 1, dive: 1 - smooth(f.u), rise: smooth(f.u), end: 1 }[f.scene] ?? 0;
+    if (far && this.sided !== film) { this.sided = film; this.side = this.sides(film, k); }
+    const last = f.scene === 'rise' ? n - 1 : -1;               // the final name settles down as the camera leaves
     const order = film.places.map((_, i) => i).sort((a, b) => rank(a) - rank(b));
     function rank(i) { return i === f.stop ? -3 : i === 0 ? -2 : i === n - 1 ? -1 : i; }
-    const seen = [], named = [], car = f.vehicle && f.vehicle.scale > 0.3 ? pr.point(f.vehicle.x, f.vehicle.y) : null;
+    const seen = [], named = [], car = f.vehicle && f.vehicle.scale > 0.01 ? pr.point(f.vehicle.x, f.vehicle.y) : null;
     film.places.forEach((p, i) => {
       const q = pr.point(p[0], p[1]);
       if (!q || q[0] < -60 || q[0] > W + 60 || q[1] < -60 || q[1] > H + 60) return;
       const show = f.scene === 'intro' ? pop((f.since - 0.35 - 0.9 * i / n) / 0.4) : 1;
       if (show <= 0) return;
-      const r = (wide ? 7.5 : 9.5) * k * show, been = i <= f.reached;
+      const r = lerp(9.5, 7.5, far) * k * show, been = i <= f.reached;
       c.fillStyle = '#fff'; c.beginPath(); c.arc(q[0], q[1], r * 1.45, 0, 7); c.fill();
       c.fillStyle = been ? ROUTE : INK; c.beginPath(); c.arc(q[0], q[1], r, 0, 7); c.fill();
       seen[i] = [q, show];
     });
     for (const i of order) {
       if (!seen[i]) continue;
-      const [q, show] = seen[i], here = i === f.stop, name = film.trip.stops[i].name || 'Stop';
-      const gap = car && !here ? Math.hypot(q[0] - car[0], q[1] - car[1]) / k : 999;     // names step aside for the vehicle
-      if (gap < 62) continue;
-      const grow = here ? Math.min(f.u * 5, i === n - 1 && f.scene === 'stop' ? 1 : (1 - f.u) * 5, 1) : 0;
-      const size = (wide ? 17 : 19 + 9 * smooth(grow)) * k * show, below = (wide ? 25 : 40 + 8 * smooth(grow)) * k;
+      const [q, show] = seen[i], here = i === f.stop || i === last, name = film.trip.stops[i].name || 'Stop';
+      let grow = 0, seeing = 1;
+      if (i === last) grow = 1 - smooth(f.u * 2.5);
+      else if (here) {
+        const leave = i === n - 1 ? 1 : (1 - f.u) * 5;
+        grow = smooth(Math.min(f.u * 5, leave));
+        seeing = smooth(Math.min(i ? f.u * 5 : 1, i === n - 1 ? 1 : (1 - f.u) * 5));
+      } else if (car) {                                          // names step aside for the vehicle
+        const gap = Math.hypot(q[0] - car[0], q[1] - car[1]) / k;
+        seeing = lerp(1, clamp((gap - 62) / 34, 0, 1), clamp(f.vehicle.scale * 1.5, 0, 1));
+      }
+      const side = far ? this.side[i] : 1;
+      if (far && i !== last) seeing *= side > 0 ? 1 : side < 0 ? smooth(Math.abs(2 * far - 1) * 2) : smooth(1 - far * 1.5);
+      if (i === last && side <= 0) seeing *= side ? smooth(Math.abs(2 * far - 1) * 2) : smooth(2 - far * 2);
+      if (named.some(o => o[2] === name && Math.hypot(o[0] - q[0], o[1] - q[1]) < 30 * k)) continue;   // a round trip names its start once
+      if (seeing <= 0.01) continue;
+      const size = (lerp(19, 17, far) + 9 * grow) * k * show, y = q[1] + (lerp(40, 25, far) + 8 * grow) * k * (side < 0 && far > 0.5 ? -1 : 1);
       c.font = `700 ${size}px ${FONT}`;
       const w = Math.min(c.measureText(name).width, W * 0.62) + size * 1.4, h = size * 1.8;
       const x = clamp(q[0], w / 2 + 14 * k, W - w / 2 - 14 * k);
-      const spots = here || !wide ? [q[1] + below] : [q[1] + below, q[1] - below];
-      c.globalAlpha = Math.min(1, (gap - 62) / 34);
-      if (named.some(o => o[2] === name && Math.hypot(o[0] - q[0], o[1] - q[1]) < 30 * k)) continue;   // a round trip names its start once
+      if (!here) seeing *= smooth((w / 2 - Math.abs(x - q[0])) / (36 * k)) * smooth((q[1] + 60 * k) / (50 * k));      // fades out as its place leaves the picture
+      // Fades as it gets close to a name that matters more, instead of blinking off.
+      for (const b of taken) {
+        const apart = Math.max(Math.abs(b[0] - x) - (b[2] + w) / 2, Math.abs(b[1] - y) - (b[3] + h) / 2);
+        seeing *= 1 - b[4] * (1 - smooth(apart / ((far ? 3 : 26) * k)));
+      }
+      if (seeing <= 0.01) continue;
       named.push([q[0], q[1], name]);
-      const y = spots.find(s => !taken.some(b => Math.abs(b[0] - x) < (b[2] + w) / 2 + 3 && Math.abs(b[1] - s) < (b[3] + h) / 2 + 2));
-      if (y === undefined || (Math.abs(x - q[0]) > w / 2 && !here)) continue;
-      taken.push([x, y, w, h]);
-      this.pill(name, x, y, size, { fill: here ? YELLOW : '#fff', max: W * 0.62 });
+      taken.push([x, y, w, h, Math.min(1, seeing * 1.5)]);
+      c.globalAlpha = seeing;
+      this.pill(name, x, y, size, { fill: here ? mix('#ffffff', YELLOW, grow) : '#fff', max: W * 0.62 });
     }
     c.globalAlpha = 1;
   }
@@ -196,7 +233,7 @@ export class Stage {
       if (title) this.text(title, W / 2, top - (1 - titleIn) * 14 * k, 50 * k, { weight: 800, halo: 11 * k, max: W * 0.86 });
       if (f.scene === 'end') {
         const n = new Set(film.trip.stops.map(s => s.name)).size, km = film.distance >= 10 ? Math.round(film.distance).toLocaleString('en-IN') : film.distance.toFixed(1);
-        this.text(`${n} places · ${km} km`, W / 2, top + 42 * k, 25 * k, { weight: 700, halo: 7 * k, max: W * 0.8 });
+        this.text(`${n} ${n === 1 ? 'place' : 'places'} · ${km} km`, W / 2, top + 42 * k, 25 * k, { weight: 700, halo: 7 * k, max: W * 0.8 });
       }
       c.globalAlpha = 1;
     }

@@ -1,10 +1,11 @@
 // Works out the line each leg follows. Land vehicles use real roads when the
 // free routing service answers, and a gentle curve when it does not.
 import { ROUTERS } from '../config.js';
-import { km, toWorld } from './geo.js';
+import { km, toLngLat, toWorld } from './geo.js';
+import { seaWay } from './sea.js';
 
-const PROFILE = { car: 'drive', bike: 'drive', auto: 'drive', bus: 'drive', bicycle: 'cycle', walk: 'walk' };
-const LIMIT_KM = { drive: 4000, cycle: 800, walk: 200 };
+const PROFILE = { car: 'drive', bike: 'drive', auto: 'drive', bus: 'drive', bicycle: 'cycle', walk: 'walk', boat: 'sea' };
+const LIMIT_KM = { drive: 4000, cycle: 800, walk: 200, sea: Infinity };
 const D = Math.PI / 180;
 const cache = new Map();
 let queue = Promise.resolve();
@@ -44,6 +45,9 @@ export function roadNow(a, b, vehicle) {
 export async function loadRoad(a, b, vehicle, stillWanted = () => true) {
   const profile = profileFor(a, b, vehicle), key = profile && keyOf(a, b, profile);
   if (!profile || cache.has(key) || km(a, b) < 0.05) return false;
+  if (profile === 'sea') {
+    try { cache.set(key, (await seaWay(a, b))?.map(p => toLngLat(p[0], p[1])) || null); return Boolean(cache.get(key)); } catch { return false; }
+  }
   return polite(async () => {
     if (cache.has(key) || !stillWanted()) return false;
     try {
