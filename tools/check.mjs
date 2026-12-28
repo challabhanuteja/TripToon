@@ -357,7 +357,11 @@ async function dark() {
     await page.locator('.ride').click(); await readable('in the list of vehicles'); await page.keyboard.press('Escape');
     await page.locator('.stop .name').first().click(); await readable('when changing a place'); await page.keyboard.press('Escape');
     await page.click('#privacy'); await readable('in the welcome'); await page.keyboard.press('Escape');
-    await page.click('#recap'); await page.locator('#dialog input[type=file]').setInputFiles(join(root, 'timeline-importer/samples/android-full-year.json'));
+    must(await page.locator('#recap').isVisible(), 'The recap button is missing next to a trip');
+    await page.evaluate(() => window.mapAnimator.setTrip({ title: '', stops: [], legs: [] }));
+    await page.locator('#recap-big').waitFor(); await readable('on the recap card');
+    await page.click('#by-hand'); must(await page.locator('#find').evaluate(n => n === document.activeElement), 'The recap card does not lead to adding places');
+    await page.click('#recap-big'); await page.locator('#dialog input[type=file]').setInputFiles(join(root, 'timeline-importer/samples/android-full-year.json'));
     await page.locator('.tli-all input:checked').waitFor(); await readable('in the list of trips'); await page.keyboard.press('Escape');
     await page.click('#theme'); must(await theme() === 'light', 'The button does not change the page');
     await page.reload(); must(await theme() === 'light', 'The choice was forgotten');

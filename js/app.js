@@ -126,8 +126,9 @@ function layout() {
 function show() {
   $('bigplay').hidden = !inviting();
   $('hello').hidden = Boolean(film);
-  $('hello-text').textContent = trip.stops.length ? 'Add one more place to see your trip move.' : 'Add the places you went. We turn them into a video.';
-  $('example').hidden = trip.stops.length > 0;
+  $('hello-text').hidden = !trip.stops.length;
+  $('hero').hidden = trip.stops.length > 0;
+  $('recap').hidden = !trip.stops.length || !!trip.recap;        // the big card is there before the first place
   $('make').disabled = !film || !stage.real;
   $('reset').hidden = !trip.stops.length;
   $('reset').textContent = trip.stops.every(s => EXAMPLE.stops.some(e => e.id === s.id)) ? 'Make my own trip' : 'Start again';
@@ -502,7 +503,8 @@ async function pickOnMap(stop, done) {
 $('pick').onclick = () => pickOnMap(null, place => change(addStop(trip, place)));
 
 $('timeline').onclick = () => openImporter(false);
-$('recap').onclick = () => openImporter(true);
+$('recap').onclick = $('recap-big').onclick = () => openImporter(true);
+$('by-hand').onclick = () => $('find').focus();
 async function openImporter(recap) {
   const box = el('div', {}, 'One moment…');
   open(recap ? 'Year recap' : 'Bring in your trip', [box], { wide: true });
@@ -729,7 +731,11 @@ function welcomeOnce() {
 // ---------- go ----------
 $('brand').textContent = SITE_NAME;
 // In January and February people look back at the year before.
-$('recap').textContent = `Make my ${new Date().getFullYear() - (new Date().getMonth() < 2 ? 1 : 0)} recap`;
+const YEAR = new Date().getFullYear() - (new Date().getMonth() < 2 ? 1 : 0);
+$('hero-year').textContent = YEAR;
+$('hero-text').textContent = `All your ${YEAR} trips in one video`;
+$('recap-big').textContent = `Make my ${YEAR} recap`;
+$('recap').append(`Make my ${YEAR} recap`, el('img', { src: 'data/vehicles/plane.webp', alt: '' }));
 buttons(); shapes(); options(); headsUp();
 try { render(); rebuild(false); } catch (e) {
   console.warn('The saved trip is damaged, so this is a fresh start.', e);
