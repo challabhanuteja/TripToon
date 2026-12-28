@@ -46,7 +46,8 @@ try {
 function good(t) {
   return Boolean(t && Array.isArray(t.stops) && Array.isArray(t.legs) && t.legs.length === Math.max(0, t.stops.length - 1)
     && t.legs.every(l => VEHICLES.some(v => v.id === l?.vehicle))
-    && t.stops.every(s => s && Number.isFinite(s.lat) && Number.isFinite(s.lng) && Math.abs(s.lat) <= 90 && Math.abs(s.lng) <= 180));
+    && t.stops.every(s => s && Number.isFinite(s.lat) && Number.isFinite(s.lng) && Math.abs(s.lat) <= 90 && Math.abs(s.lng) <= 180)
+    && (!t.recap || (Array.isArray(t.recap.chapters) && t.recap.chapters.length && t.recap.chapters.every(c => c?.id && Date.parse(c.from) <= Date.parse(c.to)))));
 }
 const save = () => { try { localStorage.setItem(STORE, JSON.stringify({ trip, shape, sound: soundOn })); } catch { /* private mode */ } };
 
