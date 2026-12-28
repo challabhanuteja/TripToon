@@ -15,17 +15,18 @@ Run the tests with `node --test`.
 | `trip.js` | Edits a trip: add, remove, move, rename or merge stops, change vehicles |
 | `timeline-background.js`, `timeline-worker.js` | The same `readTimeline`, run in the background so the page never freezes |
 | `places.js`, `places.csv` | Finds towns by name or position, offline. `places-big.csv` has just the bigger towns, to answer typing at once |
+| `tools/other-names.csv` | Other names people type, such as Calicut for Kozhikode. After a change, run `tools/add-other-names.mjs` and `tools/build-big-places.mjs` |
 | `samples/` | Made-up files, written by `tools/make-samples.mjs` |
 
 ## Good to know
 
 - Phone exports have no place names, so stops are named after the nearest town.
   Parts of a big city, such as Kukatpally in Hyderabad, count as the city unless the whole trip is inside it.
-- Videos are shared in public, so home and work are never shown where they really are, but in the middle
-  of the town or area, or about 1 to 2 km away. Google often doesn't label them. So the same goes for places
-  without a name where someone stays 5 hours or more or keeps coming back, everything without a name within
-  2 km of home or work, and the first and last stop of a trip. On trips over 30 km, every place without a name
-  is shown in the middle of its town. Street addresses are never used as names. See `timeline-privacy.js`.
+- Videos are shared in public, so home, work and every place without a name (it could be a friend's house)
+  are never shown where they really are. On trips over 30 km they go to the middle of their town. On shorter
+  trips each gets a spot of its own, about 300 m to 3 km away. Google often doesn't label home and work, so
+  everything within 2 km of a labelled one, long or repeated stays, and the first and last stop count as private
+  too. Street addresses are never used as names. See `timeline-privacy.js`.
 - Several trips are joined in date order. If one starts where the last ended, they share that stop.
   Otherwise a leg is added, by plane when it is over 500 km.
 - Google has no auto rickshaw type. Those rides come in as `car`, and people can change them.

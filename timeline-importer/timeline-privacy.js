@@ -38,12 +38,14 @@ class Grid {
 /**
  * Sets `hide` on every visit that is at or near a private place. It is the position of that place,
  * so all visits around one home are later shown at one spot, and can't be used to work out where it is.
+ * Other visits without a name get `at`, one position for each place.
  * @param {{ lat, lng }[]} known  the homes and workplaces that Google has labelled
  */
 export function markPrivate(visits, known) {
   // Every place someone stayed at, with all its visits.
   const spots = [];
   const spotGrid = new Grid();
+  const placeOf = new Map();
   for (const v of visits) {
     let spot = null;
     let least = Infinity;
@@ -53,6 +55,7 @@ export function markPrivate(visits, known) {
       spots.push(spot);
       spotGrid.add(spot);
     }
+    if (!v.name) placeOf.set(v, (spot.at ??= { lat: spot.lat, lng: spot.lng }));
     const stay = v.end - v.start;
     const day = Math.floor(v.start / DAY);
     spot.time += stay;
@@ -86,6 +89,8 @@ export function markPrivate(visits, known) {
       if (away <= (v.name ? Math.min(h.km, NAMED_KM) : h.km) && (!best || h.order < best.order)) best = h;
     }
     if (best) v.hide = { lat: best.lat, lng: best.lng };
+    // One position for every visit to the same place, so that it is always hidden the same way.
+    else if (!v.name) v.at = placeOf.get(v);
   }
 }
 
@@ -100,4 +105,53 @@ export function hiddenSpot(place, town, wide) {
     spot.lat = +(spot.lat + (up ? STEP : -STEP)).toFixed(2);
   }
   return spot;
+}
+
+const FINE = 0.01; // degrees, about 1 km
+
+/**
+ * Hides the places of a trip inside one town, where the middle of the town would make them all one.
+ * Every place gets a spot of its own, about 300 m to 2 km away, so the trip keeps its shape.
+ * @param {{ lat, lng, town, strong, all }[]} list  strong: home, work, and where people sleep,
+ *   all: every place without a name that was joined into this one
+ * @returns {{ lat, lng }[]} in the same order. The same place always gets the same spot
+ */
+export function hideNearby(list) {
+  const done = []; // { place, spot }
+  const answer = new Map();
+  const places = list.flatMap((p) => p.all);
+  for (const p of [...list].sort((a, b) => !!b.strong - !!a.strong)) {
+    let spot = done.find((d) => distanceKm(d.place, p) < 0.2)?.spot;
+    if (!spot && p.strong) {
+      spot = hiddenSpot(p, p.town, false);
+      if (done.some((d) => distanceKm(d.spot, spot) < 0.3) || p.all.some((o) => distanceKm(o, spot) < 0.3)) spot = null;
+    }
+    spot ||= freeSpot(p, done, places);
+    done.push({ place: p, spot });
+    answer.set(p, spot);
+  }
+  return list.map((p) => answer.get(p));
+}
+
+// The closest crossing of a grid that is not at a private place, and not taken yet. After years in one
+// city there are private places everywhere, so further out only the place itself counts.
+function freeSpot(p, done, places) {
+  const step = FINE / Math.max(0.1, Math.cos((Math.round(p.lat) * Math.PI) / 180)); // about 1 km from east to west too
+  const [y, x] = [Math.round(p.lat / FINE), Math.round(p.lng / step)];
+  const least = p.strong ? 0.5 : 0.3;
+  for (let ring = 2; ; ring++) {
+    let best = null;
+    let bestCost = Infinity;
+    for (let dy = -ring; dy <= ring; dy++) {
+      for (let dx = -ring; dx <= ring; dx++) {
+        const spot = { lat: +((y + dy) * FINE).toFixed(4), lng: +((x + dx) * step).toFixed(4) };
+        const away = distanceKm(spot, p);
+        if (away < least || done.some((d) => distanceKm(d.spot, spot) < 0.3) || (ring < 5 && places.some((o) => distanceKm(o, spot) < 0.3))) continue;
+        // A little towards the town, which keeps most spots near a coast on land.
+        const cost = away + (p.town ? 0.3 * distanceKm(spot, p.town) : 0);
+        if (cost < bestCost) [best, bestCost] = [spot, cost];
+      }
+    }
+    if (best) return best;
+  }
 }

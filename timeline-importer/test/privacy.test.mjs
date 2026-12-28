@@ -127,3 +127,43 @@ test('a hidden spot is never the real place', () => {
     assert.ok(km >= 0.5 && km < 3.5, `${km} km`);
   }
 });
+
+test('a local trip keeps its shape, but shows no place without a name exactly', async () => {
+  let n = 1;
+  const random = () => (n = (n * 16807) % 2147483647) / 2147483647; // the same numbers every time
+  for (const [lat, lng] of [[HOME.lat, HOME.lng], [19.07, 72.83], [51.5, -0.12], [64.14, -21.9], [-33.87, 151.2]]) {
+    for (const size of [0.02, 0.06, 0.12]) {
+      for (let round = 0; round < 40; round++) {
+        const spots = Array.from({ length: 6 }, () => ({ lat: lat + (random() - 0.5) * size, lng: lng + (random() - 0.5) * size }));
+        const stays = [...spots, spots[0]].map((p, i) => [p, i * 2, i * 2 + 1]);
+        const { trip } = buildTrip(await readTimeline(json(FORMATS.android(stays))), places, { size: 'many' });
+        // A stop may land near another place by chance, which nobody can tell. It must not be near its own.
+        for (const s of trip.stops) {
+          const own = stays.find(([, a]) => Date.parse(iso(a)) === Date.parse(s.arrive))[0];
+          assert.ok(distanceKm(s, own) > 0.2, `${lat} ${size}: ${s.name} is ${Math.round(distanceKm(s, own) * 1000)} m away`);
+        }
+        const shown = new Set(trip.stops.map((s) => `${s.lat},${s.lng}`));
+        const apart = spots.every((p, i) => spots.every((q, j) => i === j || distanceKm(p, q) > 0.45));
+        if (apart) assert.ok(shown.size >= new Set(trip.stops.map((s) => s.arrive)).size - 1, 'every place has its own spot');
+        for (const s of trip.stops) assert.ok(Math.min(...spots.map((p) => distanceKm(p, s))) < 5.1, 'still close by');
+      }
+    }
+  }
+});
+
+test("a friend's house is hidden the same way on every trip, and named places stay", async () => {
+  const friend = { lat: 12.9121, lng: 77.6446 };
+  const visits = [0, 1, 2, 3].flatMap((d) => [[HOME, d * 24, d * 24 + 8], [friend, d * 24 + 10, d * 24 + 11], [PARK, d * 24 + 13, d * 24 + 14], [HOME, d * 24 + 15, d * 24 + 23]]);
+  const file = FORMATS.android(visits);
+  file.semanticSegments.forEach((s, i) => { if (visits[i][0] === PARK) s.visit.topCandidate.name = 'Cubbon Park'; });
+  const h = await readTimeline(json(file));
+  const seen = new Set();
+  for (const d of [0, 1, 2, 3]) {
+    const { trip } = buildTrip(h, places, { from: day(d), to: day(d), size: 'many' });
+    check(trip, [HOME, friend], 'a day', 0.25);
+    assert.equal(trip.stops.length, 4);
+    assert.ok(distanceKm(trip.stops[2], PARK) < 0.1);
+    seen.add(`${trip.stops[1].lat},${trip.stops[1].lng}`);
+  }
+  assert.equal(seen.size, 1);
+});

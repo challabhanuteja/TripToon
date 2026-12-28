@@ -4,13 +4,6 @@
 const DATA_URL = new URL('./places.csv', import.meta.url);
 const BIG_TOWNS_URL = new URL('./places-big.csv', import.meta.url); // the towns of 100,000 people or more, made by tools/build-big-places.mjs
 
-// Names people type that differ from the name in the list.
-const ALIASES = {
-  kochi: 'cochin', bombay: 'mumbai', bangalore: 'bengaluru', madras: 'chennai', calcutta: 'kolkata',
-  panjim: 'panaji', alleppey: 'alappuzha', benares: 'varanasi', banaras: 'varanasi', trivandrum: 'thiruvananthapuram',
-  pondicherry: 'puducherry', mysore: 'mysuru', mangalore: 'mangaluru', vizag: 'visakhapatnam', gurgaon: 'gurugram',
-  kukatpally: 'kukatpalli', goa: 'panaji', kashmir: 'srinagar', ladakh: 'leh', andaman: 'port blair', bali: 'denpasar', srisailam: 'srisailain', nyc: 'new york city', saigon: 'ho chi minh city', kanyakumari: 'kanniyakumari', 'cape comorin': 'kanniyakumari', 'new york': 'new york city',
-};
 // Better known names to show.
 const SHOW_AS = { 'IN:Cochin': 'Kochi', 'IN:Kukatpalli': 'Kukatpally', 'IN:Srisailain': 'Srisailam' };
 
@@ -101,6 +94,8 @@ function* parse(text) {
       lat: +p[1], lng: +p[2], population: +p[3] * 1000,
     };
     Object.defineProperty(place, 'key', { value: plain(p[0]) });
+    // Other names people type, such as Calicut for Kozhikode. They come from tools/other-names.csv.
+    if (p[4]) Object.defineProperty(place, 'others', { value: p[4].split('|') });
     list.push(place);
     const cell = `${Math.floor(place.lat)},${Math.floor(place.lng)}`;
     grid.has(cell) ? grid.get(cell).push(place) : grid.set(cell, [place]);
@@ -208,15 +203,15 @@ export function findPlaces(places, query, limit = 6) {
   // "Springfield, Illinois" narrows by region or country.
   const [first, ...rest] = String(query).split(',').map(plain);
   if (!first) return [];
-  const alias = ALIASES[first];
   const saint = first.startsWith('st ') ? `saint ${first.slice(3)}` : first.startsWith('saint ') ? `st ${first.slice(6)}` : null;
   const more = rest.filter(Boolean);
   const found = [];
   for (const p of places.list) {
     let score;
-    if (p.key === alias) score = 4;
+    if (p.others?.includes(first)) score = 4;
     else if (p.key === first || p.key === saint) score = 3;
     else if (p.key.startsWith(first) || (saint && p.key.startsWith(saint))) score = 1;
+    else if (first.length > 2 && p.others?.some((o) => o.startsWith(first))) score = 1;
     else if (first.length > 2 && p.key.includes(` ${first}`)) score = 0;
     else continue;
     if (!more.every((m) => isIn(p, m))) continue;
@@ -238,14 +233,13 @@ export function findSimilar(places, query, limit = 3, from = null) {
   const most = typed.length < 6 ? 1 : 2;
   const starts = SOUNDS.find((s) => s.includes(typed[0])) || typed[0];
   const measure = (key) => (starts.includes(key[0]) ? edits(typed, letters(key), most) : null);
-  const other = new Map(); // well known other names, such as Bangalore for Bengaluru
-  for (const [name, key] of Object.entries(ALIASES)) {
-    const m = measure(name);
-    if (m) other.set(key, m);
-  }
   const found = [];
   for (const p of places.list) {
-    const m = other.get(p.key) || measure(p.key);
+    let m = measure(p.key);
+    for (const name of p.others || []) {
+      const o = measure(name);
+      if (o && (!m || o.edits < m.edits || (o.edits === m.edits && o.whole && !m.whole))) m = o;
+    }
     if (!m) continue;
     const away = from ? Math.log10(1 + distanceKm(from, p) / 100) : 0;
     found.push([Math.log10(p.population) - 2 * m.edits - (m.whole ? 0 : 1.5) - away, m.edits, p]);

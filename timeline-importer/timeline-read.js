@@ -9,8 +9,9 @@
 //
 // Result ("history"):
 //   { formats, visits: [Visit], moves: [Move] }
-//   Visit { lat, lng, start, end, offset, name, kind, hide? }   start/end: ms since 1970,
+//   Visit { lat, lng, start, end, offset, name, kind, at?, hide? }   start/end: ms since 1970,
 //         offset: minutes from UTC or null, kind: 'home' | 'work' | null,
+//         at: one position for all visits to a place without a name,
 //         hide: set when the exact place must not be shown (see timeline-privacy.js)
 //   Move  { start, end, vehicle, meters, from, to }      vehicle: null when unknown
 

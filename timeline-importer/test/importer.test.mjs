@@ -287,7 +287,7 @@ test('misspelled towns', () => {
     hydrabad: 'Hyderabad', hyderbad: 'Hyderabad', mumbay: 'Mumbai', banglore: 'Bengaluru', chenai: 'Chennai', kolkatta: 'Kolkata', newdelhi: 'New Delhi',
     jaipor: 'Jaipur', varansi: 'Varanasi', ahmdabad: 'Ahmedabad', udiapur: 'Udaipur', kochin: 'Kochi', hydrab: 'Hyderabad', bangkock: 'Bangkok', landon: 'London',
   })) assert.equal(first(typed), name, typed);
-  assert.equal(findSimilar(places, 'hydrabad')[0].edits, 1);
+  assert.equal(findSimilar(places, 'hyderbad')[0].edits, 1);
   const hyderabad = { lat: 17.38, lng: 78.46 };
   assert.equal(findSimilar(places, 'hampy', 3, hyderabad)[0].name, 'Hampi');
   assert.equal(findSimilar(places, 'mannali', 3, { lat: 30.7, lng: 76.8 })[0].region, 'Himachal Pradesh');
@@ -370,4 +370,24 @@ test('all days of a very long history are quick', () => {
   const { trip } = buildTrip({ visits, moves, formats: [] }, places);
   wellFormed(trip);
   assert.ok(Date.now() - begin < 10000, `${Date.now() - begin} ms`);
+});
+
+test('well-known other names of towns', () => {
+  const big = parsePlaces(text('places-big.csv'));
+  const first = (list, q) => { const p = findPlaces(list, q)[0]; return p && `${p.name}, ${p.region}`; };
+  for (const [typed, found] of Object.entries({
+    Calicut: /^Kozhikode, Kerala/, Baroda: /^Vadodara/, Trichy: /^Tiruchirappalli/, Peking: /^Beijing/, Gurugram: /^Gurgaon/, Mysuru: /^Mysore/, Mangaluru: /^Mangalore/, Trichur: /, Kerala/, Poona: /^Pune/, Rangoon: /./,
+    Bombay: /^Mumbai/, 'Calicut, India': /^Kozhikode/, Gorakhpur: /Uttar Pradesh/,
+  })) {
+    assert.match(String(first(places, typed)), found, typed);
+    if (typed !== 'Trichur') assert.match(String(first(big, typed)), found, `${typed} in the short list`);
+  }
+  for (const [typed, found] of Object.entries({ Goa: /^Panaji/, Simla: /^Shimla/, Ooty: /Tamil Nadu/, Manali: /Himachal/, Una: /Himachal/, Kullu: /Himachal/, calicu: /^Kozhikode/ })) assert.match(String(first(places, typed)), found, typed);
+  assert.equal(findSimilar(places, 'callicut')[0].name, 'Kozhikode');
+  // Every name in the list leads to its town.
+  for (const line of text('tools/other-names.csv').trim().split('\n').slice(1)) {
+    const [typed, , country, region] = line.split(',');
+    const p = findPlaces(places, typed)[0];
+    assert.deepEqual([p?.countryCode, p?.region], [country, region], typed);
+  }
 });
