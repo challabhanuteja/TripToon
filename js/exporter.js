@@ -10,7 +10,7 @@ const LEVELS = [
   { side: 720, fps: 30, cost: 0.5 },
   { side: 720, fps: 24, cost: 0.4 },
   { side: 540, fps: 24, cost: 0.24 },
-  { side: 540, fps: 15, cost: 0.1, map: 0.7 },     // only for computers without a working graphics card
+  { side: 540, fps: 15, cost: 0.3, map: 0.7 },     // cost: small pictures hardly save time there. Only for computers without a working graphics card
 ];
 // What people can pick themselves. These never change size on their own.
 export const QUALITIES = { 540: { side: 540, fps: 30, cost: 0.28 }, 720: LEVELS[1], 1080: LEVELS[0] };

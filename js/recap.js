@@ -38,8 +38,8 @@ export function buildRecap(trip, shape, { seconds: chosen = 0, together = false 
   // Fits a box into the space between the title and the bottom of the picture.
   const boxOf = list => bounds(list.flatMap(l => [[l.box[0], l.box[1]], [l.box[2], l.box[3]]]));
   const frame = (b, tilt = PITCH, top = 9.4) => {
-    const zoom = clamp(Math.min(Math.log2(W * 0.66 / (TILE * Math.max(b[2] - b[0], 1e-7))), Math.log2(H * 0.5 / (TILE * Math.max(b[3] - b[1], 1e-7)))), -0.6, top), pitch = tilt * smooth((zoom - 1.7) / 1.5);     // so the edge of the world stays out of view
-    const world = TILE * 2 ** zoom, half = H / 2 / world, y = (b[1] + b[3]) / 2 - H * 0.03 / world;
+    const zoom = clamp(Math.min(Math.log2(W * 0.66 / (TILE * Math.max(b[2] - b[0], 1e-7))), Math.log2(H * (H > W ? 0.5 : 0.42) / (TILE * Math.max(b[3] - b[1], 1e-7)))), -0.6, top), pitch = tilt * smooth((zoom - 1.7) / 1.5);     // so the edge of the world stays out of view
+    const world = TILE * 2 ** zoom, half = H / 2 / world, y = (b[1] + b[3]) / 2 - H * (H > W ? 0.03 : 0.06) / world;
     return { x: (b[0] + b[2]) / 2, y: half >= 0.5 ? 0.5 : clamp(y, half, 1 - half), zoom, pitch, bearing: 0 };
   };
 
@@ -61,7 +61,8 @@ export function buildRecap(trip, shape, { seconds: chosen = 0, together = false 
     const at = [...(n ? [] : [c.legs[0].i]), ...c.legs.map(l => l.i + 1)].filter(i => stops[i].photos?.length);
     c.photos = [0, 1, 2].flatMap(j => at.filter(i => stops[i].photos[j]).map(i => ({ id: stops[i].photos[j], stop: i, j })));
   });
-  const extra = chapters.filter(c => c.quick && !c.photos.length), main = chapters.length > extra.length ? chapters.filter(c => !extra.includes(c)) : chapters, rest = main === chapters ? [] : extra;
+  const minor = chapters.length > 20 ? chapters.filter(c => c.quick && !c.photos.length) : [], extra = together ? [] : minor;
+  const main = chapters.length > extra.length ? chapters.filter(c => !extra.includes(c)) : chapters, rest = main === chapters ? [] : extra;
 
   // Bigger trips get more time. A year with only a few trips makes a shorter film.
   // Straight distances only, so the film keeps its length when the roads arrive.
@@ -139,17 +140,20 @@ export function buildRecap(trip, shape, { seconds: chosen = 0, together = false 
     });
   } else main.forEach((c, n) => {
     const time = Math.min(room * c.weight / heavy, 1 + perLeg * c.legs.length + Math.min(3, c.photos.length)), shots = shotsOf(c, Math.max(1, Math.floor(time / 1.7)));
+    const rest = Math.min(0.55, time * 0.25), ride = time - rest;       // at the end the vehicle stands still, so the kilometres can be read
     const share = l => 1 + 0.25 * Math.log2(1 + l.straight / 100), all = c.legs.reduce((s, l) => s + share(l), 0);
     shots.forEach((shot, k) => {
-      const before = n === 0 && k === 0 ? LEAD : 0, after = n === main.length - 1 && k === shots.length - 1 ? LEAD : 0;
-      const view = add(before + after + shot.legs.reduce((s, l) => s + share(l), 0) / all * time, { type: 'trip', cam: frame(boxOf(shot.legs)), chapter: c });
+      const before = n === 0 && k === 0 ? LEAD : 0, after = n === main.length - 1 && k === shots.length - 1 ? LEAD : 0, stay = k === shots.length - 1 ? rest : 0;
+      const view = add(before + after + stay + shot.legs.reduce((s, l) => s + share(l), 0) / all * ride, { type: 'trip', cam: frame(boxOf(shot.legs)), chapter: c });
       let at = view.start + before;
-      for (const l of shot.legs) { l.start = at; l.end = at += share(l) / all * time; }
+      for (const l of shot.legs) { l.start = at; l.end = at += share(l) / all * ride; }
+      if (stay) shot.legs.at(-1).stays = stay;
     });
   });
   if (rest.length && !together) {
     const list = rest.flatMap(c => c.legs), view = add(MORE, { type: 'more', cam: frame(boxOf(list)), chapter: { id: 'more', name: rest.length === 1 ? 'And 1 more trip' : `And ${rest.length} more trips`, legs: list } });
-    rest.forEach((c, n) => c.legs.forEach((l, k) => { l.start = view.start + 0.5 + 1.2 * n / rest.length + 0.4 * k; l.end = l.start + 0.6; }));
+    const pace = Math.min(1, (MORE - 0.4) / (1.9 + 0.4 * Math.max(...rest.map(c => c.legs.length))));      // everyone is there before the picture goes
+    rest.forEach((c, n) => c.legs.forEach((l, k) => { l.start = view.start + (0.5 + 1.2 * n / rest.length + 0.4 * k) * pace; l.end = l.start + 0.6 * pace; }));
   }
   add(YEAR, { type: 'year', cam: overview });      // the whole year on the map, then the card over the same picture
   add(END, { type: 'end', cam: overview });
@@ -259,7 +263,7 @@ export function buildRecap(trip, shape, { seconds: chosen = 0, together = false 
   }
   // Where the vehicle of one route is, and which way it looks.
   function drive(route, t, zoom) {
-    const i = clamp(route.findLastIndex(l => t >= l.start), 0, route.length - 1), l = route[i], p = progress(l, t), d = p * l.path.length, [x, y] = l.path.point(d), a = t - l.start, b = l.end - t;
+    const i = clamp(route.findLastIndex(l => t >= l.start), 0, route.length - 1), l = route[i], p = progress(l, t), d = p * l.path.length, [x, y] = l.path.point(d), a = t - l.start, b = l.end + (l.stays || 0) - t;
     const prev = route[i - 1], next = route[i + 1], calm = 0.16;
     let scale = 0.84, way = heading(l, d, zoom);
     // At a stop the vehicle turns round, or makes room for the next one.
@@ -267,7 +271,7 @@ export function buildRecap(trip, shape, { seconds: chosen = 0, together = false 
     else if (a < calm) way = turn(way, heading(prev, prev.path.length, zoom), 0.5 - a / calm / 2);
     if (!next || next.vehicle !== l.vehicle) scale *= smooth(b / calm);
     else if (b < calm) way = turn(way, heading(next, 0, zoom), 0.5 - b / calm / 2);
-    const px = l.path.length * TILE * 2 ** zoom, u = clamp(a / (a + b), 0, 1);
+    const px = l.path.length * TILE * 2 ** zoom, u = clamp(a / (l.end - l.start), 0, 1);
     return { leg: l.i, done: d, kind: l.vehicle, x, y, scale, moving: smooth(Math.min(u, 1 - u) / 0.15), heading: way, up: l.vehicle === 'plane' ? Math.min(110, px * 0.16) * Math.sin(Math.PI * p) ** 0.8 : 0 };
   }
 
@@ -401,7 +405,7 @@ export function buildRecap(trip, shape, { seconds: chosen = 0, together = false 
     }
     c.globalAlpha = 1;
   }
-  const stats = yearStats({ trip, legs, distance }), type = travellerType(stats), quick = new Set(rest.flatMap(c => c.legs.map(l => l.i)));
+  const stats = yearStats({ trip, legs, distance }), type = travellerType(stats), quick = new Set(minor.flatMap(c => c.legs.map(l => l.i)));
   return { size, shape, trip, places, legs, scenes: views, duration, distance, album, stats, type, calm: CARD_CALM, at, paint, wantsRoad: i => !quick.has(i) };
 }
 
@@ -414,6 +418,14 @@ export function tidyRecap(trip) {
     if (last) legs.push({ from: last.id, to: s.id, vehicle: trip.legs[i - 1].vehicle });
     stops.push(s);
   });
-  const { recap, ...rest } = trip, chapters = recap.chapters.filter(c => stops.some(s => s.chapter === c.id));
+  // A place that moved into another trip belongs to that trip now, so no trip is cut in two.
+  const { recap, ...rest } = trip, seen = new Set();
+  let last = null;
+  stops.forEach((s, i) => {
+    if (!s.chapter) return;
+    if (s.chapter !== last && seen.has(s.chapter)) stops[i] = { ...s, chapter: last }; else last = s.chapter;
+    seen.add(last);
+  });
+  const owners = new Set(legChapters({ stops, legs })), chapters = recap.chapters.filter(c => owners.has(c.id));
   return { ...rest, stops, legs, ...(chapters.length && { recap: { ...recap, chapters } }) };
 }

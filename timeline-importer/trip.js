@@ -42,6 +42,7 @@ export const emptyTrip = (title = 'My trip') => ({ title, stops: [], legs: [] })
 /** Adds a stop at the end, or before position `at`. An id is made if there is none. */
 export function addStop(trip, { id = newId(), name, lat, lng, ...times }, at = trip.stops.length) {
   const stop = { id, name, lat, lng };
+  for (const key of ['town', 'country', 'chapter']) if (times[key]) stop[key] = times[key];
   if (times.arrive) stop.arrive = times.arrive;
   if (times.depart) stop.depart = times.depart;
   return relink(trip, [...trip.stops.slice(0, at), stop, ...trip.stops.slice(at)]);
@@ -78,6 +79,7 @@ export const updateStop = (trip, id, changes) => ({
     if (s.id !== id) return s;
     const stop = { ...s, ...changes, id };
     if (('lat' in changes || 'lng' in changes) && !changes.town) delete stop.town; // it is somewhere else now
+    if ('lat' in changes && !changes.country) delete stop.country;
     return stop;
   }),
 });

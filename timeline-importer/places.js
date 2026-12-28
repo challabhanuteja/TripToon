@@ -9,10 +9,10 @@ const ALIASES = {
   kochi: 'cochin', bombay: 'mumbai', bangalore: 'bengaluru', madras: 'chennai', calcutta: 'kolkata',
   panjim: 'panaji', alleppey: 'alappuzha', benares: 'varanasi', banaras: 'varanasi', trivandrum: 'thiruvananthapuram',
   pondicherry: 'puducherry', mysore: 'mysuru', mangalore: 'mangaluru', vizag: 'visakhapatnam', gurgaon: 'gurugram',
-  kukatpally: 'kukatpalli', goa: 'panaji', nyc: 'new york city', saigon: 'ho chi minh city', kanyakumari: 'kanniyakumari', 'cape comorin': 'kanniyakumari', 'new york': 'new york city',
+  kukatpally: 'kukatpalli', goa: 'panaji', kashmir: 'srinagar', ladakh: 'leh', andaman: 'port blair', bali: 'denpasar', srisailam: 'srisailain', nyc: 'new york city', saigon: 'ho chi minh city', kanyakumari: 'kanniyakumari', 'cape comorin': 'kanniyakumari', 'new york': 'new york city',
 };
 // Better known names to show.
-const SHOW_AS = { 'IN:Cochin': 'Kochi' };
+const SHOW_AS = { 'IN:Cochin': 'Kochi', 'IN:Kukatpalli': 'Kukatpally', 'IN:Srisailain': 'Srisailam' };
 
 let loading = null;
 let loaded = null;

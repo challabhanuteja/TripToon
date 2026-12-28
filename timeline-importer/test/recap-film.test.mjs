@@ -3,8 +3,8 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { buildFilm } from '../../js/film.js';
 import { projector } from '../../js/geo.js';
-import { tidyRecap } from '../../js/recap.js';
-import { removeStop } from '../trip.js';
+import { legChapters, tidyRecap } from '../../js/recap.js';
+import { moveStop, removeStop } from '../trip.js';
 
 // n trips out from home, each with its own places.
 function year(n, places = 2, quickAfter = 20) {
@@ -60,7 +60,7 @@ test('all trips together: same length, everyone starts and gets home', () => {
       if (f.still && f.still === last.still) assert.deepEqual(f.cam, last.cam);
       last = f;
     }
-    assert.equal(film.at(5).vehicles.length, Math.min(n, 20));
+    assert.equal(film.at(5).vehicles.length, n);      // every trip has its own vehicle
     const end = film.scenes.at(-1).start;
     for (const l of film.legs) assert.ok(l.end > l.start && l.end <= end);
   }
@@ -132,5 +132,26 @@ test('all together is one gentle step back, without a jerk', () => {
       assert.ok(now > -0.8 && Math.abs(now - speed) * 30 < 0.4, `jerks at ${i / 30}: ${speed} to ${now}`);
       zoom = next; speed = now;
     }
+  }
+});
+
+test('one by one: the kilometres of every trip can be read before the next one', () => {
+  for (const n of [3, 14, 40]) for (const seconds of [30, 60]) {
+    const film = buildFilm(year(n), 'tall', { seconds });
+    for (const id of new Set(film.scenes.filter(v => v.type === 'trip' || v.type === 'more').map(v => v.chapter.id))) {
+      const mine = film.scenes.filter(v => v.chapter?.id === id), end = mine.at(-1).start + mine.at(-1).length, there = Math.max(...mine[0].chapter.legs.map(l => l.end));
+      assert.ok(end - there > (seconds === 60 ? 0.3 : 0.15), `${id} of ${n} in ${seconds} s: ${end - there}`);
+    }
+  }
+});
+
+test('a trip stays in one piece, and a trip without a ride is not counted', () => {
+  const trip = year(5), away = trip.stops.findIndex(s => s.chapter), id = trip.stops[away].id;
+  let moved = trip;
+  for (let to = away + 1; to < away + 5; to++) {
+    moved = tidyRecap(moveStop(moved, id, to));
+    const owner = legChapters(moved), runs = owner.filter((c, i) => c !== owner[i - 1]);
+    assert.equal(runs.length, new Set(owner).size);
+    assert.deepEqual(new Set(owner), new Set(moved.recap.chapters.map(c => c.id)));
   }
 });

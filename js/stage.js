@@ -290,7 +290,7 @@ export class Stage {
       c.globalAlpha = titleIn;
       if (title) this.text(title, W / 2, top - (1 - titleIn) * 14 * k, 50 * k, { weight: 800, halo: 11 * k, max: W * 0.86 });
       if (f.scene === 'end') {
-        const n = new Set(film.trip.stops.map(s => s.name)).size;
+        const { stops } = film.trip, n = stops.filter((s, i) => !stops.slice(0, i).some(o => o.name === s.name && km(o, s) < 100)).length;      // two towns can share a name
         this.text(`${n} ${n === 1 ? 'place' : 'places'} · ${kmText(film.distance)} km`, W / 2, top + 42 * k, 25 * k, { weight: 700, halo: 7 * k, max: W * 0.8 });
       }
       c.globalAlpha = 1;

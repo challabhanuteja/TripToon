@@ -41,11 +41,11 @@ export function travellerType(s) {
   const [name, why] = s.countries >= 4 ? ['Globe Trotter', `${s.countries} countries in one year`]
     : s.coast >= 3 && s.coast * 2 >= s.shown ? ['Coast Hopper', `${s.coast} places by the sea`]
     : s.kinds >= 4 && s.share < 0.4 ? ['All-Rounder', `${s.kinds} ways to travel`]
-    : BY_VEHICLE[s.top] && s.share >= 0.4 ? BY_VEHICLE[s.top]
+    : BY_VEHICLE[s.top] && s.share >= 0.4 ? [BY_VEHICLE[s.top][0], s.share > 0.5 ? BY_VEHICLE[s.top][1] : BY_VEHICLE[s.top][1].replace('Mostly', 'Often')]
     : s.road >= 5000 ? ['Highway Hero', `${kmText(s.road)} km by road`]
     : s.trips >= 6 && s.short * 3 >= s.trips * 2 ? ['Weekend Wanderer', `${s.short} short trips`]
     : ['Road Tripper', `${kmText(s.road)} km by road`];
-  return s.road < 1 && name === 'Road Tripper' ? { name: 'All-Rounder', why: `${s.kinds} ways to travel` } : { name, why };
+  return (s.road < 1 || s.road * 2 < s.km) && s.kinds > 1 && name === 'Road Tripper' ? { name: 'All-Rounder', why: `${s.kinds} ways to travel` } : { name, why };
 }
 
 const pop = t => { t = clamp(t, 0, 1); return t === 0 ? 0 : 1 + 1.9 * (t - 1) ** 3 + 0.9 * (t - 1) ** 2; };

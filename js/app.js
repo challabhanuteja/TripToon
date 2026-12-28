@@ -1,6 +1,6 @@
 // The page: the list of places, the pop-ups and the player.
 import { CODE_URL, SITE_NAME } from '../config.js';
-import { allTownsLoaded, loadPlaces, nearestPlace, plain, searchPlaces, similarPlaces, warmUpTowns } from '../timeline-importer/places.js';
+import { allTownsLoaded, loadPlaces, nearestPlace, plain, searchPlaces, similarPlaces, townAt, warmUpTowns } from '../timeline-importer/places.js';
 import { addStop, emptyTrip, mergeStop, moveStop, removeStop, setVehicle, updateStop } from '../timeline-importer/trip.js';
 import { QUALITIES, TOO_LONG, canEncode, canSave, guess, saveVideo } from './exporter.js';
 import { SHAPES, buildFilm } from './film.js';
@@ -56,6 +56,7 @@ function good(t) {
     && t.legs.every(l => VEHICLES.some(v => v.id === l?.vehicle))
     && t.stops.every(s => s && Number.isFinite(s.lat) && Number.isFinite(s.lng) && Math.abs(s.lat) <= 90 && Math.abs(s.lng) <= 180
       && (!s.photos || (Array.isArray(s.photos) && s.photos.every(p => typeof p === 'string'))))
+    && (t.title == null || typeof t.title === 'string') && t.stops.every(s => typeof s.id === 'string')
     && (!t.recap || (Array.isArray(t.recap.chapters) && t.recap.chapters.length && t.recap.chapters.every(c => c?.id && Date.parse(c.from) <= Date.parse(c.to)))));
 }
 const save = () => { try { localStorage.setItem(STORE, JSON.stringify({ trip, shape, sound: soundOn })); } catch { /* private mode */ } };
@@ -74,18 +75,25 @@ const stage = new StageLater($('film'), $('map'), look);     // the page works w
 let previewRatio = 1;
 
 function change(next, { keepTime = false } = {}) {
+  if (undoing) hideToast();                      // "Undo" only takes back the last step, never the work after it
   trip = next.recap ? tidyRecap(next) : next;
   save();
   render();
   rebuild(keepTime);
   options(); soundButton();
+  if (playing && audible()) startSound();        // a new vehicle needs its sound
   forgetLater();
   roads = fetchRoads();
+}
+/** Remembers the trip as it is now. Call the answer to bring it back. */
+function bookmark() {
+  const before = trip, was = together, long = length;
+  return options => { together = was; length = long; change(before, options); };
 }
 /** Loads a whole trip, for example from the Timeline importer. */
 export function setTrip(next) {
   if (!good(next)) throw new Error('That trip has missing or broken places.');
-  together = false;
+  together = false; opened = null; ownTitle = '';
   change(structuredClone(next));
 }
 
@@ -136,7 +144,7 @@ function show() {
   if (film) stage.draw(film, time); else stage.blank();
   tick();
 }
-const clock = s => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, '0')}`;
+const clock = s => { s = Math.round(s); return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`; };
 function tick() {
   if (!film) return;
   $('seek').value = time / film.duration * 1000;
@@ -197,7 +205,7 @@ function render() {
     const row = el('li', { className: 'stop' }, el('span', { className: 'dot' }),
       el('button', { className: 'name', data: { key: `name-${s.id}` }, aria: { label: `${s.name || 'No name'}. Change this place` }, onclick: () => editStop(s.id), title: 'Change this place' }, el('span', {}, s.name || 'No name'), icon(PENCIL)),
       photoButton(s),
-      el('button', { className: 'icon', aria: { label: `Remove ${s.name}` }, title: 'Remove', onclick: () => remove(s) }, icon(BIN)));
+      el('button', { className: 'icon', aria: { label: `Remove ${s.name}` }, title: 'Remove', onclick: () => once(() => remove(s)) }, icon(BIN)));
     const leg = trip.legs[i];
     if (!leg) return [row];
     return [row, el('li', { className: 'leg' }, el('button', { className: 'ride', data: { key: `ride-${leg.to}` }, aria: { label: `${vehicleName(leg.vehicle)} to ${trip.stops[i + 1].name}. Change vehicle` }, onclick: () => chooseVehicle(i) },
@@ -217,26 +225,40 @@ function tripRows(rows) {
     if (!mine.length) continue;
     out.push(el('li', { className: 'stop chapter' }, el('span', { className: 'dot' }),
       el('button', { className: 'name', data: { key: `trip-${c.id}` }, aria: { expanded: String(show) }, onclick: () => { opened = show ? null : c.id; render(); } }, el('span', {}, c.name, el('small', {}, chapterDays(c))), icon(show ? 'M6 15l6-6 6 6' : 'M6 9l6 6 6-6')),
-      el('button', { className: 'icon', aria: { label: `Remove ${c.name}` }, title: 'Remove', onclick: () => removeTrip(c) }, icon(BIN))));
+      el('button', { className: 'icon', aria: { label: `Remove ${c.name}` }, title: 'Remove', onclick: () => once(() => removeTrip(c)) }, icon(BIN))));
     // The first place, then each ride with the place it goes to.
     if (show) out.push(...[rows[mine[0]][0], ...mine.flatMap(i => [rows[i][1], rows[i + 1][0]])].map(r => { r.classList.add('inner'); return r; }));
   }
   return out;
 }
+// The list moves up after a removal, so the second tap of a double tap would take the next one too.
+let removed = 0;
+function once(run) { const now = performance.now(); if (now - removed < 450) return; removed = now; run(); }
+// The name of a trip in a recap follows its places: name is what the place is called now, or empty if it is gone.
+function retitle(next, stop, name = '') {
+  const id = stop.chapter, mine = next.stops.filter(s => s.chapter === id), chapter = next.recap?.chapters.find(c => c.id === id);
+  if (!chapter?.name || !mine.length || name === stop.name || mine.some(s => s.name === stop.name)) return next;
+  const parts = chapter.name.split(/, | and /), at = parts.indexOf(stop.name);
+  if (at < 0) return next;
+  parts.splice(at, 1, ...(name && !parts.includes(name) ? [name] : []));
+  const more = parts.at(-1) === 'more', names = more ? parts.slice(0, -1) : parts;
+  const words = !names.length ? mine[0].name : more ? `${names.join(', ')} and more` : names.join(names.length > 2 ? ', ' : ' and ');
+  return { ...next, recap: { ...next.recap, chapters: next.recap.chapters.map(c => (c === chapter ? { ...c, name: words } : c)) } };
+}
 function removeTrip(c) {
-  const before = trip;
+  const back = bookmark();
   change(trip.stops.filter(s => s.chapter === c.id).reduce((t, s) => removeStop(t, s.id), trip));
-  toast(`Removed ${c.name}`, 'Undo', () => change(before));
+  toast(`Removed ${c.name}`, 'Undo', () => back());
 }
 function join(stop, into) {
-  const before = trip;
-  change(mergeStop(trip, stop.id, into.id));
-  toast(`${stop.name} is now part of ${into.name}`, 'Undo', () => change(before));
+  const back = bookmark();
+  change(retitle(mergeStop(trip, stop.id, into.id), stop, into.home ? '' : into.name));
+  toast(`${stop.name} is now part of ${into.name}`, 'Undo', () => { back(); focusOn(`name-${stop.id}`); });
 }
 function remove(stop) {
-  const before = trip;
-  change(removeStop(trip, stop.id));
-  toast(`Removed ${stop.name}`, 'Undo', () => { change(before); focusOn(`name-${stop.id}`); });
+  const back = bookmark();
+  change(retitle(removeStop(trip, stop.id), stop));
+  toast(`Removed ${stop.name}`, 'Undo', () => { back(); focusOn(`name-${stop.id}`); });
 }
 // ---------- photos ----------
 // The camera next to a place. With photos it shows the first one, and opens all of them.
@@ -295,19 +317,21 @@ function showPhotos(id) {
       const img = el('img', { alt: `Photo ${i + 1}` });
       photoUrl(p).then(url => { if (url) img.src = url; });
       return el('div', {}, img, el('button', { className: 'icon', aria: { label: `Remove photo ${i + 1}` }, title: 'Remove', onclick: () => {
-        const before = trip;
+        const back = bookmark();
         setPhotos(id, photosOf(id).filter(o => o !== p));
         dialog.close();                          // "Undo" can't be reached behind a pop-up
-        toast('Photo removed', 'Undo', () => change(before, { keepTime: true }));
+        toast('Photo removed', 'Undo', () => back({ keepTime: true }));
       } }, icon(X)));
     })),
     photos.length < MOST ? el('div', { className: 'row' }, el('button', { className: 'btn plain', onclick: () => pickPhotos(id) }, 'Add more photos')) : null,
     el('div', { className: 'row' }, el('button', { className: 'btn main', onclick: () => dialog.close() }, 'Done')),
   ]);
 }
-let toastTimer;
+let toastTimer, undoing = false;
+function hideToast() { clearTimeout(toastTimer); undoing = false; $('toast').hidden = true; }
 function toast(message, action, run) {
-  const box = $('toast'), hide = () => { box.hidden = true; };
+  const box = $('toast'), hide = hideToast;
+  undoing = action === 'Undo';
   const wait = () => { clearTimeout(toastTimer); toastTimer = setTimeout(hide, action ? 10000 : 6000); };
   const button = action && el('button', { onclick: () => { clearTimeout(toastTimer); hide(); run(); } }, action);
   box.replaceChildren(el('span', {}, message), ...(button ? [button] : []));
@@ -321,33 +345,50 @@ function toast(message, action, run) {
   // The button that was just pressed may be gone. Undo is the best next stop.
   if (button && (document.activeElement === document.body || document.activeElement?.hidden)) button.focus({ preventScroll: true });
 }
-$('title').oninput = () => { trip = { ...trip, title: $('title').value }; save(); if (film) { film.trip = trip; if (!playing) stage.draw(film, time); } };
+$('title').oninput = () => { if (undoing) hideToast(); trip = { ...trip, title: $('title').value }; save(); if (film) { film.trip = trip; if (!playing) stage.draw(film, time); } };
 $('title').onkeydown = e => { if (e.key === 'Enter') e.target.blur(); };
-$('reset').onclick = () => { const before = trip; change(emptyTrip('')); toast('Trip cleared', 'Undo', () => change(before)); };
-$('example').onclick = () => { setTrip(EXAMPLE); play(); $('play').focus({ preventScroll: true }); };
+let ownTitle = '';                             // a name typed before looking at the example comes back afterwards
+$('reset').onclick = () => { const back = bookmark(); length = 0; keep('triptoon-length', 0); change(emptyTrip(ownTitle)); ownTitle = ''; toast('Trip cleared', 'Undo', () => { back(); keep('triptoon-length', length); }); };
+$('example').onclick = () => { const own = trip.stops.length ? '' : trip.title || ''; setTrip(EXAMPLE); ownTitle = own; play(); $('play').focus({ preventScroll: true }); };
 
 // ---------- finding a place ----------
 // Typing searches the bundled town list. The online search only runs when asked,
 // because the free service is meant for occasional use.
 // "Goa" finds Panaji, but someone who typed Goa wants to read Goa.
-const asTyped = (p, text) => (plain(p.region || '') === plain(text) && plain(p.name) !== plain(text) ? { ...p, name: p.region, region: p.name } : p);
-// Towns that share a name: the one nearest the last place comes first, unless it is tiny next to the other.
-function nearestTwin(found, last) {
+const asTyped = (p, typed, text = typed.split(',')[0]) => (plain(p.region || '') === plain(text) && plain(p.name) !== plain(text) ? { ...p, name: p.region, region: p.name } : p);
+// Towns that share a name: one that is already in the trip comes first, then one in the country of the
+// last place, then the one nearest to it. Never one that is tiny next to the other.
+async function nearestTwin(found, last) {
   if (!last || !found.length) return found;
   const name = plain(found[0].name), twins = found.filter(p => plain(p.name) === name && p.population >= found[0].population / 10);
-  const [best] = twins.sort((a, b) => km(last, a) - km(last, b));
+  if (twins.length < 2) return found;
+  const country = last.country || (allTownsLoaded() && (await nearestPlace(last.lat, last.lng).catch(() => null))?.countryCode);
+  const rank = p => (trip.stops.some(s => km(s, p) < 5) ? 0 : p.countryCode === country ? 1 : 2);
+  const [best] = twins.sort((a, b) => rank(a) - rank(b) || km(last, a) - km(last, b));
   return best ? [best, ...found.filter(p => p !== best)] : found;
 }
 const where = p => [p.region, p.country].filter((v, k, a) => v && v !== p.name && a.indexOf(v) === k).join(', ');
+// The year card counts towns and countries, so a place added to a recap needs to say which town it is.
+async function withTown(place) {
+  const places = trip.recap && await loadPlaces().catch(() => null), town = places && townAt(places, place.lat, place.lng);
+  return town ? { ...place, town: [town.name, town.region, town.countryCode].join('|') } : place;
+}
+// In a recap a new place joins the last trip, and that trip opens to show it.
+function add(place) {
+  const chapter = trip.recap?.chapters.at(-1)?.id;
+  if (chapter) opened = chapter;
+  change(addStop(trip, { ...place, ...(chapter && { chapter }) }));
+}
 function finder(input, list, onPick, last = () => null) {
-  let items = [], on = 0, run = 0;
+  let items = [], on = 0, run = 0, said = '';
   const close = () => { list.hidden = true; items = []; input.setAttribute('aria-expanded', 'false'); input.removeAttribute('aria-activedescendant'); };
   const choose = async item => {
     if (!item) return;
     if (item.online) return online(input.value.trim());
-    input.value = ''; close(); onPick({ name: item.name, lat: item.lat, lng: item.lng });
+    input.value = ''; close(); onPick(await withTown({ name: item.name, lat: item.lat, lng: item.lng, ...(item.countryCode && { country: item.countryCode }) }));
   };
   const draw = note => {
+    said = note;
     const tip = note ? [el('li', { className: 'note', aria: { role: 'presentation' } }, note)] : [];
     list.replaceChildren(...tip, ...items.map((p, i) => el('li', { id: `${list.id}-${i}`, className: i === on ? 'on' : '', aria: { role: 'option', selected: String(i === on) }, onpointerdown: e => e.preventDefault(), onclick: () => choose(p) },
       p.name, p.online ? null : el('small', {}, where(p)))));
@@ -361,14 +402,16 @@ function finder(input, list, onPick, last = () => null) {
     const text = input.value.trim(), mine = ++run;
     if (text.length < 2) return close();
     let found = [], note = '', guesses = false;
+    const wait = setTimeout(() => { if (mine === run && list.hidden) draw('Searching…'); }, 400);       // the town list may still be on its way
     try {
-      found = nearestTwin(await searchPlaces(text, 12), last()).slice(0, 5).map((p, i) => (i ? p : asTyped(p, text)));
+      found = (await nearestTwin(await searchPlaces(text, 12), last())).slice(0, 5).map((p, i) => (i ? p : asTyped(p, text)));
       if (!found.length) {
         found = await similarPlaces(text, 3, last());
         guesses = found.length > 0;
         note = guesses ? 'Did you mean one of these?' : 'We don’t know that town. Check the spelling, or search online.';
       }
     } catch { note = 'The town list could not load. Try searching online.'; }
+    clearTimeout(wait);
     if (mine !== run) return;
     // Enter only takes a guess when it is a big town, one letter away. Otherwise it searches online.
     on = guesses && !(found[0].edits < 2 && found[0].population >= 50000) ? found.length : 0;
@@ -392,13 +435,13 @@ function finder(input, list, onPick, last = () => null) {
   // A short wait, so the page doesn't move under the finger that is tapping something else.
   input.onblur = () => setTimeout(() => { if (document.activeElement !== input) { run++; close(); } }, 250);
   input.onkeydown = e => {
-    if ((e.key === 'ArrowDown' || e.key === 'ArrowUp') && items.length) { e.preventDefault(); on = (on + (e.key === 'ArrowDown' ? 1 : -1) + items.length) % items.length; draw(); list.children[on]?.scrollIntoView({ block: 'nearest' }); }
+    if ((e.key === 'ArrowDown' || e.key === 'ArrowUp') && items.length) { e.preventDefault(); on = (on + (e.key === 'ArrowDown' ? 1 : -1) + items.length) % items.length; draw(said); list.children[on + (said ? 1 : 0)]?.scrollIntoView({ block: 'nearest' }); }
     else if (e.key === 'Enter') { e.preventDefault(); choose(items[on]); }
     else if (e.key === 'Escape' && !list.hidden) { e.preventDefault(); e.stopPropagation(); run++; close(); }
   };
 }
 const phone = matchMedia('(max-width: 860px)');
-finder($('find'), $('found'), place => { change(addStop(trip, place)); $('find').focus({ preventScroll: true }); $('add').scrollIntoView({ block: 'nearest' }); }, () => trip.stops.at(-1));
+finder($('find'), $('found'), place => { add(place); $('find').focus({ preventScroll: true }); $('add').scrollIntoView({ block: 'nearest' }); }, () => trip.stops.at(-1));
 // On a phone the keyboard needs the room, so the video scrolls away while someone types (see style.css).
 $('find').addEventListener('focus', () => document.body.classList.add('typing'));
 $('find').addEventListener('blur', () => setTimeout(() => { if (document.activeElement !== $('find')) document.body.classList.remove('typing'); }, 250));
@@ -439,14 +482,14 @@ function chooseName(a, b) {
 // The other places in the trip, nearest first, each once.
 function others(stop) {
   const seen = new Set([stop.name]);
-  return trip.stops.filter(s => s.id !== stop.id).sort((a, b) => km(stop, a) - km(stop, b)).filter(s => !seen.has(s.name) && seen.add(s.name)).slice(0, 4);
+  return trip.stops.filter(s => s.id !== stop.id && !(trip.recap && s.home)).sort((a, b) => km(stop, a) - km(stop, b)).filter(s => !seen.has(s.name) && seen.add(s.name)).slice(0, 4);
 }
 function editStop(id) {
   const stop = trip.stops.find(s => s.id === id), at = trip.stops.indexOf(stop);
   const name = el('input', { value: stop.name, maxLength: 40, autocomplete: 'off' });
   const find = el('input', { placeholder: 'Search for a different place', autocomplete: 'off', aria: { role: 'combobox', expanded: 'false', controls: 'refound', label: 'Search for a different place' } }), list = el('ul', { className: 'found', id: 'refound', hidden: true, aria: { role: 'listbox' } });
   const typed = () => name.value.trim() || stop.name;
-  const commit = extra => change(updateStop(trip, id, { name: typed(), ...extra }), { keepTime: true });
+  const commit = extra => change(retitle(updateStop(trip, id, { name: typed(), ...extra }), trip.stops.find(s => s.id === id), typed()), { keepTime: true });
   const leave = () => { onClose = null; dialog.close(); };
   // A typed name is kept however the pop-up is closed.
   const keepName = () => { if (trip.stops.find(s => s.id === id)?.name !== typed()) commit(); };
@@ -468,13 +511,13 @@ function editStop(id) {
   open('Change this place', [
     el('label', { className: 'field' }, 'Name in the video', name),
     el('div', { className: 'search' }, find), list,
-    el('div', { className: 'ways' }, el('button', { className: 'text', onclick: () => pickOnMap(stop, commit) }, 'Move it on the map')),
+    el('div', { className: 'ways' }, el('button', { className: 'text', onclick: () => pickOnMap(stop, async spot => commit(await withTown(spot))) }, 'Move it on the map')),
     order,
     others(stop).length ? el('div', { className: 'part' }, el('p', { id: 'part-of' }, `Is ${stop.name} part of a bigger place? Tap it to join them:`), el('div', { className: 'names', aria: { role: 'group', labelledby: 'part-of' } }, ...others(stop).map(o =>
       el('button', { className: 'btn plain', onclick: () => { leave(); join(stop, o); } }, o.name)))) : null,
     el('div', { className: 'row' }, el('button', { className: 'btn danger', onclick: () => { leave(); remove(stop); } }, 'Remove this place')),
     el('div', { className: 'row' }, el('button', { className: 'btn main', onclick: () => { leave(); keepName(); } }, 'Done')),
-  ], { closed: keepName });
+  ], { closed: () => { keepName(); if (document.activeElement === document.body) focusOn(`name-${id}`); } });
   place();
 }
 async function pickOnMap(stop, done) {
@@ -500,7 +543,7 @@ async function pickOnMap(stop, done) {
   map.touchZoomRotate.disableRotation();
   map.on('click', e => map.easeTo({ center: e.lngLat }));       // tapping a spot brings it under the pin
 }
-$('pick').onclick = () => pickOnMap(null, place => change(addStop(trip, place)));
+$('pick').onclick = () => pickOnMap(null, async place => add(await withTown(place)));
 
 $('timeline').onclick = () => openImporter(false);
 $('recap').onclick = $('recap-big').onclick = () => openImporter(true);
@@ -513,9 +556,9 @@ async function openImporter(recap) {
     if (!box.isConnected) return;
     box.replaceChildren();
     mountImporter(box, { recap, onTrip: next => {
-      const before = trip;
+      const before = trip, back = bookmark();
       dialog.close(); setTrip(next); play();
-      if (before.stops.length) toast('This replaced your old trip', 'Undo', () => change(before)); else toast(recap ? 'Tap a trip to see its places' : 'Tap a place to rename, join or remove it');
+      if (before.stops.length) toast('This replaced your old trip', 'Undo', () => { pause(); back(); }); else toast(recap ? 'Tap a trip to see its places' : 'Tap a place to rename, join or remove it');
     } });
   } catch (e) { console.error(e); box.textContent = 'The Timeline importer could not open. You can still add your places by hand.'; }
 }
@@ -540,7 +583,7 @@ function optionRow(label, choices, current, onPick, note = '') {
 }
 const minutes = s => { const m = Math.max(2, Math.round(s / 60)); return `about ${m} minutes`; };
 let quality = 'auto', speed = 0;
-try { const q = localStorage.getItem('triptoon-quality'); if (QUALITIES[q]) quality = q; speed = +localStorage.getItem('triptoon-speed') || 0; } catch { /* private mode */ }
+try { const q = localStorage.getItem('triptoon-quality'); if (Object.hasOwn(QUALITIES, q)) quality = q; speed = +localStorage.getItem('triptoon-speed') || 0; } catch { /* private mode */ }
 const keep = (key, value) => { try { localStorage.setItem(key, value); } catch { /* private mode */ } };
 function setQuality(q) { quality = q; keep('triptoon-quality', q); }
 // The length slider stays the same element all the time, so it can be dragged while the rest is drawn again.
@@ -597,6 +640,8 @@ async function headsUp() {
   $('heads-up').textContent = text;
   $('heads-up').hidden = !text;
 }
+let finished = null;                            // opens a video that was made but not saved yet
+$('again').onclick = () => finished?.();
 $('make').onclick = () => make(quality);
 // A road that came in while a video was being made goes into the film afterwards.
 function useLateRoads() {
@@ -607,7 +652,7 @@ function useLateRoads() {
 async function waitForRoads(signal) {
   if (navigator.onLine === false) return;
   let timer;
-  await Promise.race([roads, new Promise(r => { timer = setTimeout(r, ROAD_WAIT); signal.addEventListener('abort', r); })]);
+  await Promise.race([roads, new Promise(r => { timer = setTimeout(r, Math.min(45000, Math.max(ROAD_WAIT, trip.legs.length * 1300))); signal.addEventListener('abort', r); })]);
   clearTimeout(timer);
 }
 const ROAD_WAIT = 20000;
@@ -649,13 +694,14 @@ async function make(wanted) {
   if (dialog.open) dialog.close();
   layout(); show();
   if (hurry === 'length') { length = 60; keep('triptoon-length', length); rebuild(true); options(); }
-  if (hurry) return make('auto');
+  if (hurry) { setQuality('auto'); options(); return make('auto'); }
   if (stopper.signal.aborted) return;
   if (problem) {
     console.error(problem);
     return problem.message === 'no-encoder' ? cannot() : open('The video didn’t work this time', [el('p', {}, 'Check your internet, close other tabs and try again.')]);
   }
-  const fileName = `${(trip.title || 'my-trip').trim().toLowerCase().replace(/[^\p{L}\p{M}\p{N}]+/gu, '-').replace(/^-|-$/g, '') || 'my-trip'}.mp4`;
+  const fileName = `${(trip.title || 'my-trip').replace(/[\uFE0E\uFE0F\u20E3]/g, '').trim().toLowerCase().replace(/[^\p{L}\p{M}\p{N}]+/gu, '-').replace(/^-|-$/g, '') || 'my-trip'}.mp4`;
+  finished = null; $('again').hidden = true;
   speed = result.speed; keep('triptoon-speed', speed); options();
   showVideo({ ...result, auto: wanted === 'auto' }, fileName);
 }
@@ -682,7 +728,9 @@ function showVideo(result, fileName) {
   ].filter(Boolean), { keep: true, closed: () => {
     video.pause();
     setTimeout(() => URL.revokeObjectURL(url), 60000);
-    if (!saved) toast('Your video isn’t saved yet', 'Open it again', () => showVideo(result, fileName));
+    finished = saved ? null : () => showVideo(result, fileName);
+    $('again').hidden = !finished;
+    if (finished) toast('Your video isn’t saved yet. “Open my video” brings it back.');
   } });
   // Some browsers only start a video by themselves when it is silent.
   video.play().catch(e => { if (e.name !== 'NotAllowedError') return; video.muted = true; return video.play(); }).catch(() => {});

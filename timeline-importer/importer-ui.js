@@ -13,7 +13,7 @@ import { loadPlaces } from './places.js';
 import { buildRecap, defaultYear, tripsInYear, yearsOf } from './recap.js';
 import { readTimeline } from './timeline-background.js';
 import { TimelineError } from './timeline-read.js';
-import { buildTrips, dateRange, suggestTrips } from './timeline-trip.js';
+import { buildTrips, dateRange, mergeRanges, suggestTrips } from './timeline-trip.js';
 
 const html = (recap) => `
 <section class="tli-step" data-step="file">
@@ -43,7 +43,7 @@ const html = (recap) => `
 const PICK = `
   <h2 tabindex="-1">Which trips?</h2>
   <p>Pick one, or as many as you like for one video.</p>
-  <fieldset class="tli-sizes"><legend>How many stops?</legend>
+  <fieldset class="tli-sizes"><legend>How many places?</legend>
     <label><input type="radio" value="few"><span>A few</span></label>
     <label><input type="radio" value="normal" checked><span>Normal</span></label>
     <label><input type="radio" value="many"><span>Lots</span></label>
@@ -219,7 +219,8 @@ export function mountImporter(element, { onTrip, recap = false }) {
     if (recap) {
       const all = list.querySelector('.tli-all input');
       if (all) [all.checked, all.indeterminate] = [n === trips.length, n > 0 && n < trips.length];
-      useButton.textContent = n ? `Make a video of ${n} ${n === 1 ? 'trip' : 'trips'}` : 'Pick a trip first';
+      const together = mergeRanges([...picked]).length;      // trips on touching days become one
+      useButton.textContent = n ? `Make a video of ${together} ${together === 1 ? 'trip' : 'trips'}` : 'Pick a trip first';
       return;
     }
     useButton.textContent = n > 1 ? `Use ${n} trips` : n ? 'Use this trip' : 'Pick a trip first';

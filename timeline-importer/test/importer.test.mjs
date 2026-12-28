@@ -233,12 +233,12 @@ test('editing keeps legs in step and never changes the old trip', () => {
 test('parts of a big city count as the city', () => {
   const at = (lat, lng, o) => townAt(places, lat, lng, o).name;
   assert.equal(at(17.4948, 78.3996), 'Hyderabad'); // Kukatpally
-  assert.equal(at(17.4948, 78.3996, { areas: true }), 'Kukatpalli');
+  assert.equal(at(17.4948, 78.3996, { areas: true }), 'Kukatpally');
   assert.equal(at(17.4435, 78.3772), 'Hyderabad'); // Hitec City
   assert.equal(at(17.97, 79.59), 'Warangal');
   assert.equal(at(28.57, 77.32), 'Noida'); // in another state than Delhi
   assert.equal(at(23.22, 72.65), 'Gandhinagar');
-  assert.equal(findPlaces(places, 'kukatpally')[0].name, 'Kukatpalli');
+  assert.equal(findPlaces(places, 'kukatpally')[0].name, 'Kukatpally');
 });
 
 const phoneVisits = (rows) => json(rows.map(([lat, lng, from, to]) => ({ startTime: `2026-05-${from}:00.000+05:30`, endTime: `2026-05-${to}:00.000+05:30`, visit: { topCandidate: { semanticType: 'Unknown', placeLocation: `geo:${lat},${lng}` } } })));
@@ -250,7 +250,7 @@ test('a trip shows one Hyderabad, a day inside it shows the areas', async () => 
   ]));
   assert.deepEqual(names(buildTrip(trip, places, { size: 'many' }).trip), ['Hyderabad', 'Warangal', 'Hyderabad']);
   const day = await readTimeline(phoneVisits([[17.4948, 78.3996, '01T08:00', '01T12:00'], [17.3616, 78.4747, '01T13:00', '01T18:00'], [17.4948, 78.3996, '01T19:00', '01T22:00']]));
-  assert.deepEqual(names(buildTrip(day, places).trip), ['Kukatpalli', 'Hyderabad', 'Kukatpalli']);
+  assert.deepEqual(names(buildTrip(day, places).trip), ['Kukatpally', 'Hyderabad', 'Kukatpally']);
 });
 
 test('merging a place into another', () => {
