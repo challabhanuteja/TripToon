@@ -378,7 +378,7 @@ $('timeline').onclick = () => openImporter(false);
 $('recap').onclick = () => openImporter(true);
 async function openImporter(recap) {
   const box = el('div', {}, 'One moment…');
-  open(recap ? 'Your year in one minute' : 'Bring in your trip', [box], { wide: true });
+  open(recap ? 'Year recap' : 'Bring in your trip', [box], { wide: true });
   try {
     const { mountImporter } = await import('../timeline-importer/importer-ui.js');
     if (!box.isConnected) return;

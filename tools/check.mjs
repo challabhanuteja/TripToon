@@ -170,6 +170,22 @@ async function editing() {
     must(!out.some(u => t.stops.some(s => u.includes(s.name))), 'A place name from the Timeline left this device');
     await page.locator('#play[aria-label=Pause]').click();
   });
+  await step('Year recap: all trips ticked, about a minute, trips can be removed', async () => {
+    await page.click('#recap');
+    await page.locator('#dialog input[type=file]').setInputFiles(join(root, 'timeline-importer/samples/android-full-year.json'));
+    await page.locator('.tli-all input:checked').waitFor();
+    await page.locator('.tli-trips li:not(.tli-all) input').first().uncheck();
+    await page.locator('#dialog [data-do=use]:enabled').click();
+    await page.waitForFunction(() => window.mapAnimator.getTrip().recap && !document.getElementById('dialog').open);
+    must(await page.locator('.chapter').count() === 13, 'The list should show 13 trips');
+    must(Math.abs(await page.evaluate(() => window.mapAnimator.film.duration) - 60) < 1, 'The recap is not a minute long');
+    await page.locator('.chapter .icon').first().click();
+    must(await page.locator('.chapter').count() === 12, 'The trip was not removed');
+    await page.locator('#toast button').click();
+    must(await page.locator('.chapter').count() === 13, 'Undo did not bring the trip back');
+    await page.evaluate(() => window.mapAnimator.seek(30));
+    must(await colours() > 5, 'The picture is blank');
+  });
   await step('A broken file gets a kind message', async () => {
     await page.click('#timeline');
     await page.locator('#dialog input[type=file]').setInputFiles(join(root, 'timeline-importer/samples/not-a-timeline.json'));
