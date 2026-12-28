@@ -92,7 +92,11 @@ Vehicles: `car`, `bike` (motorbike), `bicycle`, `auto`, `bus`, `train`, `plane`,
 
 ## Privacy
 
-Trips stay in the browser. What goes out: requests for map pieces around the route, the
+The Timeline file is read in the browser and is never uploaded or kept. The trip made from it is remembered
+in that browser only, until "Start again" is pressed. A welcome says this on the first visit, and "Your privacy" on the page
+opens it again. Its text is in `js/app.js`; keep it true when you change what the site does.
+
+What goes out: requests for map pieces around the route, the
 start and end of each road leg (to find the road), and the words you search for only when you choose
 "Search online".
 
