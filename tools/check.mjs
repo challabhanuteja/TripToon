@@ -316,7 +316,7 @@ async function editing() {
     must(a.play, 'The big play button covers the card');
     must(await colours() > 5, 'The picture is blank');
     // Someone who corrects car to auto must see it on the card.
-    const before = await trip();
+    const before = await page.evaluate(() => window.mapAnimator.getTrip());
     await page.evaluate(() => { const { getTrip, setTrip } = window.mapAnimator, t = getTrip(); setTrip({ ...t, legs: t.legs.map(l => ({ ...l, vehicle: 'auto' })) }); });
     const b = await card();
     must(b.words.includes('Auto') && b.stats.top === 'auto', 'The most used vehicle did not follow the change');
@@ -344,7 +344,8 @@ async function dark() {
     for (const n of scope.querySelectorAll('*')) {
       if (!n.checkVisibility({ visibilityProperty: true }) || n.closest('.maplibregl-map, .sr, noscript, video') || n.disabled || ![...n.childNodes].some(t => t.nodeType === 3 && t.data.trim())) continue;
       const a = light(rgb(getComputedStyle(n).color)), b = light(behind(n)), ratio = (Math.max(a, b) + 0.05) / (Math.min(a, b) + 0.05);
-      if (ratio < 4.5) bad.add(`${n.textContent.trim().slice(0, 30)} (${ratio.toFixed(1)})`);
+      const need = parseFloat(getComputedStyle(n).fontSize) >= 24 ? 3 : 4.5;   // big letters need less (WCAG 1.4.3)
+      if (ratio < need) bad.add(`${n.textContent.trim().slice(0, 30)} (${ratio.toFixed(1)})`);
     }
     return [...bad];
   });
@@ -358,11 +359,13 @@ async function dark() {
     await page.locator('.stop .name').first().click(); await readable('when changing a place'); await page.keyboard.press('Escape');
     await page.click('#privacy'); await readable('in the welcome'); await page.keyboard.press('Escape');
     must(await page.locator('#recap').isVisible(), 'The recap button is missing next to a trip');
+    const before = await page.evaluate(() => window.mapAnimator.getTrip());
     await page.evaluate(() => window.mapAnimator.setTrip({ title: '', stops: [], legs: [] }));
     await page.locator('#recap-big').waitFor(); await readable('on the recap card');
     await page.click('#by-hand'); must(await page.locator('#find').evaluate(n => n === document.activeElement), 'The recap card does not lead to adding places');
     await page.click('#recap-big'); await page.locator('#dialog input[type=file]').setInputFiles(join(root, 'timeline-importer/samples/android-full-year.json'));
     await page.locator('.tli-all input:checked').waitFor(); await readable('in the list of trips'); await page.keyboard.press('Escape');
+    await page.evaluate(t => window.mapAnimator.setTrip(t), before);
     await page.click('#theme'); must(await theme() === 'light', 'The button does not change the page');
     await page.reload(); must(await theme() === 'light', 'The choice was forgotten');
     await page.click('#theme');
