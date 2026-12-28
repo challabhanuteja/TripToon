@@ -7,6 +7,7 @@ import { SHAPES, buildFilm } from './film.js';
 import { km } from './geo.js';
 import { LOOKS } from './look.js';
 import { mapStyle } from './mapstyle.js';
+import { MOST, addPhoto, photoUrl, tidyPhotos } from './photos.js';
 import { chapterDays, legChapters, tidyRecap } from './recap.js';
 import { searchOnline } from './search.js';
 import { loadRoad } from './routes.js';
@@ -24,7 +25,7 @@ const el = (tag, props = {}, ...children) => {
   return n;
 };
 const icon = d => { const s = document.createElementNS('http://www.w3.org/2000/svg', 'svg'), p = document.createElementNS('http://www.w3.org/2000/svg', 'path'); s.setAttribute('viewBox', '0 0 24 24'); s.setAttribute('aria-hidden', 'true'); p.setAttribute('d', d); s.append(p); return s; };
-const X = 'M6 6l12 12M18 6L6 18', PENCIL = 'M4 20l1-4.500L16 4.500l3.500 3.500L8.500 19z', BIN = 'M4 7h16M9.500 7V4h5v3M6.500 7l1 13h9l1-13M10.500 11v5M13.500 11v5', PLAY = 'M8 5.5v13l11-6.5z', PAUSE = 'M7 5h4v14H7zM13 5h4v14h-4z';
+const X = 'M6 6l12 12M18 6L6 18', PENCIL = 'M4 20l1-4.500L16 4.500l3.500 3.500L8.500 19z', BIN = 'M4 7h16M9.500 7V4h5v3M6.500 7l1 13h9l1-13M10.500 11v5M13.500 11v5', CAMERA = 'M4 8h3.500l1.500-2.500h6L16.500 8H20v11H4zM12 10a3.300 3.300 0 1 0 0 6.600a3.300 3.300 0 1 0 0-6.600', PLAY = 'M8 5.5v13l11-6.5z', PAUSE = 'M7 5h4v14H7zM13 5h4v14h-4z';
 const SUN = 'M12 7.500a4.500 4.500 0 1 0 0 9a4.500 4.500 0 1 0 0-9zM12 2v2M12 20v2M2 12h2M20 12h2M5 5l1.400 1.400M17.600 17.600L19 19M5 19l1.400-1.400M17.600 6.400L19 5', MOON = 'M20 14.500A8.500 8.500 0 0 1 9.500 4a8.500 8.500 0 1 0 10.500 10.500z';
 const SOUND_ON = 'M4 9.500h3.500L12 5.500v13l-4.500-4H4zM15.500 9a4.200 4.200 0 0 1 0 6M18 6.500a7.800 7.800 0 0 1 0 11', SOUND_OFF = 'M4 9.500h3.500L12 5.500v13l-4.500-4H4zM16 9.500l5 5M21 9.500l-5 5';
 const EXAMPLE = {
@@ -53,7 +54,8 @@ try {
 function good(t) {
   return Boolean(t && Array.isArray(t.stops) && Array.isArray(t.legs) && t.legs.length === Math.max(0, t.stops.length - 1)
     && t.legs.every(l => VEHICLES.some(v => v.id === l?.vehicle))
-    && t.stops.every(s => s && Number.isFinite(s.lat) && Number.isFinite(s.lng) && Math.abs(s.lat) <= 90 && Math.abs(s.lng) <= 180)
+    && t.stops.every(s => s && Number.isFinite(s.lat) && Number.isFinite(s.lng) && Math.abs(s.lat) <= 90 && Math.abs(s.lng) <= 180
+      && (!s.photos || (Array.isArray(s.photos) && s.photos.every(p => typeof p === 'string'))))
     && (!t.recap || (Array.isArray(t.recap.chapters) && t.recap.chapters.length && t.recap.chapters.every(c => c?.id && Date.parse(c.from) <= Date.parse(c.to)))));
 }
 const save = () => { try { localStorage.setItem(STORE, JSON.stringify({ trip, shape, sound: soundOn })); } catch { /* private mode */ } };
@@ -77,6 +79,7 @@ function change(next, { keepTime = false } = {}) {
   render();
   rebuild(keepTime);
   options(); soundButton();
+  forgetLater();
   roads = fetchRoads();
 }
 /** Loads a whole trip, for example from the Timeline importer. */
@@ -192,6 +195,7 @@ function render() {
   const rows = trip.stops.map((s, i) => {
     const row = el('li', { className: 'stop' }, el('span', { className: 'dot' }),
       el('button', { className: 'name', data: { key: `name-${s.id}` }, aria: { label: `${s.name || 'No name'}. Change this place` }, onclick: () => editStop(s.id), title: 'Change this place' }, el('span', {}, s.name || 'No name'), icon(PENCIL)),
+      photoButton(s),
       el('button', { className: 'icon', aria: { label: `Remove ${s.name}` }, title: 'Remove', onclick: () => remove(s) }, icon(BIN)));
     const leg = trip.legs[i];
     if (!leg) return [row];
@@ -232,6 +236,73 @@ function remove(stop) {
   const before = trip;
   change(removeStop(trip, stop.id));
   toast(`Removed ${stop.name}`, 'Undo', () => { change(before); focusOn(`name-${stop.id}`); });
+}
+// ---------- photos ----------
+// The camera next to a place. With photos it shows the first one, and opens all of them.
+let reading = null;                            // the place whose photos are being opened right now
+function photoButton(stop) {
+  const n = stop.photos?.length || 0, first = n ? el('img', { alt: '' }) : null;
+  if (n) photoUrl(stop.photos[0]).then(url => { if (url) first.src = url; else first.replaceWith(icon(CAMERA)); });
+  return el('button', { className: `icon photo${n ? ' full' : ''}${reading === stop.id ? ' reading' : ''}`, data: { key: `photo-${stop.id}` }, title: n ? 'Photos of this place' : 'Add photos', disabled: Boolean(reading),
+    aria: { label: n ? `Photos of ${stop.name}: ${n}` : `Add photos of ${stop.name}` }, onclick: () => (n ? showPhotos(stop.id) : pickPhotos(stop.id)) }, first || icon(CAMERA), n > 1 ? el('b', { aria: { hidden: 'true' } }, String(n)) : null);
+}
+const photosOf = id => trip.stops.find(s => s.id === id)?.photos || [];
+function setPhotos(id, photos) {
+  const { photos: _, ...stop } = trip.stops.find(s => s.id === id);
+  change({ ...trip, stops: trip.stops.map(s => (s.id === id ? { ...stop, ...(photos.length && { photos }) } : s)) }, { keepTime: true });
+}
+// Deletes photos that were taken out, once "Undo" can't bring them back.
+let forgetting = 0;
+const forgetLater = () => { clearTimeout(forgetting); forgetting = setTimeout(forgetPhotos, 60000); };
+function forgetPhotos() {
+  if (reading || !$('toast').hidden || dialog.open) return forgetLater();
+  let other = null;                            // the trip may have been changed in another tab
+  try { other = JSON.parse(localStorage.getItem(STORE))?.trip; } catch { /* private mode */ }
+  tidyPhotos(new Set([trip, other].flatMap(t => t?.stops || []).flatMap(s => s?.photos || [])));
+}
+const picker = $('photos');
+let pickFor = null;
+function pickPhotos(id) { pickFor = id; picker.value = ''; picker.click(); }
+picker.onchange = async () => {
+  const id = pickFor, files = [...picker.files], room = MOST - photosOf(id).length;
+  if (!files.length || reading) return;
+  if (dialog.open) dialog.close();
+  pause();
+  reading = id; render();
+  const slow = setTimeout(() => toast('Getting your photos ready…'), 800), added = [];
+  let bad = 0;
+  // One at a time, because big photos need a lot of memory.
+  for (const file of files) {
+    if (added.length === room) break;
+    try { added.push(await addPhoto(file)); } catch (e) { console.warn('Could not open a photo', e); bad++; }
+  }
+  clearTimeout(slow); reading = null;
+  if (!trip.stops.some(s => s.id === id)) return render();      // removed in the meantime
+  if (!added.length) { render(); return toast('That picture didn’t open. Try another one.'); }
+  setPhotos(id, [...photosOf(id), ...added]);
+  focusOn(`photo-${id}`);
+  // Shows the new photo in the video right away.
+  const spot = film?.album?.find(p => p.id === added[0]);
+  if (spot && !busy) { time = Math.min(spot.from + 0.7, spot.to - 0.35); stage.draw(film, time); tick(); }
+  toast(bad ? `${bad} ${bad === 1 ? 'picture' : 'pictures'} didn’t open. The others are in.` : files.length > room ? `A place can show ${MOST} photos, so we took the first ${added.length}.`
+    : film && !spot ? 'No room for this photo. Make the video longer under “Video options”.' : 'Photo added. It stays on your device.');
+};
+function showPhotos(id) {
+  const stop = trip.stops.find(s => s.id === id), photos = photosOf(id);
+  open(`Photos of ${stop.name}`, [
+    el('div', { className: 'photos' }, ...photos.map((p, i) => {
+      const img = el('img', { alt: `Photo ${i + 1}` });
+      photoUrl(p).then(url => { if (url) img.src = url; });
+      return el('div', {}, img, el('button', { className: 'icon', aria: { label: `Remove photo ${i + 1}` }, title: 'Remove', onclick: () => {
+        const before = trip;
+        setPhotos(id, photosOf(id).filter(o => o !== p));
+        dialog.close();                          // "Undo" can't be reached behind a pop-up
+        toast('Photo removed', 'Undo', () => change(before, { keepTime: true }));
+      } }, icon(X)));
+    })),
+    photos.length < MOST ? el('div', { className: 'row' }, el('button', { className: 'btn plain', onclick: () => pickPhotos(id) }, 'Add more photos')) : null,
+    el('div', { className: 'row' }, el('button', { className: 'btn main', onclick: () => dialog.close() }, 'Done')),
+  ]);
 }
 let toastTimer;
 function toast(message, action, run) {
@@ -665,6 +736,7 @@ try { render(); rebuild(false); } catch (e) {
   trip = emptyTrip(''); shape = 'tall';
   shapes(); render(); rebuild(false);
 }
+forgetPhotos();
 roads = fetchRoads();
 welcomeOnce();
 stage.ready.then(show, () => toast('The map could not load. Check your internet, then open this page again.'));

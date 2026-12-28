@@ -3,6 +3,7 @@
 // so many trips stay easy to follow, and quick to save.
 import { Path, SHAPES, bounds } from './film.js';
 import { TILE, clamp, km, kmCount, lerp, projector, smooth, toWorld } from './geo.js';
+import { drawPhotos, showing } from './photos.js';
 import { legPath } from './routes.js';
 import { CARD_CALM, drawCard, travellerType, yearStats } from './year-card.js';
 import { SITE_URL } from '../config.js';
@@ -54,7 +55,13 @@ export function buildRecap(trip, shape, { seconds: chosen = 0, together = false 
     if (chapters.at(-1)?.id !== owner[i]) chapters.push({ id: owner[i], ...info.get(owner[i]), legs: [] });
     chapters.at(-1).legs.push(leg);
   });
-  const extra = chapters.filter(c => c.quick), main = chapters.length > extra.length ? chapters.filter(c => !c.quick) : chapters, rest = main === chapters ? [] : extra;
+  // The photos of each trip: the first one of every place, then the others.
+  const album = [];
+  chapters.forEach((c, n) => {
+    const at = [...(n ? [] : [c.legs[0].i]), ...c.legs.map(l => l.i + 1)].filter(i => stops[i].photos?.length);
+    c.photos = [0, 1, 2].flatMap(j => at.filter(i => stops[i].photos[j]).map(i => ({ id: stops[i].photos[j], stop: i, j })));
+  });
+  const extra = chapters.filter(c => c.quick && !c.photos.length), main = chapters.length > extra.length ? chapters.filter(c => !extra.includes(c)) : chapters, rest = main === chapters ? [] : extra;
 
   // Bigger trips get more time. A year with only a few trips makes a shorter film.
   // Straight distances only, so the film keeps its length when the roads arrive.
@@ -74,7 +81,7 @@ export function buildRecap(trip, shape, { seconds: chosen = 0, together = false 
   };
   for (const c of main) {
     const longest = Math.max(...c.legs.map(l => l.straight)), shortest = Math.min(...c.legs.map(l => l.straight));
-    c.weight = 1 + 0.45 * (c.legs.length - 1) + (c.legs.length > 2 && longest > shortest * 5 ? 0.7 : 0);     // far away, then a tour there
+    c.weight = 1 + 0.45 * (c.legs.length - 1) + (c.legs.length > 2 && longest > shortest * 5 ? 0.7 : 0) + 0.5 * Math.min(3, c.photos.length);     // far away, then a tour there
   }
   let zoomAt = null;                            // only when all trips are shown together
   const progress = (l, t) => {
@@ -131,7 +138,7 @@ export function buildRecap(trip, shape, { seconds: chosen = 0, together = false 
       });
     });
   } else main.forEach((c, n) => {
-    const time = Math.min(room * c.weight / heavy, 1 + perLeg * c.legs.length), shots = shotsOf(c, Math.max(1, Math.floor(time / 1.7)));
+    const time = Math.min(room * c.weight / heavy, 1 + perLeg * c.legs.length + Math.min(3, c.photos.length)), shots = shotsOf(c, Math.max(1, Math.floor(time / 1.7)));
     const share = l => 1 + 0.25 * Math.log2(1 + l.straight / 100), all = c.legs.reduce((s, l) => s + share(l), 0);
     shots.forEach((shot, k) => {
       const before = n === 0 && k === 0 ? LEAD : 0, after = n === main.length - 1 && k === shots.length - 1 ? LEAD : 0;
@@ -148,6 +155,76 @@ export function buildRecap(trip, shape, { seconds: chosen = 0, together = false 
   add(END, { type: 'end', cam: overview });
   const duration = views.at(-1).start + END, first = new Map(), last = new Map();
   for (const v of views) if (v.chapter) { if (!first.has(v.chapter.id)) first.set(v.chapter.id, v.start); last.set(v.chapter.id, v.start + v.length); }
+  // One name for each trip on the last picture: its place furthest from where it began.
+  const signs = main.map(c => {
+    const start = stops[c.legs[0].i], far = c.legs.map(l => l.i + 1).sort((a, b) => km(start, stops[b]) - km(start, stops[a]))[0];
+    return { p: places[far], leg: legs[far - 1], name: c.name || stops[far].name, far: km(start, stops[far]) };
+  }).sort((a, b) => b.far - a.far);
+
+  // Where a name stands in "All together": middle, width and height.
+  function signBox(s, pr) {
+    const k = Math.min(W, H) / 540, size = 17 * k, q = pr.point(s.p[0], s.p[1]) || [-W, -H], w = Math.min(s.name.length * size * 0.56, W * 0.55) + size * 1.4;
+    return [clamp(q[0], w / 2 + 10 * k, W - w / 2 - 10 * k), q[1] + 24 * k, w, size * 1.8];
+  }
+  // All together: when each name comes and goes. The camera only steps back, so a name that has
+  // to make room for a further place fades out once and stays away.
+  if (together) {
+    const seen = new Set(), k = Math.min(W, H) / 540, size = 17 * k;
+    for (const s of [...signs].sort((a, b) => a.leg.end - b.leg.end)) { s.from = seen.has(s.name) ? Infinity : s.leg.end; s.till = Infinity; seen.add(s.name); }
+    for (let t = views[1].start; t < duration; t += 0.2) {
+      const pr = projector((views[1].camAt(Math.min(t, views[1].still))), [W, H]), taken = [];
+      for (const s of signs) {                  // the furthest first
+        if (t < s.from || t >= s.till) continue;
+        const a = signBox(s, pr);
+        if (!a || a[1] < H * 0.2 || taken.some(b => Math.abs(a[0] - b[0]) < (a[2] + b[2]) / 2 + 3 && Math.abs(a[1] - b[1]) < size * 1.8 + 3)) s.till = t; else taken.push(a);
+      }
+    }
+    for (const s of signs) if (s.till - s.from < 1.2) s.from = Infinity;
+  }
+  if (together) smallPhotos(); else for (const c of main) if (c.photos.length) cornerPhotos(c);
+  // One by one: a card in a corner, away from the trip. It comes when the vehicle arrives and stays until the trip is over.
+  function cornerPhotos(c) {
+    const start = first.get(c.id) + 0.3, end = last.get(c.id) - 0.15, EACH = 1.1;
+    const arrive = p => (p.stop === c.legs[0].i ? start : legs[p.stop - 1].end - 0.1);
+    const list = c.photos.slice(0, Math.max(1, Math.min(6, Math.floor((end - start) / EACH)))).sort((a, b) => a.stop - b.stop || a.j - b.j);
+    const k = Math.min(W, H) / 540, [w, h] = { tall: [190, 176], square: [150, 140], wide: [152, 160] }[shape].map(v => v * k), left = w / 2 + 14 * k, right = W - left, low = H - h / 2 - 26 * k;
+    // The spot that hides the least of the places and the way.
+    const cams = views.filter(v => v.chapter === c).map(v => projector(v.cam, size)), marks = cams.flatMap(pr => c.legs.flatMap(l => {
+      const { points } = l.path, every = Math.ceil(points.length / 60);
+      return [...points.filter((_, i) => i % every === 0).map(p => [pr.point(p[0], p[1]), 1]), [pr.point(...places[l.i]), 12], [pr.point(...places[l.i + 1]), 12]];
+    })).filter(m => m[0]);
+    const cost = ([x, y]) => marks.reduce((s, [q, much]) => s + (Math.abs(q[0] - x) < w / 2 + 22 * k && q[1] > y - h / 2 - 52 * k && q[1] < y + h / 2 + 14 * k ? much : 0), 0);
+    const spots = [[right, low], [left, low], [W / 2, low], [right, H * 0.55], [left, H * 0.55], [right, H * 0.27 + h / 2], [left, H * 0.27 + h / 2]];
+    const best = spots.reduce((a, b) => (cost(b) < cost(a) ? b : a)), box = [...best, w, h];
+    let next = end;
+    for (const p of list.reverse()) {
+      const from = Math.max(start, Math.min(arrive(p), next - EACH));
+      if (next - from < 0.5) continue;
+      album.unshift({ id: p.id, stop: p.stop, from, to: end, box }); next = from;
+    }
+  }
+  // All together: one small card for each trip, above its place, only where it covers nothing.
+  function smallPhotos() {
+    const k = Math.min(W, H) / 540, side = 96 * k, all = views[1], over = all.start + all.length - 0.1, SHOW = 1.9;
+    for (const c of [...chapters].filter(c => c.photos.length).sort((a, b) => b.legs.at(-1).end - a.legs.at(-1).end)) {
+      const p = c.photos[0], came = p.stop === c.legs[0].i ? c.legs[0].start : legs[p.stop - 1].end - 0.1, latest = over - SHOW;
+      search: for (let from = Math.min(came, latest); from <= Math.min(latest, came + 6); from += 0.4) for (const [dx, dy] of [[0, -1], [0.62, -0.95], [-0.62, -0.95]]) {
+        const rect = t => { const q = projector(all.camAt(t), size).point(...places[p.stop]); return q && [q[0] + dx * side, q[1] + dy * (side / 2 + 16 * k), side, side]; };
+        const free = [0, 0.4, 0.8, 1.2, 1.6, SHOW].every(s => {
+          const t = from + s, r = rect(t), hits = b => Math.abs(r[0] - b[0]) < (r[2] + b[2]) / 2 + 4 * k && Math.abs(r[1] - b[1]) < (r[3] + b[3]) / 2 + 4 * k;
+          const home = projector(all.camAt(t), size).point(...places[0]);
+          return r && r[0] - side / 2 > 6 * k && r[0] + side / 2 < W - 6 * k && r[1] - side / 2 > H * 0.235 && r[1] + side / 2 < H - 26 * k
+            && !(home && Math.abs(home[0] - r[0]) < side / 2 && Math.abs(home[1] - r[1]) < side / 2) && !signs.some(n => t > n.from - 0.1 && t < n.till + 0.5 && hits(signBox(n, projector(all.camAt(t), size))))
+            && !album.some(o => t > o.from - 0.1 && t < o.to + 0.1 && hits(o.rect(t)));
+        });
+        if (!free) continue;
+        album.push({ id: p.id, stop: p.stop, from, to: from + SHOW, rect });
+        break search;
+      }
+    }
+    album.sort((a, b) => a.from - b.from);
+  }
+
   // How long the camera takes from one view to the next. The bigger the jump, the longer.
   const glide = views.map((v, i) => {
     const a = v.cam, next = views[i + 1];
@@ -166,7 +243,7 @@ export function buildRecap(trip, shape, { seconds: chosen = 0, together = false 
   function at(t) {
     t = clamp(t, 0, duration);
     const n = Math.max(0, views.findLastIndex(v => t >= v.start)), view = views[n], since = t - view.start, left = view.length - since;
-    const f = { t, scene: view.type, u: since / view.length, since, left: duration - t, chapter: view.chapter || null, vehicle: null, still: `view-${n}`, cam: view.camAt ? view.camAt(t) : view.cam, leg: -1, done: 0, stop: -1, reached: -1 };
+    const f = { t, scene: view.type, u: since / view.length, since, left: duration - t, chapter: view.chapter || null, vehicle: null, still: `view-${n}`, cam: view.camAt ? view.camAt(t) : view.cam, leg: -1, done: 0, stop: -1, reached: -1, photos: showing(album, t) };
     if (view.camAt && t < view.still) f.still = null;
     if (glide[n] && left < glide[n] / 2) { f.cam = between(f.cam, views[n + 1].camAt ? views[n + 1].camAt(t) : views[n + 1].cam, 0.5 - left / glide[n]); f.still = null; }
     else if (n && since < glide[n - 1] / 2) { f.cam = between(views[n - 1].cam, f.cam, 0.5 + since / glide[n - 1]); f.still = null; }
@@ -196,28 +273,6 @@ export function buildRecap(trip, shape, { seconds: chosen = 0, together = false 
 
   // ---------- drawing ----------
   const homes = places.map((_, i) => !stops[i].chapter);
-  // One name for each trip on the last picture: its place furthest from where it began.
-  const signs = main.map(c => {
-    const start = stops[c.legs[0].i], far = c.legs.map(l => l.i + 1).sort((a, b) => km(start, stops[b]) - km(start, stops[a]))[0];
-    return { p: places[far], leg: legs[far - 1], name: c.name || stops[far].name, far: km(start, stops[far]) };
-  }).sort((a, b) => b.far - a.far);
-
-  // All together: when each name comes and goes. The camera only steps back, so a name that has
-  // to make room for a further place fades out once and stays away.
-  if (together) {
-    const seen = new Set(), k = Math.min(W, H) / 540, size = 17 * k;
-    for (const s of [...signs].sort((a, b) => a.leg.end - b.leg.end)) { s.from = seen.has(s.name) ? Infinity : s.leg.end; s.till = Infinity; seen.add(s.name); }
-    const spot = (s, pr) => { const q = pr.point(s.p[0], s.p[1]), w = Math.min(s.name.length * size * 0.56, W * 0.55) + size * 1.4; return q && [clamp(q[0], w / 2 + 10 * k, W - w / 2 - 10 * k), q[1] + 24 * k, w]; };
-    for (let t = views[1].start; t < duration; t += 0.2) {
-      const pr = projector((views[1].camAt(Math.min(t, views[1].still))), [W, H]), taken = [];
-      for (const s of signs) {                  // the furthest first
-        if (t < s.from || t >= s.till) continue;
-        const a = spot(s, pr);
-        if (!a || a[1] < H * 0.2 || taken.some(b => Math.abs(a[0] - b[0]) < (a[2] + b[2]) / 2 + 3 && Math.abs(a[1] - b[1]) < size * 1.8 + 3)) s.till = t; else taken.push(a);
-      }
-    }
-    for (const s of signs) if (s.till - s.from < 1.2) s.from = Infinity;
-  }
   // Many small vehicles: each picture is drawn once and used again.
   const pictures = new Map();
   function small(stage, f, v, pr, k) {
@@ -278,10 +333,16 @@ export function buildRecap(trip, shape, { seconds: chosen = 0, together = false 
       dot(q, (now.has(i) ? 8.5 : 5) * k * grow, been || wide ? look.route : look.dot);
     });
 
+    // Photos lie on the map, under the vehicle and the names.
+    const cover = !all && f.photos[0]?.box;
+    if (cover) drawPhotos(stage, f.photos, cover, pr.point(...places[f.photos[0].stop]), k, { edge: 6 });
+    else for (const p of f.photos) { const r = p.rect(f.t); if (r) drawPhotos(stage, [p], r, pr.point(...places[p.stop]), k, { edge: 4, tilt: false }); }
+
     for (const vehicle of f.vehicles || (f.vehicle ? [f.vehicle] : [])) if (vehicle.scale > 0.01) { if (together) small(stage, f, vehicle, pr, k); else stage.vehicle({ ...f, vehicle }, pr, k); }
 
     // Names, the most important first. One that would cover another is left out.
     const car = f.vehicle && pr.point(f.vehicle.x, f.vehicle.y), taken = [[W / 2, H * 0.12, W, H * 0.17], ...(f.chapter ? [[W / 2, H * (H > W ? 0.115 : 0.11) + 70 * k, 200 * k, 38 * k]] : [])], used = new Set();
+    if (cover) taken.push(cover);
     const name = (s, q, size, fill, alpha = 1, gap = 27) => {
       if (used.has(s) || !q || alpha <= 0) return;
       c.font = `700 ${size}px "Baloo 2", "Noto Sans", system-ui, sans-serif`;
@@ -341,7 +402,7 @@ export function buildRecap(trip, shape, { seconds: chosen = 0, together = false 
     c.globalAlpha = 1;
   }
   const stats = yearStats({ trip, legs, distance }), type = travellerType(stats), quick = new Set(rest.flatMap(c => c.legs.map(l => l.i)));
-  return { size, shape, trip, places, legs, scenes: views, duration, distance, stats, type, calm: CARD_CALM, at, paint, wantsRoad: i => !quick.has(i) };
+  return { size, shape, trip, places, legs, scenes: views, duration, distance, album, stats, type, calm: CARD_CALM, at, paint, wantsRoad: i => !quick.has(i) };
 }
 
 /** After an edit: home twice in a row becomes one, and a trip without places is gone. */

@@ -3,6 +3,7 @@ import * as maplibregl from '../vendor/maplibre-gl.mjs';
 import { MAP_CREDIT, SITE_URL } from '../config.js';
 import { TILE, clamp, kmCount, kmText, lerp, projector, smooth, toLngLat } from './geo.js';
 import { LOOKS } from './look.js';
+import { drawPhotos, photosReady } from './photos.js';
 import { mapStyle, useBundledSea } from './mapstyle.js';
 import { keepTiles, keptTile } from './tiles.js';
 import { VehicleRenderer } from './vehicles.js';
@@ -77,6 +78,7 @@ export class Stage {
   draw(film, t, { aimed = false, hold = null } = {}) {
     this.resize(film.size, this.ratio);
     const f = film.at(t);
+    photosReady(film, t)?.then(() => this.onmap?.());            // a photo that is still opening shows a moment later
     if (!aimed) this.aim(f.cam);
     const c = this.ctx;
     const again = hold !== null && hold === this.held;
@@ -95,6 +97,7 @@ export class Stage {
     this.held = hold;
     if (film.paint) { film.paint(this, f, pr, k); return f; }      // a recap draws itself over the map
     this.pins(film, f, pr, k);
+    if (f.photos.length) { const q = pr.point(...film.places[f.stop]); drawPhotos(this, f.photos, film.photoBox, [q[0], q[1] - 70 * k], k); }     // from above the vehicle, so the name stays free
     if (f.vehicle && f.vehicle.scale > 0.01) this.vehicle(f, pr, k);
     this.words(film, f, k);
     return f;
@@ -221,6 +224,7 @@ export class Stage {
       c.fillStyle = been ? this.look.route : this.look.dot; c.beginPath(); c.arc(q[0], q[1], r, 0, 7); c.fill();
       seen[i] = [q, show];
     });
+    const cover = f.photos.length ? film.photoBox : null, covered = cover && smooth(Math.min(f.photos[0].age, f.photos[0].left) / 0.28);
     const plus = f.arrived && seen[f.arrived.i] && this.plus(f.arrived, seen[f.arrived.i][0], k);
     if (plus) taken.push(plus);                                 // other names make room for it
     for (const i of order) {
@@ -229,9 +233,9 @@ export class Stage {
       let grow = 0, seeing = 1;
       if (i === last) grow = 1 - smooth(f.u * 2.5);
       else if (here) {
-        const leave = i === n - 1 ? 1 : (1 - f.u) * 5;
-        grow = smooth(Math.min(f.u * 5, leave));
-        seeing = smooth(Math.min(i ? f.u * 5 : 1, i === n - 1 ? 1 : (1 - f.u) * 5));
+        const quick = Math.max(5, f.length / 0.5), leave = i === n - 1 ? 1 : (1 - f.u) * quick;      // no slower at a long stop
+        grow = smooth(Math.min(f.u * quick, leave));
+        seeing = smooth(Math.min(i ? f.u * quick : 1, leave));
       } else if (car) {                                          // names step aside for the vehicle
         const gap = Math.hypot(q[0] - car[0], q[1] - car[1]) / k;
         seeing = lerp(1, clamp((gap - 62) / 34, 0, 1), clamp(f.vehicle.scale * 1.5, 0, 1));
@@ -246,6 +250,7 @@ export class Stage {
       const w = Math.min(c.measureText(name).width, W * 0.62) + size * 1.4, h = size * 1.8;
       const x = clamp(q[0], w / 2 + 14 * k, W - w / 2 - 14 * k);
       if (!here) seeing *= smooth((w / 2 - Math.abs(x - q[0])) / (36 * k)) * smooth((q[1] + 60 * k) / (50 * k));      // fades out as its place leaves the picture
+      if (cover && !here && Math.abs(x - cover[0]) < (w + cover[2]) / 2 && Math.abs(y - cover[1]) < (h + cover[3]) / 2) seeing *= 1 - covered;
       // Fades as it gets close to a name that matters more, instead of blinking off.
       for (const b of taken) {
         if (b === plus && Math.hypot(plus[5] - q[0], plus[6] - q[1]) < 30 * k) continue;      // the number belongs to this very place
@@ -256,7 +261,7 @@ export class Stage {
       named.push([q[0], q[1], name]);
       taken.push([x, y, w, h, Math.min(1, seeing * 1.5)]);
       c.globalAlpha = seeing;
-      this.pill(name, x, y, size, { ...(here && { fill: mix(this.look.paper, this.look.yellow, grow), color: mix(this.look.ink, this.look.onYellow, grow) }), max: W * 0.62 });
+      this.pill(name, x, y, size, { ...(here && { fill: mix(this.look.paper, this.look.yellow, grow), color: mix(this.look.ink, this.look.onYellow, grow) }), max: W * (cover && here && film.shape === 'wide' ? 0.36 : 0.62) });
     }
     c.globalAlpha = 1;
   }

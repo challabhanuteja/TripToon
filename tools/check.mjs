@@ -193,6 +193,44 @@ async function editing() {
     must(bad.stops === 2, 'The middle place is still there');
     must(!bad.bad, 'The camera got lost');
   });
+  await step('Add photos, see them in the video, remove one and undo', async () => {
+    // A sideways phone photo: red on the left and blue on the right, once it is turned the right way up.
+    const photo = await page.evaluate(async () => {
+      const c = document.createElement('canvas'); c.width = 1600; c.height = 1200;
+      const g = c.getContext('2d'); g.fillStyle = '#e02020'; g.fillRect(0, 0, 1600, 1200); g.fillStyle = '#2040e0'; g.fillRect(0, 0, 1600, 600);
+      const jpeg = new Uint8Array(await (await new Promise(r => { c.toBlob(r, 'image/jpeg'); })).arrayBuffer());
+      const turned = [0xff, 0xe1, 0, 34, 0x45, 0x78, 0x69, 0x66, 0, 0, 0x4d, 0x4d, 0, 0x2a, 0, 0, 0, 8, 0, 1, 1, 0x12, 0, 3, 0, 0, 0, 1, 0, 6, 0, 0, 0, 0, 0, 0];
+      return [...jpeg.slice(0, 2), ...turned, ...jpeg.slice(2)];
+    });
+    const file = name => ({ name, mimeType: 'image/jpeg', buffer: Buffer.from(photo) }), photos = async () => (await trip()).stops[1].photos?.length || 0, before = await page.evaluate(() => window.mapAnimator.film.duration);
+    const pick = async files => { const [chooser] = await Promise.all([page.waitForEvent('filechooser'), page.locator('.photo').nth(1).click()]); await chooser.setFiles(files); };
+    await pick([{ name: 'broken.jpg', mimeType: 'image/jpeg', buffer: Buffer.from('hello') }]);
+    await page.getByText('That picture didn’t open').waitFor();
+    await pick(['1.jpg', '2.jpg', '3.jpg', '4.jpg'].map(file));
+    await until(async () => await photos() === 3, 'A place should take three photos');
+    const sides = await page.evaluate(async () => {
+      const { film, getTrip, seek } = window.mapAnimator, p = film.album.find(a => a.stop === 1), { photoUrl } = await import(new URL('js/photos.js', location.href).href), img = new Image();
+      img.src = await photoUrl(getTrip().stops[1].photos[0]); await img.decode();
+      seek(p.from + 0.9);
+      await new Promise(r => setTimeout(r, 500));
+      const c = document.getElementById('film'), k = c.width / film.size[0], [x, y] = film.photoBox, g = c.getContext('2d', { willReadFrequently: true }), at = d => [...g.getImageData((x + d) * k, y * k, 1, 1).data];
+      return { left: at(-60), right: at(60), tall: img.naturalHeight > img.naturalWidth, longest: Math.max(img.naturalHeight, img.naturalWidth), film: film.duration };
+    });
+    must(sides.tall && sides.longest <= 1000, 'The photo is not turned the right way up, or not made small');
+    must(sides.left[0] > 180 && sides.left[2] < 90 && sides.right[2] > 180 && sides.right[0] < 90, `The photo does not show in the video: ${sides.left} and ${sides.right}`);
+    must(sides.film > before + 2, 'The film does not wait for the photos');
+    await page.reload();
+    await page.waitForFunction(() => window.mapAnimator?.film);
+    await page.evaluate(() => window.mapAnimator.loaded.then(() => true));
+    must(await photos() === 3, 'The photos were gone after a reload');
+    await page.locator('.photo').nth(1).click();
+    await until(() => page.locator('#dialog img').nth(2).evaluate(i => i.naturalWidth > 0), 'The kept photos do not open');
+    await page.getByRole('button', { name: 'Remove photo 1' }).click();
+    must(await photos() === 2, 'The photo was not removed');
+    await page.locator('#toast button').click();
+    must(await photos() === 3, 'Undo did not bring the photo back');
+    await page.evaluate(() => { const { getTrip, setTrip } = window.mapAnimator, t = getTrip(); for (const s of t.stops) delete s.photos; setTrip(t); });
+  });
   await step('Play and pause', async () => {
     await page.evaluate(() => window.mapAnimator.seek(0));
     await page.click('#play');

@@ -16,6 +16,10 @@
 3. **Press "Make my video".** You get an MP4 to post wherever you like: tall, square or wide.
    Every vehicle has its own sound, and the speaker button turns sound off.
 
+**Photos:** tap the camera next to a place and pick up to three photos. They pop up in the video when you
+get there. iPhone photos (HEIC) work too. In a year recap they show smaller. A short video with many photos
+shows fewer of them.
+
 **Year recap:** open your whole Timeline file, untick any trip you want to leave out, and get your year in
 one minute. It ends with a card: how many trips, places and kilometres, what you used most, and your
 traveller type, such as "Coast Hopper" or "Rail Rover". Under "Video options" you can let all trips set off together.
@@ -86,12 +90,13 @@ end of every video. The title, picture and links shown when your page is shared 
 | `js/search.js` | Online place search |
 | `js/look.js` | The colours of the video, light and dark. Whatever draws in the video takes them from `stage.look` |
 | `js/mapstyle.js` | The layers of the map. After changing its look, run `tools/make-pictures.mjs` |
-| `js/sound.js` | The sound of each vehicle, for the preview and the video. The recordings in `sounds/` are public domain |
+| `js/photos.js` | Makes photos small, keeps them in the browser and draws them |
+| `js/sound.js` | The sound of each vehicle, for the preview and the video. Some are made in code; the recordings in `sounds/` are public domain |
 | `js/exporter.js` | Saves the MP4 frame by frame with WebCodecs |
 | `images/` | Icon, share picture and the demo above |
 | `timeline-importer/` | Google Maps Timeline importer, offline town search, trip editing |
 
-A trip is `{ title, stops: [{ id, name, lat, lng, arrive?, depart? }], legs: [{ from, to, vehicle }] }`.
+A trip is `{ title, stops: [{ id, name, lat, lng, arrive?, depart? }], legs: [{ from, to, vehicle }] }`. A stop can also have `photos`, a list of ids of pictures kept in the browser.
 Vehicles: `car`, `bike` (motorbike), `bicycle`, `auto`, `bus`, `train`, `plane`, `boat`, `walk`.
 
 ## Privacy
@@ -99,6 +104,9 @@ Vehicles: `car`, `bike` (motorbike), `bicycle`, `auto`, `bus`, `train`, `plane`,
 The Timeline file is read in the browser and is never uploaded or kept. The trip made from it is remembered
 in that browser only, until "Start again" is pressed. A welcome says this on the first visit, and "Your privacy" on the page
 opens it again. Its text is in `js/app.js`; keep it true when you change what the site does.
+
+Photos stay in that browser too, as small copies without hidden details such as where they were taken.
+Removed photos are deleted about a minute later, or when the page is opened again.
 
 What goes out: requests for map pieces around the route, the
 start and end of each road leg (to find the road), and the words you search for only when you choose
@@ -123,5 +131,5 @@ version, replace `data/borders.json`.
 ## Licences
 
 This project's own code is [MIT](LICENSE). Bundled: MapLibre GL JS (BSD-3-Clause), three.js (MIT),
-Mediabunny (MPL-2.0) with its AAC sound encoder (MPL-2.0, contains FFmpeg code under LGPL 2.1 or later), Baloo 2 font (SIL OFL 1.1), Natural Earth data (public domain),
+Mediabunny (MPL-2.0) with its AAC sound encoder (MPL-2.0, contains FFmpeg code under LGPL 2.1 or later), libheif (LGPL-3.0) for opening iPhone photos, [source](https://github.com/catdad-experiments/libheif-js), Baloo 2 font (SIL OFL 1.1), Natural Earth data (public domain),
 GeoNames town list (CC BY 4.0). Licence texts are in `vendor/` and `fonts/`.
