@@ -136,6 +136,7 @@ export function joinTrips(trips, title = 'My trips') {
       if (i === 0 && last && distanceKm(last, s) < (last.name === s.name ? 40 : 3)) {
         delete last.depart;
         if (s.depart) last.depart = s.depart;
+        if (s.shots) last.shots = [...(last.shots || []), ...s.shots];
         return;
       }
       const stop = { ...s, id: `t${stops.length + 1}` };

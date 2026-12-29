@@ -653,22 +653,30 @@ async function pickOnMap(stop, done, near = trip.stops.at(-1)) {
 }
 $('pick').onclick = () => pickOnMap(null, async place => add(await withTown(place)));
 
-$('timeline').onclick = () => openImporter(false);
-$('recap').onclick = $('recap-big').onclick = () => openImporter(true);
+$('timeline').onclick = () => openImporter();
+$('from-photos').onclick = $('photos-big').onclick = () => openImporter({ photos: true });
+$('recap').onclick = $('recap-big').onclick = () => openImporter({ recap: true });
 $('by-hand').onclick = () => $('find').focus();
-async function openImporter(recap) {
+async function openImporter({ recap = false, photos = false } = {}) {
   const box = el('div', {}, 'One moment…');
   open(recap ? 'Year recap' : 'Bring in your trip', [box], { wide: true });
   try {
     const { mountImporter } = await import('../timeline-importer/importer-ui.js');
     if (!box.isConnected) return;
     box.replaceChildren();
-    mountImporter(box, { recap, onTrip: next => {
+    mountImporter(box, { recap, photos, onPhotos: photos ? null : () => openImporter({ photos: true }), onTrip: async (next, { pictures, say }) => {
+      let bad = 0, n = 0;
+      // Before the trip changes, so that one "Undo" takes everything back. One at a time, because big photos need a lot of memory.
+      for (const [id, picture] of pictures || []) {
+        say(`Getting your photos ready: ${++n} of ${pictures.size}`);
+        try { next.stops.find(s => s.id === id).photos = [await addPhoto(await picture.open())]; } catch (e) { console.warn('Could not open a photo', e); bad++; }
+        if (!box.isConnected || !dialog.open) return forgetLater();
+      }
       const before = trip, back = bookmark();
       dialog.close(); setTrip(next); play();
-      if (before.stops.length) toast('This replaced your old trip', 'Undo', () => { pause(); back(); }); else toast(recap ? 'Tap a trip to see its places' : 'Tap a place to rename, join or remove it');
+      if (before.stops.length) toast('This replaced your old trip', 'Undo', () => { pause(); back(); }); else toast(bad ? `${bad} ${bad === 1 ? 'photo' : 'photos'} didn’t open, but the ${bad === 1 ? 'place is' : 'places are'} in` : recap ? 'Tap a trip to see its places' : 'Tap a place to rename, join or remove it');
     } });
-  } catch (e) { console.error(e); box.textContent = 'The Timeline importer could not open. You can still add your places by hand.'; }
+  } catch (e) { console.error(e); box.textContent = 'This part could not open. You can still add your places by hand.'; }
 }
 
 // ---------- shape ----------

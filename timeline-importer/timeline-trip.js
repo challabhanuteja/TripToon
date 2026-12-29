@@ -18,7 +18,7 @@ export const SIZES = {
 
 // Minutes from UTC at a visit. Old files leave it out: use this device's time zone if the
 // place is roughly in it, and otherwise work it out from the longitude.
-function offsetAt(v) {
+export function offsetAt(v) {
   if (v.offset != null) return v.offset;
   const sun = Math.round(v.lng / 15) * 60;
   const here = -new Date(v.start).getTimezoneOffset();
@@ -115,7 +115,7 @@ export function suggestTrips(history, places) {
 
 // "Hampi" for one town, "Goa" for several in one region, "Japan" for several regions
 // abroad, and otherwise the two main towns: "Agra and Jaipur".
-function nameTrip(visits, places, home) {
+export function nameTrip(visits, places, home) {
   const towns = new Map(); // in the order they were visited
   for (const v of visits) {
     const town = townAt(places, v.lat, v.lng);
@@ -207,10 +207,11 @@ const minStay = (km, wide) => Math.max(km <= 1 ? 5 : km <= 10 ? 20 : km <= 25 ? 
 /**
  * Builds a trip from the days `from` to `to` (YYYY-MM-DD, both included).
  * @param {'few'|'normal'|'many'} size
+ * @param {boolean} keepShort  keep short stops too, for photos: nobody takes one without a reason
  * @param {number} most  at most this many stops, instead of the size's own limit
  * @returns {{ trip, namesMissing: boolean }} namesMissing: the file had no place names, so towns were used
  */
-export function buildTrip(history, places, { from, to, size = 'normal', title, most } = {}) {
+export function buildTrip(history, places, { from, to, size = 'normal', title, most, keepShort = false } = {}) {
   const all = dateRange(history);
   from ||= all.from;
   to ||= all.to;
@@ -250,7 +251,7 @@ export function buildTrip(history, places, { from, to, size = 'normal', title, m
   for (;;) {
     const before = groups;
     groups = tidy(single, km);
-    const stay = minStay(km, wide);
+    const stay = keepShort ? 0 : minStay(km, wide);
     const kept = tidy(groups.filter((g, i) => i === 0 || i === groups.length - 1 || g.time >= stay), km);
     if (kept.length >= 2 || km <= 0.3) groups = kept;
     // Too far: the route is nearly gone, so go back one step.
@@ -302,6 +303,9 @@ export function buildTrip(history, places, { from, to, size = 'normal', title, m
     const shown = own || town?.name || (v.kind === 'home' ? 'Home' : !isPrivate && v.name) || `Stop ${i + 1}`;
     const stop = { id: `t${i + 1}`, name: shown, lat: +v.lat.toFixed(5), lng: +v.lng.toFixed(5), ...spots.get(i) };
     if (!own && town) stop.isTown = true;
+    // Photos taken here (photo-read.js), but none from home.
+    const shots = g.visits.flatMap((o) => (o.kind === 'home' ? [] : o.shots || []));
+    if (shots.length) stop.shots = shots;
     const lastVisit = g.visits.at(-1);
     if (!g.visits[0].cutStart) stop.arrive = iso(g.visits[0], g.start);
     if (!lastVisit.cutEnd) stop.depart = iso(lastVisit, g.end);
@@ -342,12 +346,12 @@ export function mergeRanges(ranges) {
  * @param {{ from, to, name? }[]} ranges
  * @returns {{ trip, namesMissing: boolean, from, to, count }} count: how many trips went in
  */
-export function buildTrips(history, places, ranges, { size = 'normal' } = {}) {
+export function buildTrips(history, places, ranges, { size = 'normal', keepShort } = {}) {
   const merged = mergeRanges(ranges);
   const many = merged.length > 1;
   // Each trip needs 3: home, somewhere, home. The homes in between are shared.
   const most = many ? Math.max(3, Math.min(SIZES[size].max, Math.floor(TOTALS[size] / merged.length) + 1)) : undefined;
-  const built = merged.map((r) => buildTrip(history, places, { ...r, size, most })).filter((b) => b.trip.stops.length);
+  const built = merged.map((r) => buildTrip(history, places, { ...r, size, most, keepShort })).filter((b) => b.trip.stops.length);
   const names = [...new Set(merged.flatMap((r) => r.names))];
   const title = !names.length || names.length > 3 ? 'My trips' : names.length < 3 && !names.some((n) => n.includes(' and ')) ? names.join(' and ') : names.join(', ');
   return {

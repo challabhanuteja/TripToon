@@ -2,11 +2,11 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { deflateRawSync } from 'node:zlib';
 import { readTimeline, readPoint, TimelineError } from '../timeline-read.js';
 import { buildTrip, buildTrips, suggestTrips, dateRange } from '../timeline-trip.js';
 import { parsePlaces, findPlaces, findSimilar, townAt } from '../places.js';
 import * as T from '../trip.js';
+import { zip } from './zip.mjs';
 
 const text = (f) => readFileSync(new URL(`../${f}`, import.meta.url), 'utf8');
 const sample = (f) => new Blob([text(`samples/${f}`)]);
@@ -15,29 +15,6 @@ const places = parsePlaces(text('places.csv'));
 const names = (t) => t.stops.map((s) => s.name);
 const rides = (t) => t.legs.map((l) => l.vehicle);
 const code = (c) => (e) => e instanceof TimelineError && e.code === c && e.message.length > 20;
-
-// A small zip writer, only for these tests.
-function zip(files) {
-  const parts = [];
-  const dir = [];
-  let at = 0;
-  for (const [name, body] of Object.entries(files)) {
-    const n = Buffer.from(name);
-    const raw = Buffer.from(body);
-    const packed = deflateRawSync(raw);
-    const h = Buffer.alloc(30);
-    h.writeUInt32LE(0x04034b50, 0); h.writeUInt16LE(8, 8); h.writeUInt32LE(packed.length, 18); h.writeUInt32LE(raw.length, 22); h.writeUInt16LE(n.length, 26);
-    const c = Buffer.alloc(46);
-    c.writeUInt32LE(0x02014b50, 0); c.writeUInt16LE(8, 10); c.writeUInt32LE(packed.length, 20); c.writeUInt32LE(raw.length, 24); c.writeUInt16LE(n.length, 28); c.writeUInt32LE(at, 42);
-    parts.push(h, n, packed);
-    dir.push(c, n);
-    at += 30 + n.length + packed.length;
-  }
-  const d = Buffer.concat(dir);
-  const e = Buffer.alloc(22);
-  e.writeUInt32LE(0x06054b50, 0); e.writeUInt32LE(d.length, 12); e.writeUInt32LE(at, 16);
-  return new Blob([...parts, d, e]);
-}
 
 const wellFormed = (t) => {
   assert.equal(t.legs.length, Math.max(0, t.stops.length - 1));

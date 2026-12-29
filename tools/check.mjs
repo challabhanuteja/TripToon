@@ -12,6 +12,9 @@ import { createRequire } from 'node:module';
 import { extname, join, resolve, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
+import { photo } from '../timeline-importer/test/make-photos.mjs';
+import { zip } from '../timeline-importer/test/zip.mjs';
+
 const { chromium } = createRequire(import.meta.url)('playwright');
 const root = resolve(fileURLToPath(new URL('..', import.meta.url)));
 const args = process.argv.slice(2), quick = args.includes('--quick'), online = args.find(a => /^https?:/.test(a));
@@ -321,6 +324,33 @@ async function editing() {
     const b = await card();
     must(b.words.includes('Auto') && b.stats.top === 'auto', 'The most used vehicle did not follow the change');
     await page.evaluate(t => window.mapAnimator.setTrip(t), before);
+  });
+  await step('A trip from photos: places in order, a photo at each, and nothing leaves the device', async () => {
+    const picture = Buffer.from(await page.evaluate(async () => {
+      const c = document.createElement('canvas'), g = c.getContext('2d');
+      c.width = 800; c.height = 600; g.fillStyle = '#c33'; g.fillRect(0, 0, 800, 600);
+      return [...new Uint8Array(await (await new Promise(r => { c.toBlob(r, 'image/jpeg'); })).arrayBuffer())];
+    }));
+    const shots = [['2026-02-15 16:00:00', 26.9239, 75.8267], ['2026-02-12 10:00:00', 28.6129, 77.2295], ['2026-02-14 08:00:00', 27.1751, 78.0421]].map(([at, lat, lng], i) => ({ name: `${i}.jpg`, mimeType: 'image/jpeg', buffer: photo(at, { lat, lng, picture }) }));
+    const pick = files => page.locator('#dialog input[type=file]').setInputFiles(files), before = await trip();
+    await page.click('#timeline');
+    await page.locator('#dialog [data-do=photos]').click();
+    await pick({ name: 'chat.jpg', mimeType: 'image/jpeg', buffer: picture });
+    must(/don't say where/.test(await page.locator('#dialog .tli-bad').innerText()), 'A photo without a place should get a kind message');
+    const zipped = { name: 'photos.zip', mimeType: 'application/zip', buffer: Buffer.from(await zip(Object.fromEntries(shots.map(s => [s.name, s.buffer]))).arrayBuffer()) };
+    for (const files of [shots, zipped]) {
+      if (files === zipped) await page.click('#from-photos');
+      const from = sent.length;
+      await pick(files);
+      await page.locator('#dialog [data-do=use]:enabled').click();
+      await until(async () => (await trip()).stops[0]?.name === 'Delhi' && !(await page.locator('#dialog').evaluate(d => d.open)), 'The trip did not arrive');
+      const t = await trip(), out = sent.slice(from).filter(r => r.host !== home).map(r => decodeURIComponent(r.url));
+      must(t.stops.map(s => s.name).join() === 'Delhi,Agra,Jaipur', `Wrong places: ${t.stops.map(s => s.name)}`);
+      must(t.stops.every(s => s.photos?.length === 1 && !s.shots), 'Every place should have one photo');
+      must(!out.some(u => /28\.61\d*|77\.22\d*|26\.923|75\.826/.test(u)), 'The exact place of a photo left this device');
+      await page.locator('#toast button').click();
+      must((await trip()).stops.length === before.stops.length, 'Undo did not bring the old trip back');
+    }
   });
   await step('A broken file gets a kind message', async () => {
     await page.click('#timeline');
