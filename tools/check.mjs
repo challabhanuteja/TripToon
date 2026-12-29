@@ -398,6 +398,84 @@ async function dark() {
   });
 }
 
+// A long trip on a phone, moved with a finger, and the same with a mouse and the keyboard.
+async function order() {
+  const { page, trip, step } = await visit({ viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true });
+  const names = async () => (await trip()).stops.map(s => s.name).join(), towns = [['A', 28.6, 77.2], ['B', 27.2, 78], ['C', 26.9, 75.8], ['D', 23, 72.6], ['E', 18.9, 72.8], ['F', 18.5, 73.9], ['G', 15.5, 73.8], ['H', 15.3, 76.5]];
+  const load = () => page.evaluate(list => window.mapAnimator.setTrip({ title: 'Order', stops: list.map(([name, lat, lng]) => ({ id: name, name, lat, lng })), legs: list.slice(1).map(([name], i) => ({ from: list[i][0], to: name, vehicle: i ? 'car' : 'train' })) }), towns);
+  const middle = async name => { const b = await page.locator(`[data-key="move-${name}"]`).boundingBox(); return [b.x + b.width / 2, b.y + b.height / 2]; };
+  const cdp = await page.context().newCDPSession(page), touch = (type, x, y) => cdp.send('Input.dispatchTouchEvent', { type, touchPoints: type === 'touchEnd' || type === 'touchCancel' ? [] : [{ x, y }] });
+  const swipe = async (x, y, to) => { await touch('touchStart', x, y); for (let i = 1; i <= 8; i++) await touch('touchMove', x, y + (to - y) * i / 8); };
+  await step('Move a place with a finger, and undo', async () => {
+    await load();
+    await page.locator('[data-key="move-A"]').evaluate(n => { const s = document.querySelector('.stage').getBoundingClientRect().bottom; scrollBy(0, n.getBoundingClientRect().top - s - 60); });
+    const [x, y] = await middle('A'), [, second] = await middle('B'), scrolled = await page.evaluate(() => scrollY);
+    await swipe(x, y, second); await touch('touchEnd');
+    must(await names() === 'B,A,C,D,E,F,G,H', `The order is ${await names()}`);
+    must((await trip()).legs[0].vehicle === 'train', 'The vehicles should stay where they are');
+    must(await page.evaluate(() => scrollY) === scrolled, 'The page scrolled while a place was dragged');
+    must(!(await page.locator('#dialog').evaluate(d => d.open)), 'Dragging opened the pop-up');
+    await page.locator('#toast button').click();
+    must(await names() === 'A,B,C,D,E,F,G,H', 'Undo did not bring the order back');
+  });
+  await step('Held at the edge, the list scrolls until the last place', async () => {
+    const [x, y] = await middle('A'), edge = await page.locator('.finish').evaluate(n => n.getBoundingClientRect().top - 5);
+    await swipe(x, y, edge);
+    await until(() => page.evaluate(() => { const a = document.querySelector('.dragged').getBoundingClientRect(), h = document.querySelector('[data-stop=H]').getBoundingClientRect(); return a.top > h.top + 30; }), 'The list did not scroll along');
+    await touch('touchEnd');
+    must(await names() === 'B,C,D,E,F,G,H,A', `The order is ${await names()}`);
+  });
+  await step('Keyboard, Escape, and a tap on the dot', async () => {
+    await load();
+    await page.locator('[data-key="move-C"]').focus();
+    await page.keyboard.press('ArrowUp'); await page.keyboard.press('ArrowUp'); await page.keyboard.press('ArrowUp');
+    must(await names() === 'C,A,B,D,E,F,G,H', `The arrow keys gave ${await names()}`);
+    await load();
+    await page.locator('[data-key="move-B"]').scrollIntoViewIfNeeded();
+    const [x, y] = await middle('B');
+    await page.mouse.move(x, y); await page.mouse.down(); await page.mouse.move(x, y + 100, { steps: 4 }); await page.keyboard.press('Escape'); await page.mouse.up();
+    must(await names() === 'A,B,C,D,E,F,G,H', 'Escape did not stop the move');
+    must(!(await page.locator('#dialog').evaluate(d => d.open)), 'Escape should not open the pop-up');
+    await page.locator('[data-key="move-B"]').click();
+    must(/Go earlier/.test(await page.locator('#dialog').innerText()), 'A tap should open the place');
+    await page.keyboard.press('Escape');
+  });
+  await step('Add a place in the middle, and undo', async () => {
+    await page.locator('[data-key="add-B"]').click();
+    await page.locator('#dialog input').fill('Pune');
+    await page.locator('#between [role=option]', { hasText: 'Pune' }).first().waitFor();
+    await page.locator('#dialog input').press('Enter');
+    await until(async () => await names() === 'A,Pune,B,C,D,E,F,G,H', 'The place is not in the middle');
+    must((await trip()).legs.slice(0, 3).map(l => l.vehicle).join() === 'train,train,car', 'The vehicles are wrong');
+    await page.locator('#toast button').click();
+    must(await names() === 'A,B,C,D,E,F,G,H', 'Undo did not take the place out');
+    await page.locator('[data-key="add-C"]').click();
+    await page.locator('#dialog').getByText('Pick on the map').click();
+    await page.locator('#dialog .btn.main:enabled').click();
+    await until(async () => (await trip()).stops.length === 9, 'The spot on the map was not added');
+    must((await trip()).stops[1].name === 'B' && (await trip()).stops[3].name === 'C', 'The spot is not between B and C');
+  });
+  await step('In a recap, places move and are added inside their own trip', async () => {
+    await page.evaluate(() => {
+      const at = [['Home', 12.97, 77.59], ['Mysuru', 12.3, 76.65, 'a'], ['Ooty', 11.41, 76.7, 'a'], ['Home', 12.97, 77.59], ['Chennai', 13.08, 80.27, 'b'], ['Home', 12.97, 77.59]];
+      const stops = at.map(([name, lat, lng, chapter], i) => ({ id: `s${i}`, name, lat, lng, ...(chapter ? { chapter } : { home: true }) }));
+      window.mapAnimator.setTrip({ title: '', stops, legs: stops.slice(1).map((s, i) => ({ from: `s${i}`, to: s.id, vehicle: 'car' })), recap: { year: 2026, chapters: ['a', 'b'].map(id => ({ id, name: `Trip ${id}`, from: '2026-03-01', to: '2026-03-02' })) } });
+    });
+    await page.locator('.chapter .name').first().click();
+    must(await page.locator('.mover').count() === 2, 'Only the places of the trip should move, not home');
+    await page.locator('[data-key="move-s1"]').focus();
+    await page.keyboard.press('ArrowDown'); await page.keyboard.press('ArrowDown');
+    must(await names() === 'Home,Ooty,Mysuru,Home,Chennai,Home', `The order is ${await names()}`);
+    await page.locator('.insert').last().click();
+    await page.locator('#dialog input').fill('Hassan');
+    await page.locator('#between [role=option]', { hasText: 'Hassan' }).first().waitFor();
+    await page.locator('#dialog input').press('Enter');
+    await until(async () => await names() === 'Home,Ooty,Mysuru,Hassan,Home,Chennai,Home', 'The place is not in the trip');
+    const t = await trip();
+    must(t.stops[3].chapter === 'a' && t.recap.chapters.length === 2, 'The place belongs to the wrong trip');
+  });
+}
+
 // Trips that a browser kept badly must not leave the page dead.
 async function damaged() {
   const { page, step } = await visit();
@@ -451,7 +529,7 @@ async function saving() {
 
 // Both at once, so the slow save doesn't hold up the rest.
 const started = Date.now();
-await Promise.all([editing(), damaged(), dark(), quick ? null : saving()]);
+await Promise.all([editing(), order(), damaged(), dark(), quick ? null : saving()]);
 await browser.close();
 server?.close();
 console.log(failed ? `\n${failed} failed. Please don’t push yet.` : `\nAll good, in ${Math.round((Date.now() - started) / 1000)} s.`);

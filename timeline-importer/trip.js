@@ -19,18 +19,6 @@ export function guessVehicle(a, b, hours) {
 let count = 0;
 export const newId = () => `s${Date.now().toString(36)}${(count++).toString(36)}`;
 
-// Rebuilds the legs after the stops changed. A leg between the same two stops keeps its vehicle.
-// A new leg gets a guess.
-function relink(trip, stops) {
-  const legs = [];
-  for (let i = 0; i + 1 < stops.length; i++) {
-    const [a, b] = [stops[i], stops[i + 1]];
-    const same = trip.legs.find((l) => l.from === a.id && l.to === b.id);
-    legs.push({ from: a.id, to: b.id, vehicle: same ? same.vehicle : guessVehicle(a, b) });
-  }
-  return { ...trip, stops, legs };
-}
-
 const withVehicles = (trip, stops, vehicles) => ({
   ...trip,
   stops,
@@ -39,13 +27,21 @@ const withVehicles = (trip, stops, vehicles) => ({
 
 export const emptyTrip = (title = 'My trip') => ({ title, stops: [], legs: [] });
 
-/** Adds a stop at the end, or before position `at`. An id is made if there is none. */
+/**
+ * Adds a stop at the end, or before position `at`. An id is made if there is none.
+ * In the middle, both new legs keep the vehicle of the leg they replace. At either end it is a guess.
+ */
 export function addStop(trip, { id = newId(), name, lat, lng, ...times }, at = trip.stops.length) {
   const stop = { id, name, lat, lng };
   for (const key of ['town', 'country', 'chapter']) if (times[key]) stop[key] = times[key];
   if (times.arrive) stop.arrive = times.arrive;
   if (times.depart) stop.depart = times.depart;
-  return relink(trip, [...trip.stops.slice(0, at), stop, ...trip.stops.slice(at)]);
+  const vehicles = trip.legs.map((l) => l.vehicle);
+  const [before, after] = [trip.stops[at - 1], trip.stops[at]];
+  if (before && after) vehicles.splice(at, 0, vehicles[at - 1]);
+  else if (before) vehicles.push(guessVehicle(before, stop));
+  else if (after) vehicles.unshift(guessVehicle(stop, after));
+  return withVehicles(trip, [...trip.stops.slice(0, at), stop, ...trip.stops.slice(at)], vehicles);
 }
 
 /** Takes out a stop. The new leg across the gap keeps the vehicle of the longer leg it replaces. */

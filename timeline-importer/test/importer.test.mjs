@@ -224,7 +224,10 @@ test('editing keeps legs in step and never changes the old trip', () => {
   assert.deepEqual(T.moveStop(moved, a, 0), t); // moving it back restores everything
   wellFormed(moved);
   wellFormed(T.removeStop(t, b));
-  wellFormed(T.addStop(t, { name: 'D', lat: 1, lng: 1 }, 1));
+  for (const at of [0, 1, 2, 3]) wellFormed(T.addStop(t, { name: 'D', lat: 1, lng: 1 }, at));
+  const between = T.addStop(t, { name: 'D', lat: 11.5, lng: 77.5 }, 2);
+  assert.deepEqual(names(between), ['A', 'B', 'D', 'C']);
+  assert.deepEqual(rides(between), [rides(t)[0], 'auto', 'auto']); // both halves keep the vehicle
   assert.equal(T.updateStop(t, c, { name: 'Z' }).stops[2].name, 'Z');
   assert.throws(() => T.setVehicle(t, 0, 'rocket'));
   assert.equal(JSON.stringify(t), before);
