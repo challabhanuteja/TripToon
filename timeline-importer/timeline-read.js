@@ -323,7 +323,8 @@ function parseText(text) {
   }
 }
 
-async function listZip(file) {
+/** What is in a zip: { name, method, packed, size, at }[]. */
+export async function listZip(file) {
   const tailAt = Math.max(0, file.size - 65557);
   const tail = new DataView(await file.slice(tailAt).arrayBuffer());
   let end = tail.byteLength - 22;
@@ -349,19 +350,35 @@ async function listZip(file) {
   return entries;
 }
 
-async function unzip(file, entry) {
-  if (entry.size > MAX_TEXT) throw fail('tooBig');
+/** One file out of a zip, or only its first `most` bytes. */
+export async function openEntry(file, entry, most = Infinity) {
   const head = new DataView(await file.slice(entry.at, entry.at + 30).arrayBuffer());
   if (head.byteLength < 30) throw fail('badZip');
   const from = entry.at + 30 + head.getUint16(26, true) + head.getUint16(28, true);
   const body = file.slice(from, from + entry.packed);
-  if (entry.method === 0) return body.text();
+  if (entry.method === 0) return most < body.size ? body.slice(0, most) : body;
   if (entry.method !== 8) throw fail('badZip');
   try {
-    return await new Response(body.stream().pipeThrough(new DecompressionStream('deflate-raw'))).text();
+    const open = body.stream().pipeThrough(new DecompressionStream('deflate-raw'));
+    if (most >= entry.size) return await new Response(open).blob();
+    const parts = [];
+    let size = 0;
+    for (const reader = open.getReader(); size < most; ) {
+      const { done, value } = await reader.read();
+      if (done) break;
+      parts.push(value);
+      size += value.length;
+      if (size >= most) await reader.cancel();
+    }
+    return new Blob(parts);
   } catch {
     throw fail('badZip');
   }
+}
+
+async function unzip(file, entry) {
+  if (entry.size > MAX_TEXT) throw fail('tooBig');
+  return (await openEntry(file, entry)).text();
 }
 
 /** Gives the text of each useful file, or the error it had. `isEmpty` says if nothing was found so far. */

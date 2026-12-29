@@ -9,6 +9,7 @@ Run the tests with `node --test`.
 | --- | --- |
 | `importer-ui.js`, `importer.css` | `mountImporter(element, { onTrip })`: choose a file, then pick one or more trips, or your own days |
 | `timeline-read.js` | `readTimeline(files)`: reads Android, iPhone and older Takeout files, and Takeout zips |
+| `photo-read.js` | For people without Timeline. `readPhotos(files)` turns photos, zips of photos and Google Photos Takeout zips into the same history, `suggestPhotoTrips(history, places)` finds the trips in it. `mountImporter(element, { onTrip, photos: true })` shows it |
 | `timeline-trip.js` | `suggestTrips(history, places)` finds trips away from home, `buildTrips(...)` joins the chosen ones into one |
 | `timeline-privacy.js` | Finds the places that must not be shown exactly, such as home and work |
 | `recap.js` | `buildRecap(history, places, ranges, { year })` joins a year of trips into one with chapters. `mountImporter(element, { onTrip, recap: true })` shows it |
@@ -30,6 +31,9 @@ Run the tests with `node --test`.
 - Several trips are joined in date order. If one starts where the last ended, they share that stop.
   Otherwise a leg is added, by plane when it is over 500 km.
 - Google has no auto rickshaw type. Those rides come in as `car`, and people can change them.
+- Photos: iPhones only pass on where a photo was taken when Location is turned on under Options in the photo
+  list (iOS 17 and later). Android takes it out of photos given to a website, so people put them in a zip first.
+  Nobody has checked this on every phone, so say so if yours is different. The time is always there.
 - Files over about 480 MB can't be opened by a browser in one go.
 - Google does not document these formats, so they may change.
 

@@ -12,9 +12,15 @@
 ## How to use it
 
 1. **Add your places.** Type a name, pick a spot on the map, or open your Google Maps Timeline file.
+   No Timeline? Press "Use my photos" and pick a photo or two from each place.
 2. **Pick how you travelled.** Car, motorbike, bicycle, auto rickshaw, bus, train, plane, boat or on foot.
 3. **Press "Make my video".** You get an MP4 to post wherever you like: tall, square or wide.
    Every vehicle has its own sound, and the speaker button turns sound off.
+
+**Trip from your photos:** phones save where and when each photo was taken, and TripToon turns that into places in
+the right order, with a photo at each. On an iPhone, tap Options in the photo list and turn on Location. Android hides
+photo places from websites, so put the photos in a zip first (Files by Google > select > Compress). The page shows the steps.
+Photos sent through chat apps have usually lost their place.
 
 **Photos:** tap the camera next to a place and pick up to three photos. They pop up in the video when you
 get there. iPhone photos (HEIC) work too. In a year recap they show smaller. A short video with many photos
@@ -34,7 +40,7 @@ The video has its own choice, "Video colours" under "Video options", and is ligh
 rides closer to the vehicle. The page shows the length you will really get, because a very short trip
 can't fill 5 minutes. Longer videos take longer to save.
 
-Not sure where to start? Press "Show me an example" on the page. You can rename or remove
+Not sure where to start? Press "See an example" on the page. You can rename or remove
 any place at any time. Drag its red dot to change the order, or press + between two places to add one there. TripToon works best in an up-to-date Chrome or Edge on a computer.
 
 If you like it, a star helps other people find it.
@@ -103,7 +109,7 @@ end of every video. The title, picture and links shown when your page is shared 
 | `js/sound.js` | The sound of each vehicle, for the preview and the video. Some are made in code; the recordings in `sounds/` are public domain |
 | `js/exporter.js` | Saves the MP4 frame by frame with WebCodecs |
 | `images/` | Icon, share picture and the demo above |
-| `timeline-importer/` | Google Maps Timeline importer, offline town search, trip editing |
+| `timeline-importer/` | Google Maps Timeline importer, trips from photos, offline town search, trip editing |
 
 A trip is `{ title, stops: [{ id, name, lat, lng, arrive?, depart? }], legs: [{ from, to, vehicle }] }`. A stop can also have `photos`, a list of ids of pictures kept in the browser.
 Vehicles: `car`, `bike` (motorbike), `bicycle`, `auto`, `bus`, `train`, `plane`, `boat`, `walk`.
@@ -114,6 +120,9 @@ The Timeline file is read in the browser and is never uploaded or kept. The trip
 in that browser only, until "Start again" is pressed or another trip replaces it. For a Timeline trip that includes when each
 place was visited and which place is home (as its town). Choices such as length, quality and colours are remembered there too. A welcome says this on the first visit, and "Your privacy" on the page
 opens it again. Its text is in `js/app.js`; keep it true when you change what the site does.
+
+Photos you use to build a trip are read in the browser as well, and their exact places are not kept: like in a Timeline
+trip, places move to the middle of their town, or a bit away on a trip inside one town.
 
 Photos stay in that browser too, as small copies without hidden details such as where they were taken.
 Removed photos are deleted about a minute later, or when the page is opened again.
