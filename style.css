@@ -62,6 +62,17 @@ input[type=range] { flex: 1; min-width: 0; accent-color: var(--route); height: 3
 .stops { list-style: none; margin: 0; padding: 0; }
 .stop { display: grid; grid-template-columns: 34px minmax(0, 1fr) 44px 44px; align-items: center; min-height: 50px; }
 .dot { width: 20px; height: 20px; border-radius: 50%; background: var(--route); border: 4px solid var(--paper); box-shadow: 0 0 0 2px var(--route); margin-left: 5px; }
+.mover { width: 44px; height: 48px; margin-left: -7px; display: grid; place-items: center; cursor: grab; touch-action: none; -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
+.mover span { display: grid; place-items: center; width: 28px; height: 28px; border-radius: 50%; background: var(--route); }
+.mover:hover span { box-shadow: 0 0 0 4px var(--hover); }
+.mover svg { width: 18px; fill: none; stroke: #fff; stroke-width: 2.6; stroke-linecap: round; stroke-linejoin: round; }
+/* While a place is dragged, the others slide out of its way. */
+.stops { position: relative; isolation: isolate; }   /* a dragged place stays under the buttons and the video */
+.sorting { -webkit-user-select: none; user-select: none; }
+.sorting .stop { position: relative; z-index: 1; }
+.sorting .stop.dragged { z-index: 2; border-radius: 14px; background: var(--paper); box-shadow: 0 6px 20px rgba(12, 37, 48, .35); }
+.sorting .mover { cursor: grabbing; }
+.sorting :is(.join, .insert) { visibility: hidden; }
 .stop .name { display: flex; align-items: center; gap: 8px; min-width: 0; text-align: left; font-weight: 700; font-size: 20px; padding: 8px 10px; border-radius: 12px; }
 .stop .name span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .stop .name svg { flex: none; width: 18px; fill: none; stroke: var(--edge); stroke-width: 2; stroke-linejoin: round; }
@@ -80,11 +91,12 @@ input[type=range] { flex: 1; min-width: 0; accent-color: var(--route); height: 3
 .photos img { display: block; width: 100%; aspect-ratio: 1; object-fit: cover; border-radius: 14px; background: var(--wash); }
 .photos .icon { position: absolute; right: 0; top: 0; color: var(--ink); }
 .photos .icon svg { width: 32px; padding: 7px; border-radius: 50%; background: var(--paper); box-shadow: 0 1px 4px rgba(12, 37, 48, .4); }
-.leg { display: grid; grid-template-columns: 34px auto auto; justify-content: start; column-gap: 0; align-items: stretch; }
+.leg { display: grid; grid-template-columns: 34px auto minmax(0, 1fr) 44px; column-gap: 0; align-items: stretch; }
 .leg::before { content: ''; justify-self: center; margin-left: -4px; border-left: 4px dotted var(--dots); }
 .ride { display: flex; align-items: center; gap: 10px; justify-self: start; margin: 2px 0; padding: 2px 16px 2px 6px; border-radius: 30px; background: var(--wash); font-size: 16px; }
 .ride:hover { background: var(--hover); }
 .join { align-self: center; margin-left: 14px; text-align: left; }
+.insert { grid-column: 4; align-self: center; color: var(--link); }
 .ride svg { width: 16px; fill: none; stroke: var(--edge); stroke-width: 2; stroke-linejoin: round; }
 .ride img { width: 48px; height: 44px; object-fit: contain; }
 
@@ -205,6 +217,7 @@ dialog video { display: block; max-width: 100%; max-height: 52dvh; margin: 0 aut
 }
 @media (prefers-reduced-motion: no-preference) {
   .btn.main { transition: transform .08s, box-shadow .08s; }
+  .sorting .stop:not(.dragged) { transition: transform .15s; }
   dialog[open] { animation: rise .2s ease-out; }
   @keyframes rise { from { opacity: 0; transform: translateY(14px); } }
 }
@@ -215,6 +228,8 @@ dialog video { display: block; max-width: 100%; max-height: 52dvh; margin: 0 aut
 .stop.inner { margin-left: 22px; min-height: 44px; }
 .stop.inner .name { font-size: 17px; font-weight: 600; }
 .stop.inner .dot { width: 14px; height: 14px; border-width: 3px; margin-left: 8px; background: var(--paper); }
+.stop.inner .mover { height: 44px; }
+.stop.inner .mover span { width: 24px; height: 24px; }
 .leg.inner { margin-left: 22px; }
 
 /* The year recap is what most people come for, so it is the loudest thing on the page. */

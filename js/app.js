@@ -1,7 +1,7 @@
 // The page: the list of places, the pop-ups and the player.
 import { CODE_URL, SITE_NAME } from '../config.js';
 import { allTownsLoaded, loadPlaces, nearestPlace, plain, searchPlaces, similarPlaces, townAt, warmUpTowns } from '../timeline-importer/places.js';
-import { addStop, emptyTrip, mergeStop, moveStop, removeStop, setVehicle, updateStop } from '../timeline-importer/trip.js';
+import { addStop, emptyTrip, mergeStop, moveStop, newId, removeStop, setVehicle, updateStop } from '../timeline-importer/trip.js';
 import { QUALITIES, TOO_LONG, canEncode, canSave, guess, saveVideo } from './exporter.js';
 import { SHAPES, buildFilm } from './film.js';
 import { km } from './geo.js';
@@ -25,7 +25,7 @@ const el = (tag, props = {}, ...children) => {
   return n;
 };
 const icon = d => { const s = document.createElementNS('http://www.w3.org/2000/svg', 'svg'), p = document.createElementNS('http://www.w3.org/2000/svg', 'path'); s.setAttribute('viewBox', '0 0 24 24'); s.setAttribute('aria-hidden', 'true'); p.setAttribute('d', d); s.append(p); return s; };
-const X = 'M6 6l12 12M18 6L6 18', PENCIL = 'M4 20l1-4.500L16 4.500l3.500 3.500L8.500 19z', BIN = 'M4 7h16M9.500 7V4h5v3M6.500 7l1 13h9l1-13M10.500 11v5M13.500 11v5', CAMERA = 'M4 8h3.500l1.500-2.500h6L16.500 8H20v11H4zM12 10a3.300 3.300 0 1 0 0 6.600a3.300 3.300 0 1 0 0-6.600', PLAY = 'M8 5.5v13l11-6.5z', PAUSE = 'M7 5h4v14H7zM13 5h4v14h-4z';
+const X = 'M6 6l12 12M18 6L6 18', PLUS = 'M12 5v14M5 12h14', UP_DOWN = 'M12 4v16M7.500 8.500L12 4l4.500 4.500M7.500 15.500L12 20l4.500-4.500', PENCIL = 'M4 20l1-4.500L16 4.500l3.500 3.500L8.500 19z', BIN = 'M4 7h16M9.500 7V4h5v3M6.500 7l1 13h9l1-13M10.500 11v5M13.500 11v5', CAMERA = 'M4 8h3.500l1.500-2.500h6L16.500 8H20v11H4zM12 10a3.300 3.300 0 1 0 0 6.600a3.300 3.300 0 1 0 0-6.600', PLAY = 'M8 5.5v13l11-6.5z', PAUSE = 'M7 5h4v14H7zM13 5h4v14h-4z';
 const SUN = 'M12 7.500a4.500 4.500 0 1 0 0 9a4.500 4.500 0 1 0 0-9zM12 2v2M12 20v2M2 12h2M20 12h2M5 5l1.400 1.400M17.600 17.600L19 19M5 19l1.400-1.400M17.600 6.400L19 5', MOON = 'M20 14.500A8.500 8.500 0 0 1 9.500 4a8.500 8.500 0 1 0 10.500 10.500z';
 const SOUND_ON = 'M4 9.500h3.500L12 5.500v13l-4.500-4H4zM15.500 9a4.200 4.200 0 0 1 0 6M18 6.500a7.800 7.800 0 0 1 0 11', SOUND_OFF = 'M4 9.500h3.500L12 5.500v13l-4.500-4H4zM16 9.500l5 5M21 9.500l-5 5';
 const EXAMPLE = {
@@ -202,7 +202,7 @@ function render() {
   const key = document.activeElement?.dataset?.key;
   if (document.activeElement !== $('title')) $('title').value = trip.title || '';
   const rows = trip.stops.map((s, i) => {
-    const row = el('li', { className: 'stop' }, el('span', { className: 'dot' }),
+    const row = el('li', { className: 'stop', data: { stop: s.id } }, mover(s),
       el('button', { className: 'name', data: { key: `name-${s.id}` }, aria: { label: `${s.name || 'No name'}. Change this place` }, onclick: () => editStop(s.id), title: 'Change this place' }, el('span', {}, s.name || 'No name'), icon(PENCIL)),
       photoButton(s),
       el('button', { className: 'icon', aria: { label: `Remove ${s.name}` }, title: 'Remove', onclick: () => once(() => remove(s)) }, icon(BIN)));
@@ -210,11 +210,95 @@ function render() {
     if (!leg) return [row];
     return [row, el('li', { className: 'leg' }, el('button', { className: 'ride', data: { key: `ride-${leg.to}` }, aria: { label: `${vehicleName(leg.vehicle)} to ${trip.stops[i + 1].name}. Change vehicle` }, onclick: () => chooseVehicle(i) },
       el('img', { src: pictures[leg.vehicle] || pictures.car, alt: '' }), vehicleName(leg.vehicle), icon(PENCIL)),
-      km(s, trip.stops[i + 1]) < CLOSE ? el('button', { className: 'text join', aria: { label: `Join ${s.name} and ${trip.stops[i + 1].name} into one place` }, onclick: () => chooseName(s, trip.stops[i + 1]) }, 'Join as one place') : null)];
+      km(s, trip.stops[i + 1]) < CLOSE ? el('button', { className: 'text join', aria: { label: `Join ${s.name} and ${trip.stops[i + 1].name} into one place` }, onclick: () => chooseName(s, trip.stops[i + 1]) }, 'Join as one place') : null,
+      el('button', { className: 'icon insert', data: { key: `add-${leg.to}` }, aria: { label: `Add a place between ${s.name} and ${trip.stops[i + 1].name}` }, title: 'Add a place here', onclick: () => addBetween(i) }, icon(PLUS)))];
   });
   $('stops').replaceChildren(...(trip.recap && trip.legs.length ? tripRows(rows) : rows.flat()));
   $('find').placeholder = trip.stops.length ? 'Add the next place' : 'Where did you start?';
   focusOn(key);
+}
+// ---------- changing the order ----------
+// The positions a place can move to: anywhere, or in a recap anywhere inside its own trip.
+function reach(stop) {
+  if (!trip.recap) return [0, trip.stops.length - 1];
+  const mine = trip.stops.flatMap((s, i) => (s.chapter && s.chapter === stop.chapter ? [i] : []));
+  return mine.length ? [mine[0], mine.at(-1)] : [0, 0];
+}
+function reorder(id, to) {
+  const back = bookmark(), stop = trip.stops.find(s => s.id === id);
+  if (!stop || trip.stops.indexOf(stop) === to) return;
+  change(moveStop(trip, id, to), { keepTime: true });
+  focusOn(`move-${id}`);
+  toast(trip.recap ? `Moved ${stop.name}` : `${stop.name} is now place ${to + 1} of ${trip.stops.length}`, 'Undo', () => { back({ keepTime: true }); focusOn(`move-${id}`); });
+}
+// The red dot of a place. Drag it, use the arrow keys, or tap it for "Go earlier" and "Go later".
+function mover(stop) {
+  const [from, to] = reach(stop);
+  if (from === to) return el('span', { className: 'dot' });
+  let dragged = false;
+  return el('button', { className: 'mover', data: { key: `move-${stop.id}` }, title: 'Drag to change the order', aria: { label: `Move ${stop.name}. Use the up and down arrow keys` },
+    onpointerdown: e => { dragged = false; if (e.isPrimary && e.button === 0) drag(e, stop, () => { dragged = true; }); },
+    onclick: () => { if (!dragged) editStop(stop.id); },
+    onkeydown: e => {
+      const by = { ArrowUp: -1, ArrowDown: 1 }[e.key], [first, last] = reach(stop), next = trip.stops.findIndex(s => s.id === stop.id) + by;
+      if (!by) return;
+      e.preventDefault();
+      if (next >= first && next <= last) reorder(stop.id, next);
+    } }, el('span', {}, icon(UP_DOWN)));
+}
+let dragging = false;
+// The place follows the finger and the others make room. The vehicles stay where they are, as in moveStop.
+function drag(down, stop, onStart) {
+  if (dragging) return;
+  const handle = down.currentTarget, list = $('stops'), [first, last] = reach(stop), from = trip.stops.findIndex(s => s.id === stop.id);
+  const rows = trip.stops.slice(first, last + 1).map(s => list.querySelector(`[data-stop="${CSS.escape(s.id)}"]`));
+  if (rows.some(r => !r)) return;
+  const row = rows[from - first], slots = rows.map(r => r.offsetTop), listTop = () => list.getBoundingClientRect().top;
+  const start = down.clientY - listTop();        // measured from the list, so scrolling doesn't matter
+  let y = down.clientY, to = from, active = false, timer = 0;
+  dragging = true;
+  try { handle.setPointerCapture(down.pointerId); } catch { /* the finger is already gone */ }
+  const place = () => {
+    const by = Math.max(slots[0] - slots[from - first], Math.min(slots.at(-1) - slots[from - first], y - listTop() - start)), top = slots[from - first] + by;
+    to = first + slots.reduce((best, s, i) => (Math.abs(s - top) < Math.abs(slots[best] - top) ? i : best), 0);
+    rows.forEach((r, i) => {
+      const at = first + i, shift = at > from && at <= to ? -1 : at < from && at >= to ? 1 : 0;
+      r.style.transform = `translateY(${r === row ? by : slots[i + shift] - slots[i]}px)`;
+    });
+  };
+  // Near the edge of what can be seen, the list scrolls along.
+  const scroll = () => {
+    const panel = list.closest('.panel'), own = getComputedStyle(panel).overflowY !== 'visible', box = own ? panel : document.scrollingElement;
+    const stage = document.querySelector('.stage'), covered = !own && getComputedStyle(stage).position === 'sticky' ? stage.getBoundingClientRect().bottom : 0;
+    const foot = panel.querySelector('.finish'), top = own ? panel.getBoundingClientRect().top : Math.max(0, covered), bottom = getComputedStyle(foot).position === 'sticky' ? foot.getBoundingClientRect().top : innerHeight;
+    const over = y < top + 50 ? y - top - 50 : y > bottom - 50 ? y - bottom + 50 : 0;
+    // Not past the list itself: there is nowhere to drop a place there.
+    const more = over < 0 ? row.getBoundingClientRect().top < top + 50 && to > first : row.getBoundingClientRect().bottom > bottom - 50 && to < last;
+    if (over && more) { box.scrollTop += Math.max(-14, Math.min(14, over / 4)); place(); }
+    timer = requestAnimationFrame(scroll);
+  };
+  const move = e => {
+    if (e.pointerId !== down.pointerId) return;
+    y = e.clientY;
+    if (!active) {
+      if (Math.abs(y - down.clientY) < 5) return;
+      active = true; onStart();
+      list.classList.add('sorting'); row.classList.add('dragged');
+      timer = requestAnimationFrame(scroll);
+    }
+    place();
+  };
+  const finish = keepIt => {
+    cancelAnimationFrame(timer);
+    removeEventListener('pointermove', move); removeEventListener('pointerup', up); removeEventListener('pointercancel', cancel); removeEventListener('keydown', key, true);
+    list.classList.remove('sorting'); row.classList.remove('dragged');
+    for (const r of rows) r.style.transform = '';
+    dragging = false;
+    if (keepIt && active) reorder(stop.id, to);
+  };
+  const up = e => { if (e.pointerId === down.pointerId) finish(true); }, cancel = e => { if (e.pointerId === down.pointerId) finish(false); };
+  const key = e => { if (e.key === 'Escape') { e.preventDefault(); finish(false); } };
+  addEventListener('pointermove', move); addEventListener('pointerup', up); addEventListener('pointercancel', cancel); addEventListener('keydown', key, true);
 }
 // A recap has many places, so it shows its trips. Tapping one opens its places.
 let opened = null;
@@ -383,6 +467,22 @@ function add(place) {
   if (chapter) opened = chapter;
   change(addStop(trip, { ...place, ...(chapter && { chapter }) }));
 }
+// The + between two places. In a recap the new place belongs to the trip it was added to.
+function addBetween(i) {
+  const [a, b] = [trip.stops[i], trip.stops[i + 1]], chapter = trip.recap && legChapters(trip)[i];
+  const find = el('input', { placeholder: 'Type a place', autocomplete: 'off', data: { first: '' }, aria: { role: 'combobox', expanded: 'false', controls: 'between', label: 'Type a place' } }), list = el('ul', { className: 'found', id: 'between', hidden: true, aria: { role: 'listbox' } });
+  const put = place => {
+    const back = bookmark(), id = newId();
+    change(addStop(trip, { ...place, id, ...(chapter && { chapter }) }, trip.stops.findIndex(s => s.id === b.id)), { keepTime: true });
+    focusOn(`name-${id}`);
+    toast(`Added ${place.name}`, 'Undo', () => { back({ keepTime: true }); focusOn(`add-${b.id}`); });
+  };
+  finder(find, list, place => { dialog.close(); put(place); }, () => a);
+  open(`Add a place between ${a.name} and ${b.name}`, [
+    el('div', { className: 'search' }, find), list,
+    el('div', { className: 'ways' }, el('button', { className: 'text', onclick: () => pickOnMap(null, async place => put(await withTown(place)), a) }, 'Pick on the map')),
+  ]);
+}
 function finder(input, list, onPick, last = () => null) {
   let items = [], on = 0, run = 0, said = '', busyWith = 0, eager = 0;      // busyWith: the search still looking, eager: the one Enter was pressed for
   const close = () => { list.hidden = true; items = []; input.setAttribute('aria-expanded', 'false'); input.removeAttribute('aria-activedescendant'); };
@@ -528,8 +628,8 @@ function editStop(id) {
   ], { closed: () => { keepName(); if (document.activeElement === document.body) focusOn(`name-${id}`); } });
   place();
 }
-async function pickOnMap(stop, done) {
-  const box = el('div', { className: 'map' }), start = stop || trip.stops[trip.stops.length - 1];
+async function pickOnMap(stop, done, near = trip.stops.at(-1)) {
+  const box = el('div', { className: 'map' }), start = stop || near;
   const pin = icon('M12 1C7 1 3.5 4.700 3.500 9.300 3.500 15 12 23 12 23s8.500-8 8.500-13.700C20.500 4.700 17 1 12 1z');
   pin.setAttribute('class', 'pin'); pin.setAttribute('fill', '#ff3d5a'); pin.setAttribute('stroke', '#fff'); pin.setAttribute('stroke-width', '1.6');
   let map = null;

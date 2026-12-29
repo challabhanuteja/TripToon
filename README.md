@@ -34,8 +34,8 @@ The video has its own choice, "Video colours" under "Video options", and is ligh
 rides closer to the vehicle. The page shows the length you will really get, because a very short trip
 can't fill 5 minutes. Longer videos take longer to save.
 
-Not sure where to start? Press "Show me an example" on the page. You can rename, reorder or remove
-any place at any time. TripToon works best in an up-to-date Chrome or Edge on a computer.
+Not sure where to start? Press "Show me an example" on the page. You can rename or remove
+any place at any time. Drag its red dot to change the order, or press + between two places to add one there. TripToon works best in an up-to-date Chrome or Edge on a computer.
 
 If you like it, a star helps other people find it.
 
